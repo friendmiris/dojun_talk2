@@ -16,7 +16,35 @@ function signedUrl(path){if(typeof path!=='string'||!path)fail('첨부자료 링
 const filter=id=>'?id=eq.'+encodeURIComponent(id);
 async function get(id){return (await db('GET',filter(id)))[0]}
 async function update(row,payload){let r=await db('PATCH',filter(row.id)+'&version=eq.'+row.version,{payload,version:row.version+1});if(!r.length)fail('다른 기기에서 변경했습니다. 새로고침 후 다시 시도하세요.',409);return r[0]}
-async function content(){let row=await get('content');if(!row){try{await db('POST','',{id:'content',payload:initial})}catch(e){if(e.status!==409)throw e}row=await get('content')}return row}
+function addDecemberGuide(state){
+  const version="2026-12-07-meeting-travel-v1";
+  if(state.guideMigrations?.includes(version))return false;
+  const meeting=state.categories.find(c=>c.name==="파악용 멘트")||state.categories.find(c=>c.id==="c0")||state.categories.find(c=>/만남/.test(c.name));
+  if(!meeting)return false;
+  let meetingSub=state.subs.find(s=>s.cat===meeting.id&&s.name==="만남파악");
+  if(!meetingSub){meetingSub={id:"dec26-meeting",cat:meeting.id,name:"만남파악"};state.subs.push(meetingSub)}
+  let prevention=state.categories.find(c=>c.name==="예방멘트");
+  if(!prevention){prevention={id:"dec26-prevention",name:"예방멘트",desc:"거리 부담 · 일정 조율 · 참여 지원",color:"#a47c47"};state.categories.push(prevention)}
+  let travel=state.subs.find(s=>s.cat===prevention.id&&s.name==="센터/복방 거리부담 예정자");
+  if(!travel){travel={id:"dec26-travel",cat:prevention.id,name:"센터/복방 거리부담 예정자"};state.subs.push(travel)}
+  const add=(id,chapter,name,text,note)=>{if(!state.items.some(x=>x.id===id))state.items.push({id,cat:chapter.cat,sub:chapter.id,name,text,blocks:[{type:"text",text,style:"auto",align:"left"}],note})};
+  add("dec26-meet-1",meetingSub,"종교 및 신천지 관련 질문에 답하기",`# 종교 관련 대화\n\n## 1. 소속과 활동 목적 설명\n\n“저는 신천지 소속으로 활동하고 있어요. 이 만남은 [실제 목적]을 위한 자리이고, 이후 복음방이나 센터에서 성경 교육이 진행될 수 있어요. 자세히 설명드려도 괜찮을까요?”\n\n## 2. 궁금한 점을 묻는 경우\n\n“신천지에 관해 궁금하거나 걱정되는 부분이 있으시면 질문해 주세요. 제가 아는 범위에서 답변하고, 외부 자료도 자유롭게 확인하셔도 됩니다.”\n\n핵심 : 소속·목적·교육 내용 공개, 자유로운 확인과 선택 보장.`,"종교적 견해를 몰래 평가하거나 거절 후 반복 권유하지 않습니다.");
+  add("dec26-meet-2",meetingSub,"인터넷(SNS) 및 AI 이야기",`# 인터넷과 AI 활용 이야기\n\n## 1. 일상적인 검색 경험\n\n“요즘 궁금한 게 생기면 어떤 방법으로 찾아보세요? 최근에 검색해서 도움을 받은 일이 있어요?”\n\n## 2. 검색 결과와 정보 확인\n\n“챗GPT나 제미나이를 과제나 일상에서 써 본 적 있어요? 어떤 때 유용했어요?”\n\n“유튜브나 SNS에서 본 정보가 맞는지 확인하고 싶을 때는 어떤 방법이 좋을까요?”\n\n### 함께 생각해 볼 부분\n\n- 서로 다른 출처 비교하기\n- AI 답변의 출처 확인하기\n- 실제 경험과 온라인 정보 함께 살펴보기\n\n핵심 : 정보 탐색을 존중하고 독립적인 판단을 돕기.`,"일상 대화용입니다. 상대방의 검색 습관을 감시하거나 외부 정보 접근을 제한하지 않습니다.");
+  add("dec26-meet-3",meetingSub,"신과 영혼의 존재에 관한 대화",`# 신과 영혼의 존재\n\n## 1. 영화와 문화 속 소재\n\n“영화나 방송에서 영혼이나 사후세계가 소재로 나올 때가 있잖아요. 이런 이야기를 철학이나 문화적인 관점에서 나눠보는 것에 관심 있으세요?”\n\n## 2. 다양한 해석 존중\n\n“같은 현상이라도 종교, 심리, 문화에 따라 해석이 달라질 수 있더라고요. 어떤 관점으로 이야기해 보면 좋을까요?”\n\n핵심 : 관심이 있는 경우에만 대화하고 사실과 믿음을 구분하기.`,"개인의 신앙, 경험 또는 건강 상태를 평가·기록하기 위한 질문이 아닙니다.");
+  add("dec26-meet-4",meetingSub,"성경과 종교에 관한 대화",`# 성경과 종교 이야기\n\n## 1. 독서와 문화\n\n“성경은 종교뿐 아니라 문학과 미술에서도 자주 등장해요. 종교적 관점과 문화적 관점 중 어떤 쪽이 궁금하세요?”\n\n## 2. 학업과 일상\n\n“학교나 독서모임에서 종교와 관련된 이야기를 다뤄 본 적이 있나요? 원하시면 관련 자료를 함께 읽어 볼 수 있어요.”\n\n핵심 : 종교 교육이라면 그 사실을 미리 안내하고 참여 여부를 직접 결정하도록 하기.`,"무종교와 다른 신앙을 동등하게 존중하고 답변하지 않을 권리를 보장합니다.");
+  add("dec26-meet-5",meetingSub,"상담 및 참여 지원사항",`# 안전하고 편안한 참여\n\n## 1. 필요한 지원 확인\n\n“활동에 참여하실 때 일정이나 이동, 휴식, 접근성 등 편하게 참여하기 위해 필요한 지원이 있나요? 말씀하기 어려운 내용은 답하지 않으셔도 괜찮아요.”\n\n## 2. 힘든 상황을 먼저 이야기하는 경우\n\n“이야기해 주셔서 감사합니다. 어떤 도움을 원하시는지 말씀해 주시면 좋겠어요. 전문적인 도움이 필요한 부분은 자격 있는 의료진이나 상담기관과 상의하는 것도 방법입니다.”\n\n핵심 : 개인의 정체성·질환·약 복용 여부는 참여 자격을 판단하는 기준이 아닙니다.\n\n즉각적인 안전 위험을 직접 호소하면 혼자 감당하지 않고 119 등 전문 도움을 연결합니다.`,"민감한 개인정보를 요구하거나 제3자를 통해 수집하지 않습니다. 치료나 약물 변경을 권하지 않습니다.");
+  add("dec26-travel-1",travel,"01. 실제 거리와 일정 안내",`# 거리 부담을 미리 줄이는 방법\n\n## 1. 실제 장소·기간·비용 안내\n\n“센터 위치는 [실제 주소]이고, 진행 시간은 [실제 요일 및 시간], 전체 기간은 [실제 기간], 비용은 [실제 비용]이에요. 왕복 이동시간까지 고려했을 때 가능하신 일정인지 함께 확인해 볼까요?”\n\n### 확인할 사항\n\n- 왕복 이동시간과 교통비\n- 학교·직장 일정 및 귀가 시간\n- 휴식과 생활에 미치는 영향\n\n핵심 : 참여하기 전에 실제 부담을 충분히 알 수 있도록 안내하기.`,"다른 장소나 일정을 사실과 다르게 제시하지 않습니다.");
+  add("dec26-travel-2",travel,"02. 가까운 장소와 일정 조율",`# 현실적인 장소 조율\n\n## 1. 가까운 장소 찾기\n\n“전대 쪽이 더 편하시면 실제로 이용 가능한 장소가 있는지 확인해 볼게요. 학교나 집에서 이동하기 편한 장소가 있으세요?”\n\n## 2. 일정과 대안\n\n“기존 시간대가 어렵다면 다른 시간이나 가까운 장소, 온라인 방식이 실제로 가능한지 알아보고 결정하셔도 돼요.”\n\n핵심 : 상대방에게 거리 부담을 참으라고 요구하기보다 가능한 선택지를 마련하기.`,"가능한 옵션만 안내하고 일정 변경이나 참여 중단을 존중합니다.");
+  add("dec26-travel-3",travel,"03. 이동시간과 자투리 시간 활용",`# 이동시간 활용 아이디어\n\n## 1. 생각할 수 있는 시간\n\n이동 중에 읽고 싶은 책을 읽거나 오늘 하루를 정리하는 시간을 갖는 방법도 있습니다.\n\n## 2. 자투리 시간 활용\n\n- 단어 공부나 오디오북 듣기\n- 일정 정리 또는 생각 기록하기\n- 음악을 듣거나 충분히 쉬기\n\n핵심 : 이동시간 활용은 개인이 원할 때 선택하는 방법이며, 실제 이동 부담 자체가 없어지는 것은 아닙니다.`,"시간을 반드시 생산적으로 써야 한다고 강요하지 않습니다.");
+  add("dec26-travel-4",travel,"04. 목표와 시간의 가치",`# 시간과 목표를 함께 고려하기\n\n## 1. 시간과 비용 비교\n\n“어떤 활동이 나에게 의미가 있는지 판단할 때는 얻을 수 있는 것뿐 아니라 이동시간, 비용, 생활에 미치는 영향도 같이 살펴보면 좋겠어요.”\n\n## 2. 선택 기준\n\n“다른 방법으로도 같은 목표를 이루는 게 가능한지 비교해 보고, 본인에게 가장 잘 맞는 방법을 선택하세요.”\n\n핵심 : 참여 여부는 실제 가치와 부담을 스스로 비교해서 결정하기.`,"거리 부담을 의지나 믿음의 부족으로 해석하지 않습니다.");
+  add("dec26-travel-5",travel,"05. 교통편 및 차량 지원",`# 이동 지원\n\n## 1. 교통편 안내\n\n“버스나 지하철 경로, 막차 시간과 교통비를 함께 확인해 볼까요?”\n\n## 2. 차량 지원\n\n“실제로 이용할 수 있는 차량 지원이 있다면 운전자, 출발 장소와 시간을 먼저 알려드릴게요. 원하실 때만 이용하시면 됩니다.”\n\n핵심 : 안전한 왕복 교통편과 선택권을 확보하기.`,"차량 이용을 조건으로 참여를 요구하지 않습니다.");
+  add("dec26-travel-6",travel,"06. 주변 편의시설과 휴식",`# 주변 환경 안내\n\n## 1. 카페·식당·휴식 공간\n\n센터 주변에 쉴 수 있는 공간이나 식사 장소가 실제로 있는지 확인하고, 필요한 경우 안내합니다.\n\n## 2. 귀가와 휴식\n\n“수업 전후로 충분히 쉬고 안전하게 귀가할 수 있도록 일정을 같이 확인해 볼까요?”\n\n핵심 : 주변 편의시설은 편의를 위해 안내하고, 참여 결정을 압박하는 수단으로 사용하지 않기.`,"가게 영업 여부 및 거리 정보는 안내 전에 확인합니다.");
+  add("dec26-travel-7",travel,"07. 경험과 사례를 나누는 방법",`# 경험 이야기\n\n## 1. 실제 경험만 공유\n\n통학이나 출퇴근, 면접을 위해 이동했던 자신의 실제 경험이 있다면, 도움이 된 점과 어려웠던 점을 함께 이야기할 수 있습니다.\n\n## 2. 비교 대신 공감\n\n“사람마다 상황이 다르니까 제 경험이 모두에게 맞는 건 아니에요. 본인 상황에서 가능한 방법을 찾아보면 좋겠습니다.”\n\n핵심 : 꾸며낸 경험이나 다른 사람과의 비교를 사용하지 않기.`,"사례는 실제 경험인 경우에만 사용하고 상대방에게 인내를 강요하지 않습니다.");
+  add("dec26-travel-8",travel,"08. 거리 부담이 계속되는 경우",`# 부담이 계속될 때\n\n## 1. 일정 재검토\n\n“이동시간이 생활에 무리가 된다면 쉬거나 일정을 조정하는 게 좋겠어요. 원하시면 다른 가능한 방법을 확인해 볼게요.”\n\n## 2. 참여 보류·취소\n\n“참여를 보류하거나 그만두셔도 괜찮아요. 추가 안내를 원하시는 경우에만 연락드릴게요.”\n\n핵심 : 자율적인 참여와 중단 권리를 보장하기.`,"연락은 동의한 범위에서만 하고, 거절 후 재권유하지 않습니다.");
+  state.guideMigrations=[...(Array.isArray(state.guideMigrations)?state.guideMigrations:[]),version];
+  return true;
+}
+async function content(){let row=await get('content');if(!row){try{await db('POST','',{id:'content',payload:initial})}catch(e){if(e.status!==409)throw e}row=await get('content')}for(let attempt=0;attempt<3;attempt++){if(!addDecemberGuide(row.payload))return row;try{return await update(row,row.payload)}catch(e){if(e.status!==409||attempt===2)throw e;row=await get('content')}}return row}
 function hash(p,salt){return scryptSync(p,salt,64).toString('hex')}
 function str(x,max=1000){if(typeof x!=='string'||x.length>max)fail('입력값을 확인하세요.');return x.trim()}
 function required(x,max){let v=str(x,max);if(!v)fail('필수 항목을 입력하세요.');return v}
