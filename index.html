@@ -1660,7 +1660,7 @@ function mbtiOverviewCardGrid(value){
 }
 function freudContextCard(item){
  const title=String(item.name||''),text=String(item.text||'');
- const related=/프로이트|Freud/i.test(title+' '+text)&&/봉사형|성공형|A\s*타입|B\s*타입/i.test(title+' '+text);
+ const chapterName=state.subs?.find(sub=>sub.id===item.sub)?.name||'';const withinPersonalityChapter=/성격\s*형성|성향별/.test(chapterName);const related=(withinPersonalityChapter&&/프로이트|Freud|봉사형|성공형|A\s*타입|B\s*타입/i.test(title+' '+text))||(/프로이트|Freud/i.test(title+' '+text)&&/봉사형|성공형|A\s*타입|B\s*타입/i.test(title+' '+text));
  if(!related)return null;
  const panel=el('section','freud-distinction');
  panel.append(el('h4','','프로이트 이론과 성격 유형 분류 구분'));
