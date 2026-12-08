@@ -253,6 +253,28 @@
 #fourGentlemenGuide .entry,#brainwaveGuide .entry{margin:14px 0 22px}
 #fourGentlemenGuide .entry .entry-title,#brainwaveGuide .entry .entry-title{font-size:19px}
 @media(max-width:720px){#brainwaveGuide .bw-band b{font-size:21px!important}#brainwaveGuide .bw-band small,#brainwaveGuide .bw-band p{font-size:17px!important}}
+
+/* Compact visual summary of the nine Enneagram types */
+#entries [hidden]{display:none!important}
+#app .ennea-visual-summary{margin:20px 0 26px;padding:18px;border:1px solid #d5e0d7;border-radius:15px;background:#fbfdfb}
+#app .ennea-visual-summary>h4{font-size:clamp(21px,2.4vw,27px);font-weight:850;color:#214b3a;margin:0 0 7px}
+#app .ennea-visual-summary>p{font-size:15px;line-height:1.65;color:#54685b;margin:0 0 15px}
+#app .ennea-center-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+#app .ennea-center-card{min-width:0;overflow:hidden;border:1px solid var(--ennea-border);background:white;border-radius:12px}
+#app .ennea-center-head{padding:13px 14px;background:var(--ennea-bg);color:var(--ennea-ink);display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#app .ennea-center-head b{font-size:21px}
+#app .ennea-center-head span{font-size:13px;font-weight:750}
+#app .ennea-center-card[data-center="body"]{--ennea-bg:#f4ead6;--ennea-border:#e0d1b0;--ennea-ink:#705526}
+#app .ennea-center-card[data-center="heart"]{--ennea-bg:#f3e5e9;--ennea-border:#e2cbd3;--ennea-ink:#81465c}
+#app .ennea-center-card[data-center="head"]{--ennea-bg:#e4edf4;--ennea-border:#cedde9;--ennea-ink:#345a76}
+#app .ennea-type-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:start;padding:12px 10px;border-top:1px solid #edf0ed}
+#app .ennea-type-number{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:17px;font-weight:900;background:var(--ennea-bg);color:var(--ennea-ink)}
+#app .ennea-type-text b{display:block;color:#263c32;font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#app .ennea-type-text small{display:block;font-size:14px;line-height:1.55;color:#57655c;margin-top:3px;word-break:keep-all;overflow-wrap:anywhere}
+#app .ennea-visual-summary .ennea-foot{margin:11px 0 0;font-size:13px;color:#627368}
+@media(max-width:900px){#app .ennea-center-grid{grid-template-columns:1fr}#app .ennea-center-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#app .ennea-center-head{grid-column:1/-1}#app .ennea-type-row+.ennea-type-row{border-left:1px solid #edf0ed}}
+@media(max-width:560px){#app .ennea-visual-summary{padding:12px}#app .ennea-type-row{grid-template-columns:1fr;gap:5px;padding:9px 7px}#app .ennea-type-text b{font-size:15px}#app .ennea-type-text small{font-size:13px}}
+
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -1488,12 +1510,85 @@ function cleanCounselPresentation(root){
   if(!n.textContent.trim()&&!n.querySelector('img,svg,a,button'))n.hidden=true
  }
 }
+
+function guideMeaningfulText(node){
+ if(node.nodeType===3)return node.nodeValue||'';
+ if(node.nodeType!==1||node.hidden||node.matches('script,style,.counsel-edit-tools,.guide-part-edit'))return '';
+ return Array.from(node.childNodes).map(guideMeaningfulText).join(' ');
+}
+function pruneEmptyGuideDecorations(root){
+ // A visually empty callout or diagram is not an instructional section.
+ const selectors='p,h3,h4,h5,h6,figcaption,.tm-intro,.ch-intro,.tm-foot,.ch-reference,.ed-tag,.ed-callout,.ed-point,.ed-question,.tm-quote,.tm-ribbon,.tm-visual,.tm-step,.tm-flow,.tm-tile,.cp-note,.cp-check,.cp-tags,.cp-tags span,.cp-question,.dm-flow,.dm-flow>div,.dm-tip,.dm-example,.dm-question,.dm-diagram,.bw-note,.bw-alert,.bw-quote,.bw-supp-hint,.sg-memo,.sg-tip,.sg-q,.sg-flow,.sg-flow span,.sg-highlight,.ch-quote,.ch-ribbon,.ch-step,.ch-question,.guide-visual,.guide-visual .steps,.guide-visual .step,.guide-visual .mandal-cell,.guide-visual .mandal-grid,.visual-heading,.visual-desc,.mandal-caption';
+ for(const n of [...root.querySelectorAll(selectors)].reverse()){
+  if(n.hidden||n.closest('.materials,.actions,.counsel-edit-tools,.guide-part-edit,.ennea-visual-summary'))continue;
+  if(n.querySelector('img,svg,video,iframe,input,textarea,select,a[href],button,[role="img"]'))continue;
+  const value=guideMeaningfulText(n).replace(/[\s\u200b\u00a0]+/g,'');
+  if(!value||/^(?:참고|출처|설명|자료출처)[:：.]?$/.test(value)||/^[→←↔·•,.:：–—-]+$/.test(value))n.hidden=true;
+ }
+ for(const n of root.querySelectorAll('nav,.cp-tags,.tm-flow,.sg-flow,.dm-flow,.guide-visual .steps')){
+  if(!guideMeaningfulText(n).trim()&&!n.querySelector('img,svg,input,select'))n.hidden=true;
+ }
+ // Remove grid gaps left by a text-only block whose children were all hidden.
+ for(const n of root.querySelectorAll('.rich-content > div:not(.image-block):not(.rich-chart):not(.guide-visual):not(.ennea-visual-summary)')){
+  if(!guideMeaningfulText(n).trim()&&!n.querySelector('img,svg,a[href],button,input,video,iframe'))n.hidden=true;
+ }
+}
+function nineTypeSummaryRuns(lines){
+ const result=[];
+ const header=s=>String(s).trim().match(/^([1-9])\s*번[.:：]?$/)?.[1];
+ const samples=['배려심|잘웃음|따뜻함','능력\\s*있는\\s*이미지|끈기\\s*부족','우울함|깊은\\s*소통','감정\\s*고립|독특함|집중력','불안함|신중함','유쾌함|재미가\\s*없음','강한\\s*이미지|도전하지','게으름|우유부단|고집쟁이'];
+ for(let i=0;i<lines.length;i++){
+  if(!header(lines[i]))continue;
+  const rows=[];let pos=i;
+  while(pos+1<lines.length&&header(lines[pos])&&!header(lines[pos+1])&&String(lines[pos+1]).trim().length>0&&String(lines[pos+1]).trim().length<=170){
+   rows.push({number:Number(header(lines[pos])),summary:String(lines[pos+1]).trim(),start:pos});pos+=2;
+   if(rows.length===9)break;
+  }
+  if(rows.length!==9||new Set(rows.map(r=>r.number)).size!==9)continue;
+  const hits=rows.reduce((sum,r)=>sum+(r.number>=2&&new RegExp(samples[r.number-2]).test(r.summary)?1:0),0);
+  if(hits<3)continue;
+  result.push({start:i,end:pos,rows});i=pos-1;
+ }
+ return result;
+}
+function visualizeNineTypeSummaries(root){
+ const labels={1:['원칙과 바름','자기비판 경향'],2:['배려와 관계 중심','상처에 민감'],3:['성취와 인정 욕구','멈추기 어려움'],4:['감수성과 개성','감정 기복'],5:['관찰과 분석','거리두기'],6:['책임감과 신중함','불안 경향'],7:['즐거움과 가능성','회피 경향'],8:['추진력과 강인함','통제 경향'],9:['평화와 수용','미루는 경향']};
+ const centers=[['body','장형','분노',[8,9,1]],['heart','가슴형','수치심',[2,3,4]],['head','머리형','두려움',[5,6,7]]];
+ for(const content of root.querySelectorAll('.rich-content')){
+  if(content.classList.contains('mbti-reading')||content.querySelector('.ennea-visual-summary'))continue;
+  const paragraphs=[...content.querySelectorAll('.reading-paragraph')].filter(n=>!n.hidden&&!n.closest('[hidden]'));
+  const runs=nineTypeSummaryRuns(paragraphs.map(n=>n.textContent));
+  for(const run of runs){
+   const nodes=paragraphs.slice(run.start,run.end);
+   const first=nodes[0];
+   const box=el('section','ennea-visual-summary');
+   box.setAttribute('aria-label','애니어그램 9유형 한눈에 보기');
+   box.append(el('h4','','애니어그램 9유형 한눈에 보기'),el('p','','세 가지 중심과 유형별 성향 및 주의점을 비교해 보세요.'));
+   const grid=el('div','ennea-center-grid');
+   for(const [key,title,emotion,types] of centers){
+    const card=el('section','ennea-center-card');card.dataset.center=key;
+    const head=el('div','ennea-center-head');head.append(el('b','',title),el('span','','중심 감정 · '+emotion));card.append(head);
+    for(const type of types){
+     const row=el('div','ennea-type-row'),copy=el('div','ennea-type-text');
+     copy.append(el('b','',labels[type][0]),el('small','',labels[type][1]));
+     row.append(el('span','ennea-type-number',String(type)),copy);card.append(row);
+    }
+    grid.append(card);
+   }
+   box.append(grid,el('p','ennea-foot','유형별 경향을 이해하기 위한 참고 도식이며 개인의 성격을 단정하지 않습니다.'));
+   first.before(box);
+   for(const node of nodes)node.hidden=true;
+  }
+ }
+}
+
 const renderBeforeCounselCleanup=render;
 render=function(){
  renderBeforeCounselCleanup();
  const root=$('entries');
  if(view==='all'&&['brain','four'].includes(guideTopicKey))integrateCounselTopics(root);
  cleanCounselPresentation(root);cleanCounselPresentation($('side'));cleanCounselPresentation($('heading'));
+ visualizeNineTypeSummaries(root);pruneEmptyGuideDecorations(root);
 };
 
 $('gateForm').hidden=true;$('accountForm').hidden=true;$('adminForm').hidden=true;$('loginDesc').textContent='로그인 상태를 확인하고 있습니다…';try{let r=await api('status');if(['user','admin'].includes(r.role))await load();else loginStage(r.role==='gate'?'account':'gate')}catch(e){loginStage('gate');$('loginError').textContent=e.message}finally{loginReady=true}
