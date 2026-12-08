@@ -752,7 +752,36 @@ function brainwaveHwpSupplement(kind){
  return box;
 }
 
-function brainwaveGuideNode(){return editableCounselGuide(brainwaveGuideNodeOriginal(),'brain')}
+function simplifyBrainwaveGuide(root){
+ const wrap=root.querySelector('.tm-content');if(!wrap)return;
+ // The last two numbered sections are deliberately removed, not just collapsed.
+ for(let node=wrap.querySelector('#bw4');node;){const next=node.nextElementSibling;node.remove();node=next}
+ for(const a of root.querySelectorAll('.bw-tabs a[href="#bw4"],.bw-tabs a[href="#bw5"]'))a.remove();
+ const setText=(n,t)=>{if(n){if(n.childNodes.length===1&&n.firstChild.nodeType===3)n.firstChild.nodeValue=t;else n.textContent=t}};
+ const intro=root.querySelector('.tm-intro');setText(intro,'뇌파 검사의 방법과 결과지 항목을 살펴봅니다. 뇌파 수치만으로 성격이나 정신건강 상태를 진단할 수 없습니다.');
+ for(const n of [...wrap.querySelectorAll('h4,h5,p')]){
+  const t=n.textContent.trim();
+  if(/높음[·ㆍ\s]*낮음\s*해설을 읽는 방법/.test(t)||/^HWP는 각 파형/.test(t)||/^자료에는 수치 차이 5%/.test(t)||/^⑤\s*집중력 변화$/.test(t)||/^자료는 SMR 수치와 집중력/.test(t)){n.remove();continue}
+  if(t==='결과지에서 확인하는 다섯 가지 항목')setText(n,'결과지에서 확인하는 네 가지 항목');
+  if(t==='안정 · 각성 · 과제 수행의 의미')setText(n,'안정 · 각성 · 문제 풀이 상태');
+  if(/^원본 교육자료는 뇌파 검사를/.test(t))setText(n,'뇌파 검사는 뇌의 전기적 활동에서 나타나는 파동을 기록하는 검사입니다.');
+  if(/^두뇌활용능력을 선천적 능력|^원본 교육자료에서는 두뇌활용능력을 선천적 능력/.test(t))n.remove();
+  if(/^HWP에 수록된 주파수 대역|^자료에서는 이러한 설명과 함께|^자료는 기억력과 공간지각 능력을 일상적인|^HWP에서는 오래 지속되는 과제/.test(t))n.remove();
+ }
+ const steps=[...wrap.querySelectorAll('.bw-step')];for(const n of steps)if(n.textContent.replace(/\s+/g,'').endsWith('집중력변화'))n.remove();
+ for(const ul of wrap.querySelectorAll('ul')){
+  const lis=[...ul.children];
+  if(lis.length===3&&lis[0].textContent.startsWith('안정:')&&lis[1].textContent.startsWith('각성:'))setText(lis[2],'문제 풀이: 기억력 또는 공간지각 문제를 푸는 동안 기록한 뇌파입니다.');
+ }
+ for(const n of wrap.querySelectorAll('svg text'))if(n.textContent.trim()==='과제'){setText(n,'문제풀이');n.setAttribute('font-size','15')}
+ for(const n of wrap.querySelectorAll('svg[aria-label]'))n.setAttribute('aria-label',n.getAttribute('aria-label').replace(/안정 각성 과제 상태/g,'안정 각성 문제 풀이 상태').replace(/과제 수행/g,'문제 풀이'));
+ for(const n of wrap.querySelectorAll('.bw-supp-hint,.bw-alert,.bw-note,li,p'))if(!n.textContent.replace(/[\s·ㆍ•.,:：-]/g,'')&&!n.querySelector('img,svg,button,a'))n.remove();
+ for(const n of wrap.querySelectorAll('.bw-card h4,.bw-supp-card b,.bw-supp-title,h5,svg text')){
+  const t=n.textContent;const next=t.replace(/기억력 과제/g,'기억력 검사').replace(/공간지각 과제/g,'공간지각 검사').replace(/\s*\(과제 수행\)/g,'').replace(/과제 수행/g,'문제 풀이').replace(/과제를 처리할 때/g,'문제를 풀 때');
+  if(t!==next)setText(n,next);
+ }
+}
+function brainwaveGuideNode(){return editableCounselGuide(brainwaveGuideNodeOriginal(),'brain',simplifyBrainwaveGuide)}
 function brainwaveGuideNodeOriginal(){
  const d=el('details');d.id='brainwaveGuide';d.open=true;d.style.scrollMarginTop='90px';
  const title=el('summary');title.append(el('span','','뇌파 상담 · 검사와 결과지 안내'));d.append(title);
@@ -1560,9 +1589,10 @@ function counselTextNodes(root){
  }
  visit(root,[]);return result
 }
-function editableCounselGuide(root,key){
- const entries=counselTextNodes(root),stored=state.counselGuideEdits?.[key]||{};
+function editableCounselGuide(root,key,prepare){
+ let entries=counselTextNodes(root);const stored=state.counselGuideEdits?.[key]||{};
  for(const row of entries){const edit=stored[row.path];if(edit&&edit.base===row.base&&typeof edit.text==='string')row.node.nodeValue=edit.text}
+ if(prepare){prepare(root);entries=entries.filter(row=>root.contains(row.node));}
  if(role==='admin'&&manage){
  const tools=el('div','counsel-edit-tools');tools.append(btn('✎ 제목·본문 편집',()=>openCounselEditor(key,entries),'primary'));tools.append(el('small','','관리자 전용 · 전체 편집 또는 아래 제목별 편집'));const summary=root.querySelector(':scope > summary');if(summary)summary.after(tools);else root.prepend(tools);
  const headings=[...root.querySelectorAll('.tm-major,.ch-major,.ed-section,.hex-lesson>h4')];
@@ -1707,6 +1737,8 @@ $('sourceImageFile').onchange=async()=>{
 function isGuideEditingLabel(value){
  const t=String(value||'').trim().replace(/^#{1,6}\s*/,'').replace(/^\s*[-•]\s*/,'').trim();
  if(!t||/https?:\/\/|doi:|저작권|라이선스|copyright|Wikimedia|Creative Commons/i.test(t))return false;
+ if(/^(?:리딩\s*교안|상담\s*교육)\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드)(?:\s*[·ㆍ|,:：–—-]\s*.*)?$/.test(t))return true;
+ if(/^(?:스마트\s*브레인\s*뇌파\s*)?리딩\s*교안\s*[·ㆍ|,:：–—-]\s*(?:원문|원본)(?:\s*보존)?$/.test(t))return true;
  const page='(?:\\d+\\s*(?:[~～–—-]\\s*\\d+\\s*)?(?:쪽|페이지|슬라이드|장|p\\.?|page))';
  const source='(?:상담\\s*교육|교육\\s*자료|상담\\s*자료|기존\\s*자료|원본(?:\\s*(?:PPT|PDF|HWP|교안|자료))?|원문|첨부(?:된)?\\s*(?:교안|자료|파일)|제공(?:된)?\\s*자료|교안|자료|PPT|PDF|HWP|이미지\\s*PDF)';
  const editorial='(?:원문\\s*(?:보존|유지|반영|그대로)|원본\\s*(?:보존|유지|반영|참고)|목차\\s*(?:재배치|정리|재구성)|(?:이미지\\s*)?(?:PDF\\s*)?(?:OCR\\s*)?(?:판독본|전사본|추출본)|일부\\s*표기\\s*차이\\s*가능|가독성\\s*(?:개선|보강)|요약(?:본)?|재배치|재구성|편집\\s*(?:안내|본))';
@@ -1805,7 +1837,7 @@ function integrateCounselTopics(root){
   // Place any additional saved lesson with its matching section, keeping its edits and attachments.
   for(const item of [...root.children].filter(n=>n.matches('details.entry'))){
    const t=item.querySelector('.entry-title')?.textContent||'';
-   const section=/세팅|장비|검사 방법|검사 진행|공간지각|기억력/.test(t)?'bw2':/결과|리듬|감마|베타|알파|세타|인지|집중|좌뇌|우뇌|brain\s*test/i.test(t)?'bw3':/실습|제출/.test(t)?'bw5':/상담|리딩/.test(t)?'bw4':'bw1';
+   const section=/세팅|장비|검사 방법|검사 진행|공간지각|기억력/.test(t)?'bw2':/결과|리듬|감마|베타|알파|세타|인지|집중|좌뇌|우뇌|brain\s*test/i.test(t)?'bw3':/실습|제출/.test(t)?'bw3':/상담|리딩/.test(t)?'bw3':'bw1';
    moveBeforeNext(brain,section,[item]);
   }
   for(const node of [...root.children])if(node.classList.contains('manual-chapter')&&/뇌파/.test(node.textContent))node.hidden=true;
@@ -1843,7 +1875,7 @@ function cleanCounselPresentation(root){
  for(const n of root.querySelectorAll('.tm-foot,.ch-reference,.ed-tag,.tm-intro,.ch-intro,.rich-content .reading-paragraph,.entry .note,.image-block .muted,figcaption,.rich-content .muted,.guide-visual .visual-desc,.mandal-caption,.sg-ref,.bw-supp-hint,small,.note')){
   if(n.querySelector('a'))continue;
   const t=n.textContent.trim();
-  if(isEditorialSourceLine(t)){n.hidden=true;continue}
+  if(isEditorialSourceLine(t)||isGuideEditingLabel(t)){n.hidden=true;continue}
   if(/^\s*출처(?:\s*주제)?\s*[:：]/.test(t)&&!/(?:https?:\/\/|doi:|Wikimedia|저작권|라이선스)/i.test(t)){n.hidden=true;continue}
  }
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -1864,7 +1896,7 @@ function guideMeaningfulText(node){
 }
 function pruneEmptyGuideDecorations(root){
  // A visually empty callout or diagram is not an instructional section.
- const selectors='p,h3,h4,h5,h6,figcaption,.tm-intro,.ch-intro,.tm-foot,.ch-reference,.ed-tag,.ed-callout,.ed-point,.ed-question,.tm-quote,.tm-ribbon,.tm-visual,.tm-step,.tm-flow,.tm-tile,.cp-note,.cp-check,.cp-tags,.cp-tags span,.cp-question,.dm-flow,.dm-flow>div,.dm-tip,.dm-example,.dm-question,.dm-diagram,.bw-note,.bw-alert,.bw-quote,.bw-supp-hint,.sg-memo,.sg-tip,.sg-q,.sg-flow,.sg-flow span,.sg-highlight,.ch-quote,.ch-ribbon,.ch-step,.ch-question,.guide-visual,.guide-visual .steps,.guide-visual .step,.guide-visual .mandal-cell,.guide-visual .mandal-grid,.visual-heading,.visual-desc,.mandal-caption';
+ const selectors='li,p,h3,h4,h5,h6,figcaption,.tm-intro,.ch-intro,.tm-foot,.ch-reference,.ed-tag,.ed-callout,.ed-point,.ed-question,.tm-quote,.tm-ribbon,.tm-visual,.tm-step,.tm-flow,.tm-tile,.cp-note,.cp-check,.cp-tags,.cp-tags span,.cp-question,.dm-flow,.dm-flow>div,.dm-tip,.dm-example,.dm-question,.dm-diagram,.bw-note,.bw-alert,.bw-quote,.bw-supp-hint,.sg-memo,.sg-tip,.sg-q,.sg-flow,.sg-flow span,.sg-highlight,.ch-quote,.ch-ribbon,.ch-step,.ch-question,.guide-visual,.guide-visual .steps,.guide-visual .step,.guide-visual .mandal-cell,.guide-visual .mandal-grid,.visual-heading,.visual-desc,.mandal-caption';
  for(const n of [...root.querySelectorAll(selectors)].reverse()){
   if(n.hidden||n.closest('.materials,.actions,.counsel-edit-tools,.guide-part-edit,.ennea-visual-summary'))continue;
   if(n.querySelector('img,svg,video,iframe,input,textarea,select,a[href],button,[role="img"]'))continue;
@@ -2014,6 +2046,10 @@ render=function(){
  placeCounselingSessionScripts(root);
  placeLifeBalanceGuide(root);
  placeChapterEditor(root);
+ if(guideTopicKey==='brain'){
+  for(const n of root.querySelectorAll('.entry .note,.reading-paragraph,.muted,small'))if(isGuideEditingLabel(n.textContent)||/원문\s*보존\s*및\s*목차\s*재배치/.test(n.textContent))n.hidden=true;
+  for(const n of root.querySelectorAll('#brainwaveGuide li'))if(!n.textContent.replace(/[\s·ㆍ•.,:：-]/g,''))n.hidden=true;
+ }
  cleanCounselPresentation(root);cleanRepeatedCounselCaveats(root);pruneEmptyGuideDecorations(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
 };
