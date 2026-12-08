@@ -1064,9 +1064,9 @@ $('side').append(el('div','toc-section-label','소목차'));
 for(const topic of menuTopics.filter(t=>!t.featured)){
  const opened=topic.key==='prospect'&&isProspectTopic(guideTopicKey);
  const button=btn(topic.label,()=>guideSetTopic(c.id,topic.key),'toc-item fg-side-sub '+(guideTopicKey===topic.key||opened?'active':''));
- if(topic.children){button.setAttribute('aria-expanded',String(opened));button.append(el('span','fg-prospect-caret',opened?'▾':'▸'))}
+ if(topic.children){button.setAttribute('aria-expanded','true')}
  $('side').append(button);
- if(opened)appendProspectChildren($('side'),c.id,true);if(topic.key==='meeting')appendMeetingChildren($('side'),c.id)
+ if(topic.key==='prospect')appendProspectChildren($('side'),c.id,true);if(topic.key==='meeting')appendMeetingChildren($('side'),c.id)
 }
 const others=(state.subs||[]).filter(ch=>ch.cat===c.id&&!(guideKind(c.id)==='counsel'&&ch.name.trim()==='공통')&&!/섭외자\s*유형|무기력형|회피형|만족[성형]|세상\s*욕심/i.test(ch.name)&&!menuTopics.some(t=>t.test.test(ch.name)));
 for(const ch of others){
