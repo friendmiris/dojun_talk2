@@ -151,7 +151,21 @@ function addFirstMeetingScripts(state){
  state.guideMigrations=[...(Array.isArray(state.guideMigrations)?state.guideMigrations:[]),version];
  return true;
 }
-async function content(){let row=await get('content');if(!row){try{await db('POST','',{id:'content',payload:initial})}catch(e){if(e.status!==409)throw e}row=await get('content')}for(let attempt=0;attempt<3;attempt++){const firstMeetingChanged=addFirstMeetingScripts(row.payload);const decemberChanged=addDecemberGuide(row.payload);const sixFigureChanged=addSixFigureGuide(row.payload,sixFigureLesson);const coreEmotionChanged=addCoreEmotionGuide(row.payload,coreEmotionSections);const htpChanged=addHtpGuide(row.payload,htpSections);const sagunjaChanged=addFourGentlemenGuide(row.payload,sagunjaResultSections);const mbtiChanged=addMbtiGuide(row.payload,mbtiGuideSections);const mbtiUpgradeChanged=upgradeMbtiGuides(row.payload);if(!firstMeetingChanged&&!decemberChanged&&!sixFigureChanged&&!coreEmotionChanged&&!htpChanged&&!sagunjaChanged&&!mbtiChanged&&!mbtiUpgradeChanged)return row;try{return await update(row,row.payload)}catch(e){if(e.status!==409||attempt===2)throw e;row=await get('content')}}return row}
+function repairMeetingGuide(state){
+ const version="2026-12-08-meeting-visibility-repair-v1";
+ if(state.guideMigrations?.includes(version))return false;
+ const category=state.categories.find(c=>c.name==="파악용 멘트")||state.categories.find(c=>c.id==="c0")||state.categories.find(c=>/파악|만남/.test(c.name));
+ if(!category)return false;
+ const scratch={categories:[{...category}],subs:[],items:[],guideMigrations:[]};
+ addDecemberGuide(scratch);
+ const originals=scratch.items.filter(x=>/^dec26-meet-[1-5]$/.test(x.id));
+ let chapter=state.subs.find(x=>x.cat===category.id&&x.id==="dec26-meeting")||state.subs.find(x=>x.cat===category.id&&/^만남\s*(?:시\s*)?파악(?:\s*멘트)?$/.test(x.name));
+ if(!chapter){chapter={id:"dec26-meeting",cat:category.id,name:"만남파악"};state.subs.push(chapter)}
+ for(const x of originals)if(!state.items.some(item=>item.id===x.id))state.items.push({...x,cat:category.id,sub:chapter.id});
+ state.guideMigrations=[...(Array.isArray(state.guideMigrations)?state.guideMigrations:[]),version];
+ return true;
+}
+async function content(){let row=await get('content');if(!row){try{await db('POST','',{id:'content',payload:initial})}catch(e){if(e.status!==409)throw e}row=await get('content')}for(let attempt=0;attempt<3;attempt++){const firstMeetingChanged=addFirstMeetingScripts(row.payload);const decemberChanged=addDecemberGuide(row.payload);const sixFigureChanged=addSixFigureGuide(row.payload,sixFigureLesson);const coreEmotionChanged=addCoreEmotionGuide(row.payload,coreEmotionSections);const htpChanged=addHtpGuide(row.payload,htpSections);const sagunjaChanged=addFourGentlemenGuide(row.payload,sagunjaResultSections);const mbtiChanged=addMbtiGuide(row.payload,mbtiGuideSections);const mbtiUpgradeChanged=upgradeMbtiGuides(row.payload);const meetingRepairChanged=repairMeetingGuide(row.payload);if(!firstMeetingChanged&&!decemberChanged&&!sixFigureChanged&&!coreEmotionChanged&&!htpChanged&&!sagunjaChanged&&!mbtiChanged&&!mbtiUpgradeChanged&&!meetingRepairChanged)return row;try{return await update(row,row.payload)}catch(e){if(e.status!==409||attempt===2)throw e;row=await get('content')}}return row}
 function hash(p,salt){return scryptSync(p,salt,64).toString('hex')}
 function str(x,max=1000){if(typeof x!=='string'||x.length>max)fail('입력값을 확인하세요.');return x.trim()}
 function required(x,max){let v=str(x,max);if(!v)fail('필수 항목을 입력하세요.');return v}
