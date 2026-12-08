@@ -832,7 +832,7 @@ function fourGentlemenGuideNodeOriginal(){
  const comparison=(inside,outside)=>{let grid=el('div','sg-compare');for(const a of [inside,outside]){let c=el('div','sg-panel');let label=a[0].split(' · ')[0].trim();c.id='sgtype-'+label;c.style.scrollMarginTop='100px';c.append(el('h5','',a[0]));let u=el('ul');a[1].forEach(t=>u.append(el('li','',t)));c.append(u);grid.append(c)}w.append(grid)};
  const zoomFlower=img=>{img.tabIndex=0;img.style.cursor='zoom-in';img.onclick=()=>{if(!img.complete||!img.naturalWidth)return;$('largeImage').src=img.src;$('imageViewer').showModal()};img.onkeydown=e=>{if(e.key==='Enter')img.click()}};const flowerPicture=(url,alt,source)=>{let img=el('img','sg-picture');img.src=url;img.alt=alt;img.loading='lazy';img.referrerPolicy='no-referrer';zoomFlower(img);w.append(img,el('div','sg-ref','사진: Wikimedia Commons · '+source))};
  const pic=(filename)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(filename)+'?width=960';
- const nav=el('nav','sg-topnav');[['sg0','개념·목표'],['sg1','검사 방법'],['sg2','매화'],['sg3','난초'],['sg4','국화'],['sg5','대나무'],['sg6','실제 상담'],['sg7','차후 연결']].forEach(([id,title])=>{let a=el('a','',title);a.href='#'+id;nav.append(a)});w.append(nav);
+ const nav=el('nav','sg-topnav');[['sg0','개념·목표'],['sg1','검사 방법'],['sg2','매화'],['sg3','난초'],['sg4','국화'],['sg5','대나무']].forEach(([id,title])=>{let a=el('a','',title);a.href='#'+id;nav.append(a)});w.append(nav);
  const typeNav=el('section','sg-type-nav');typeNav.append(el('h4','','사군자 8가지 유형 바로가기'),el('p','','유형을 선택하면 해당 설명으로 즉시 이동합니다.'));
  const typeGrid=el('div','sg-type-grid');
  const typeNames=[['외향매화','생산'],['내향매화','안정'],['외향난초','활동'],['내향난초','여유'],['외향국화','열정'],['내향국화','의미'],['외향대나무','도전'],['내향대나무','분석']];
@@ -875,26 +875,6 @@ function fourGentlemenGuideNodeOriginal(){
  flowerPicture(pic('Bamboo Grove, Arashiyama, Kyoto, Japan.jpg'),'대나무 숲 사진','Bamboo Grove, Arashiyama, Kyoto, Japan.jpg');
  rich('p','<mark>목표지향성·논리성·분석력</mark>이 강조되는 유형입니다. 자신의 기준과 생각이 분명하다는 점이 특징으로 제시됩니다.');
  comparison(['내향대나무 · 분석/시스템 리더십',['논리적이고 신중한 분석','체계와 이론, 모델을 설계','장기적 발전 전략과 아이디어','꾸준한 배움과 학습']],['외향대나무 · 혁신/전략 리더십',['효율과 혁신, 새로운 도전을 중시','큰 그림과 장기적인 계획','명확하고 합리적인 의사결정','독립성과 추진력']]);
- major('sg6','7. 실제 상담 진행 방법');
- mid('1) 결과지에서 자기인식 확인');
- question('“설명 중에 나와 비슷하다고 느껴지는 부분은 어디인가요?”');
- question('“조금 다르다고 느껴지는 설명도 있나요?”');
- question('“예전에 꿈꾸던 직업이 있었나요? 지금도 비슷한가요?”');
- mid('2) 경험과 연결해서 대화');
- question('“꾸준히 해내고 싶은 목표가 있나요? 그 과정에서 가장 어려운 점은 무엇인가요?”');
- question('“강점으로 생각하는 부분이 실제 생활에서 도움이 됐던 경험이 있을까요?”');
- rich('div','<strong>포인트:</strong> 상담자가 결과를 단정하지 말고, 상대방이 직접 자신의 경험과 생각을 설명할 수 있도록 열린 질문을 사용합니다.','sg-tip');
- major('sg7','8. 차후 상담 및 123법칙 연결');
- mid('1) 조언에서 관심을 보인 항목이 있을 때');
- question('“이런 부분을 더 키워보고 싶나요? 어떤 방법을 시도해 보고 싶나요?”');
- mid('2) 자신의 강점과 목표를 살펴보는 대화');
- rich('p','원본은 강점을 극대화하고 단점을 보완하는 시간, 책 읽기의 의미, 한 주의 시간표를 연결한 예시를 제시합니다.');
- mid('3) 123법칙 활용');
- rich('p','원본 PPT 27~33쪽은 <mark>소중한 사람 8명 → 갖고 싶은 것 4개 → 되고 싶은 모습 3가지</mark>를 기록하고, 지워가며 우선순위를 좁히는 활동을 소개합니다.');
- flow(['사람 8명','갖고 싶은 것 4개','되고 싶은 모습 3가지','우선순위 생각하기']);
- question('“남은 항목 가운데 지금 가장 중요하다고 느끼는 것은 무엇인가요?”');
- question('“그 목표를 위해 일주일 중 얼마나 시간을 써보고 싶나요?”');
- rich('div','<strong>후속 제안:</strong> 독서나 추가 상담이 있다면 실제 주관·목적·참여 횟수·비용·종교적 성격을 미리 명확히 알리고, 상대방이 자유롭게 선택할 수 있게 안내합니다.','sg-memo');
  w.append(el('div','tm-foot','출처: 사용자 제공 「사군자 교육-비번 전도 비번 없음」 33장. 핵심 내용과 유형별 차이를 요약해 재배열함. 사진: Wikimedia Commons. 원본 전체 문장 및 검사지를 그대로 복제한 버전은 아닙니다.'));
  return d
 }
