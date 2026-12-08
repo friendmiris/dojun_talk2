@@ -1745,6 +1745,7 @@ function stripCounselSourceHeading(value){
  // Strip a document-title/page citation, not the lesson heading or a substantive sentence.
  t=t.replace(/(?:^|\n)\s*(?:[-•※]\s*)?(?:(?:출처|자료\s*출처)\s*[:：]\s*)?(?:원본|원자료|원문|첨부(?:된)?\s*자료|제공(?:된)?\s*자료)\s+[^.!?。！？\n]{1,100}?[·ㆍ|]\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:페이지|쪽|슬라이드|장)\s*[.。]*(?=\s|$)/g,'\n');
  t=t.replace(/^\s*(?:[.。·ㆍ]\s*)+$/gm,'');
+ if(t!==String(value||''))t=t.replace(/^\s*(?:[.。·ㆍ]\s*)+/,'');
  return t;
 }
 function conciseCounselLimit(value){
