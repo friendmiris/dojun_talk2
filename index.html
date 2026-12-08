@@ -1740,6 +1740,16 @@ $('sourceImageFile').onchange=async()=>{
  }catch(e){toast(e.message)}finally{input.value='';button.disabled=false;button.textContent='교안 그림 일괄 등록'}
 };
 
+function stripCounselSourceHeading(value){
+ let t=String(value||'');
+ // Strip a document-title/page citation, not the lesson heading or a substantive sentence.
+ t=t.replace(/(?:^|\n)\s*(?:[-•※]\s*)?(?:(?:출처|자료\s*출처)\s*[:：]\s*)?(?:원본|원자료|원문|첨부(?:된)?\s*자료|제공(?:된)?\s*자료)\s+[^.!?。！？\n]{1,100}?[·ㆍ|]\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:페이지|쪽|슬라이드|장)\s*[.。]*(?=\s|$)/g,'\n');
+ t=t.replace(/^\s*(?:[.。·ㆍ]\s*)+$/gm,'');
+ return t;
+}
+function conciseCounselLimit(value){
+ return String(value||'').replace(/원자료의\s*심리\s*유형\s*[·ㆍ,]\s*의식\s*수치\s*[·ㆍ,]\s*사례는\s*교육자료의\s*설명이며\s*검증된\s*진단\s*기준이나\s*인과관계로\s*단정할\s*수\s*없습니다[.。]?/g,'심리 유형과 의식 수치는 검증된 진단 기준이 아니며, 사례만으로 인과관계를 판단할 수 없습니다.');
+}
 function isGuideEditingLabel(value){
  const t=String(value||'').trim().replace(/^#{1,6}\s*/,'').replace(/^\s*[-•]\s*/,'').trim();
  if(!t||/https?:\/\/|doi:|저작권|라이선스|copyright|Wikimedia|Creative Commons/i.test(t))return false;
@@ -1758,6 +1768,7 @@ function isGuideEditingLabel(value){
 function isEditorialSourceLine(value){
  const t=String(value||'').trim().replace(/^#{1,6}\s*/,'');
  if(isGuideEditingLabel(t))return true;
+ if(t&&!/https?:\/\/|doi:|저작권|라이선스|Wikimedia/i.test(t)&&!stripCounselSourceHeading(t).replace(/[\s.。·ㆍ]/g,''))return true;
  if(!t||/https?:\/\/|doi:|Wikimedia|저작권|라이선스|Copyright|Creative Commons/i.test(t))return false;
  if(/^(?:출처(?:\s*주제)?|자료\s*출처|페이지\s*출처)\s*[:：]/.test(t)&&/원본|기존|제공|첨부|교안|PDF|PPT|HWP|\d+\s*(?:쪽|페이지|슬라이드)|MAAM|피파일/i.test(t))return true;
  if(/^(?:원본|기존\s*자료|제공(?:된)?\s*자료|첨부(?:된)?\s*자료|PPT|PDF|HWP|자료)\s*(?:교안\s*)?(?:PPT|PDF|HWP)?\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드|장)\s*(?:[·ㆍ|,:\-–—]\s*(?:이미지\s*)?(?:PDF\s*)?(?:판독본|전사본|일부\s*표기\s*차이\s*가능|요약본|재구성|참고)[^.!?]*)?$/.test(t))return true;
@@ -1767,6 +1778,8 @@ function isEditorialSourceLine(value){
 }
 function cleanGuideDisplayText(value){
  let t=String(value||'');if(isEditorialSourceLine(t))return '';
+ t=conciseCounselLimit(stripCounselSourceHeading(t));
+ if(!t.replace(/[\s.。·ㆍ]/g,''))return '';
  if(t.includes('\n'))t=t.split('\n').filter(line=>!isGuideEditingLabel(line)).join('\n');
  t=t.replace(/\s*\(\s*(?:상담\s*교육|교육\s*자료|상담\s*자료|교안|원문)\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드|장)\s*\)/g,'')
  .replace(/(?:상담\s*교육|교육\s*자료|상담\s*자료|교안|원문)\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드)(?=\s*(?:[·ㆍ|,:]|에서는|에서|의|은|는|$))/g,'')
