@@ -1150,7 +1150,7 @@ function homeCategory(caption,description,click){
 }
 function isAdminOnlyPrevention(category){return category&&(category.id==='dec26-prevention'||/예방/.test(category.name||''))}
 function preventionModeVisible(){return role==='admin'&&manage===true}
-function guideCategoryVisible(id){return preventionModeVisible()||!isAdminOnlyPrevention((state.categories||[]).find(c=>c.id===id))}
+function guideCategoryVisible(id){if(id==='dec26-prevention-archive')return false;return preventionModeVisible()||!isAdminOnlyPrevention((state.categories||[]).find(c=>c.id===id))}
 function visibleGuideCategories(){return (state.categories||[]).filter(category=>guideCategoryVisible(category.id))}
 function guideItemVisible(item){return guideCategoryVisible(item.cat)&&guideCategoryVisible((state.subs||[]).find(x=>x.id===item.sub)?.cat)}
 function guideAttachmentVisible(file){const item=(state.items||[]).find(x=>x.id===file.itemId),chapter=(state.subs||[]).find(x=>x.id===file.subId);return (!item||guideItemVisible(item))&&(!chapter||guideCategoryVisible(chapter.cat))}
