@@ -231,6 +231,16 @@
 #brainwaveGuide .bw-supp-diagram svg{width:100%;height:auto;max-height:205px}
 #brainwaveGuide .bw-supp-diagram figcaption{color:#657768;font-size:13px;text-align:center}
 @media(max-width:720px){#brainwaveGuide .bw-supp-grid,#brainwaveGuide .bw-band-list{grid-template-columns:1fr}#brainwaveGuide .bw-supp{padding:13px}}
+
+/* Larger, accessible welcome menu typography */
+#app .fg-welcome{padding:clamp(16px,2.5vw,32px)}
+#app .fg-home-grid{gap:14px;margin:0 0 18px}
+#app .fg-home-card{padding:22px 24px;min-height:138px;gap:10px;justify-content:center}
+#app .fg-home-card strong{font-size:clamp(25px,2.2vw,30px);font-weight:850;line-height:1.35}
+#app .fg-home-card small{font-size:clamp(19px,1.55vw,22px);font-weight:500;line-height:1.6;color:#374f42;overflow-wrap:anywhere}
+#app .fg-welcome .fg-home-small{font-size:20px;line-height:1.7;padding:16px 20px;color:#39483d}
+#app .sectionhead:has(+ #savedFilters[hidden]) #heading{line-height:1.35}
+@media(max-width:650px){#app .fg-home-card{min-height:112px;padding:18px}#app .fg-home-card strong{font-size:25px}#app .fg-home-card small{font-size:19px}#app .fg-welcome .fg-home-small{font-size:18px}}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:12px;font-weight:500;color:#43534a;line-height:1.35}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.mbti-type-btn{font-size:16px;min-height:58px}.mbti-type-btn small{font-size:10px}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -915,7 +925,7 @@ function homeCategory(caption,description,click){
 }
 function renderWelcomeScreen(root){
  $('heading').textContent='사용 방법 · 처음 오셨나요?';$('count').textContent='빠른 시작';$('side').classList.remove('open');
- const welcome=el('section','fg-welcome');welcome.append(el('h2','','FIELD GUIDE 사용 방법'),el('p','','찾고 싶은 멘트와 자료를 아래 메뉴에서 선택하세요. 필요한 대목차 → 소목차만 열리므로 길게 스크롤하지 않아도 됩니다.'));
+ const welcome=el('section','fg-welcome');
  const cards=el('div','fg-home-grid');
  for(const [label,description,pattern] of [
  ['파악','첫 만남 · 상황 · 반응별 파악 멘트','파악'],
@@ -929,7 +939,7 @@ function renderWelcomeScreen(root){
  cards.append(homeCategory('자료 추가 제안','나무위키처럼 자료를 제안하면 관리자가 검토 후 승인',()=>{const c=state.categories[0],chapter=state.subs.find(t=>t.cat===c?.id);cat=c?.id||'';sub=chapter?.id||'';view='all';render();openEditor('propose',{cat,sub})}));
  cards.append(homeCategory('Q&A','질문을 등록하고 관리자의 답변 확인',()=>openFeature('qa')));
  cards.append(homeCategory('내 저장','별표를 누른 멘트 · AI 검색 스크랩 · 파일 모아보기',()=>{$('favorites').click()}));
- welcome.append(cards,el('p','fg-home-small','관리자: 상단 [관리자 모드]를 누르면 멘트 수정·첨부파일 등록·제안 승인 기능을 사용할 수 있어요. 기존의 관리자 비밀번호 하나만 사용합니다.'));root.append(welcome);
+ welcome.append(cards,el('p','fg-home-small','관리자: 상단 [관리자 모드]를 누르면 멘트 수정·첨부파일 등록·제안 승인 기능을 사용할 수 있어요.'));root.append(welcome);
 }
 function focusGuideNode(){
  return {choice:()=>choiceLessonNode(),teacher:()=>teacherMissionNode(),defense:()=>defenseMechanismGuideNode(),process:()=>counselingProcessNode(),brain:()=>brainwaveGuideNode(),four:()=>fourGentlemenGuideNode()}[guideFocus]?.()||null;
