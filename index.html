@@ -677,6 +677,33 @@ body{color:var(--read-ink);background:#f6f7f3;-webkit-font-smoothing:antialiased
  #app .fg-home-grid{grid-template-columns:1fr}
  #app .fg-chip{padding:10px 12px!important;min-height:42px}
 }
+</style><style id="enneagram-grid-navigation">
+#app #entries.enneagram-readable .rich-content .reading-paragraph{font-size:max(21px,var(--fs,19px))!important;line-height:1.75!important;color:#263b33}
+#app #entries.enneagram-readable .rich-content .reading-paragraph.reading-list{font-size:max(21px,var(--fs,19px))!important;padding:8px 10px!important;margin:7px 0!important;line-height:1.75!important}
+#app #entries.enneagram-readable .rich-content .reading-paragraph.reading-title,#app #entries.enneagram-readable .rich-content .reading-paragraph.reading-section,#app #entries.enneagram-readable .rich-content .reading-paragraph.reading-minor{font-size:max(24px,calc(var(--fs,19px) + 3px))!important;line-height:1.5!important}
+#app #entries.enneagram-readable .ed-primer p,#app #entries.enneagram-readable .ed-primer li,#app #entries.enneagram-readable .ed-question,#app #entries.enneagram-readable .ec-copy,#app #entries.enneagram-readable .center-feature,#app #entries.enneagram-readable .ennea-center-detail-card p{font-size:max(21px,var(--fs,19px))!important;line-height:1.75!important}
+#app #entries.enneagram-readable .ec-types,#app #entries.enneagram-readable .ec-kicker,#app #entries.enneagram-readable .ec-question,#app #entries.enneagram-readable .center-numbers{font-size:max(19px,var(--fs,19px))!important;line-height:1.5!important}
+#app #entries .ennea-quick-index{padding:22px;border:1px solid #cbdcd0;background:#f8fbf8;border-radius:15px;margin:16px 0 28px}
+#app #entries .ennea-quick-index>h3{font-size:max(25px,calc(var(--fs,19px) + 6px));margin:0 0 15px;color:#204b39}
+#app #entries .ennea-quick-nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-bottom:18px}
+#app #entries .ennea-quick-button{font-size:max(21px,var(--fs,19px))!important;font-weight:850;min-height:52px;border:1px solid #c4d5c9;border-radius:10px;background:#eaf2e6;color:#244b39;padding:6px;cursor:pointer}
+#app #entries .ennea-quick-button[data-center="heart"],#app #entries .ennea-quick-card[data-center="heart"],#app #entries .ennea-original-grid[data-center="heart"] .ennea-original-card{background:#fcf0ef;border-color:#e8d4d1}
+#app #entries .ennea-quick-button[data-center="head"],#app #entries .ennea-quick-card[data-center="head"],#app #entries .ennea-original-grid[data-center="head"] .ennea-original-card{background:#edf4fb;border-color:#d1e0ea}
+#app #entries .ennea-quick-button:hover,#app #entries .ennea-quick-button:focus-visible{outline:2px solid #416e57;outline-offset:2px}
+#app #entries .ennea-quick-cards,#app #entries .ennea-original-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:stretch}
+#app #entries .ennea-quick-card,#app #entries .ennea-original-card{background:#f0f5e8;border:1px solid #d4dfcc;padding:17px;border-radius:12px;min-width:0;scroll-margin-top:105px;overflow-wrap:anywhere}
+#app #entries .ennea-quick-card-head{display:flex;gap:9px;align-items:center;margin-bottom:10px}
+#app #entries .ennea-quick-num{display:grid;place-items:center;background:#fff;border:1px solid #cbdacb;border-radius:10px;min-width:40px;height:40px;font-size:25px;font-weight:900;color:#244d3a}
+#app #entries .ennea-quick-card-head strong{font-size:max(21px,var(--fs,19px));color:#234a3a;line-height:1.4}
+#app #entries .ennea-quick-center{font-size:19px;font-weight:750;color:#52695c;margin-bottom:7px}
+#app #entries .ennea-quick-card p{font-size:max(20px,var(--fs,19px));line-height:1.7;margin:0;color:#263b33}
+#app #entries .ennea-quick-note{font-size:18px;line-height:1.6;color:#516458;margin:14px 0 0}
+#app #entries .ennea-detail-jump{font-size:18px!important;margin-top:12px;color:#214b38;background:#fff;border:1px solid #bccfc0;padding:8px 12px}
+#app #entries .ennea-original-grid{margin:14px 0 24px}
+#app #entries .ennea-original-card .ennea-original-number{margin:0 0 13px!important;border:0!important;background:#ffffffb8!important;text-align:center;font-size:max(26px,calc(var(--fs,19px) + 7px))!important;border-radius:8px}
+#app #entries .ennea-original-card .reading-paragraph:not(.ennea-original-number){background:transparent!important;border:0!important;margin:7px 0!important;padding:4px 0!important}
+@media(max-width:1050px){#app #entries .ennea-quick-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#app #entries .ennea-quick-cards,#app #entries .ennea-original-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#app #entries .ennea-quick-index{padding:13px}#app #entries .ennea-quick-cards,#app #entries .ennea-original-grid{grid-template-columns:1fr}#app #entries .ennea-quick-card,#app #entries .ennea-original-card{padding:14px}}
 </style></head><body><div id="login" class="login"><div class="loginbox"><div class="brand"><span class="logo">F</span> FIELD GUIDE</div><h1 id="loginTitle">현장 가이드에 오신 것을 환영합니다.</h1><p id="loginDesc">공용 비밀번호를 입력해 주세요.</p><form id="gateForm"><label>공용 비밀번호<span class="password-wrap"><input id="gatePass" type="password" required autocomplete="current-password"><button type="button" class="password-eye" data-password="gatePass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary">입장하기 →</button></form><form id="accountForm" hidden><label>개인 아이디<input id="user" required autocomplete="username" placeholder="예: 이름 또는 나만의 아이디"></label><label>개인 비밀번호<span class="password-wrap"><input id="pass" type="password" minlength="8" required autocomplete="current-password"><button type="button" class="password-eye" data-password="pass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary" value="login">개인 로그인 →</button><button type="submit" value="register">처음이라면 개인 계정 만들기</button><button type="button" id="adminEnter" class="ghost">관리자 로그인</button></form><form id="adminForm" hidden><p class="muted">기존 관리자 비밀번호 하나만 입력하면 됩니다. 개인별 저장 계정은 그대로 유지됩니다.</p><label>관리자 비밀번호<span class="password-wrap"><input id="adminPass" type="password" required><button type="button" class="password-eye" data-password="adminPass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary" value="login">관리자 입장</button><button type="button" id="adminBack">돌아가기</button></form><div class="error" id="loginError" role="alert"></div></div></div><div id="app" hidden><header><div class="bar"><div class="brand"><span class="logo">F</span><span id="brand" title="클릭하면 사용 방법으로 이동">FIELD GUIDE</span><button id="brandEdit" type="button" hidden title="홈페이지 이름 수정" aria-label="홈페이지 이름 수정">✎ 이름 수정</button></div><div class="tools"><button id="mobileToc">목차</button><button id="minus">A−</button><button id="plus">A+</button><button id="favorites">☆ 내 저장</button><button id="myProposals">내 제안</button><button id="libraryNav">상담 자료실</button><button id="qaNav">Q&A</button><button id="adminMode" hidden>관리자 모드</button><button id="logout" class="ghost">로그아웃</button></div></div></header><main><div class="hero"><div class="kicker">FIELD NOTES / CONVERSATION PLAYBOOK</div><h1 id="heroTitle"></h1><p id="heroSubtitle"></p><input id="search" class="search" placeholder="멘트, 상황, 상담도구 검색" aria-label="검색"></div><div class="sectiontop"><h2>상황별 가이드</h2><span class="status" id="userStatus"></span></div><div id="tabs" class="tabs"></div><section id="researchPanel" hidden><div class="research-head"><div class="kicker">FIELD GUIDE · NEWS · VIDEO · KNOWLEDGE</div><h2>세상의 정보를 읽고,<br>나만의 관점을 넓혀보세요.</h2><p>관심 분야를 선택하거나 키워드를 입력하세요. 최신 기사, 유튜브, 블로그를 검색하고 AI로 핵심 내용과 배경을 자세히 분석할 수 있습니다.</p></div><div class="research-library-bar"><span>저장한 기사 · 영상 · 블로그는 상단 ★ 내 저장에서 확인할 수 있습니다.</span></div><div id="researchCategories" class="research-pills"></div><form id="researchForm" class="research-form"><div class="research-filter"><div id="researchSources" class="research-pills"></div><span class="research-filter-divider"></span><div id="researchSorts" class="research-pills"></div></div><select id="researchSource" hidden aria-label="검색 유형"><option value="news">뉴스</option><option value="youtube">유튜브</option><option value="blog">블로그</option></select><select id="researchSort" hidden aria-label="검색 정렬"><option value="popular">관련도·인기순</option><option value="recent">최신순</option></select><div class="research-searchline"><input id="researchKeyword" placeholder="키워드를 입력해보세요 (예: 인간관계, 독서, 생성형 AI…)" maxlength="200" required><button class="primary" id="researchSubmit">자료 찾기</button></div><div id="researchSuggestions" class="research-pills suggestions"></div></form><div id="researchStatus" class="research-status" role="status"></div><div id="researchResults"></div></section><div class="adminpanel" id="adminPanel" hidden><h2>관리자 작업실</h2><p class="muted">대목차, 중목차, 소목차의 편집·삭제·순서 변경 버튼을 사용하세요. 저장하면 서버에 반영됩니다. 별도 재배포는 필요하지 않습니다.</p><div class="row"><button class="primary" id="addCat">＋ 대분류</button><button id="settings">홈페이지 이름·문구 수정</button><button id="reviewBtn">승인 대기</button><button id="importManual">원본 교안 불러오기</button><button id="importSourceImages" type="button">교안 그림 일괄 등록</button><input id="sourceImageFile" type="file" accept=".json,application/json" hidden><button id="resetPassword">회원 비밀번호 재설정</button></div><div id="reviewList"></div></div><div class="layout"><nav id="side" class="side"></nav><section><div class="sectionhead"><h2 id="heading"></h2><div class="actions"><button id="copyVisible">전체 복사</button><button id="expand">모두 접기</button><button class="primary" id="add">＋ 멘트 제안</button></div></div><div id="savedFilters" class="saved-filters" hidden></div><div id="count" class="count"></div><div id="entries"></div></section></div><button id="backTop" type="button" title="맨 위로 이동" aria-label="맨 위로 이동">↑ 맨 위로</button><div class="foot">FIELD GUIDE · 상대방의 선택과 동의를 존중하는 대화</div></main></div><dialog id="editor"><form id="editForm"><h2 id="editTitle"></h2><div id="fields"></div><div class="error" id="editError"></div><div class="actions"><button type="button" id="cancel">취소</button><button class="primary" id="submit">저장</button></div></form></dialog><dialog id="materialViewer"><div class="material-view-top"><strong id="materialTitle"></strong><button id="materialClose">닫기 ✕</button></div><div class="material-pages"><span id="materialPage"></span></div><p id="materialMessage" role="status"></p><img id="materialImage" alt="원본 페이지" hidden><div id="materialAllPages" class="material-all-pages"></div><div id="materialPreviewOptions" hidden></div><div id="sheetPreview" class="library-sheet" hidden></div><div class="material-bottom"><button id="materialDownload">파일 다운로드</button><p class="material-limit-note">월 다운로드 한도 도달 시 원본 파일은 중앙에 문의해 주세요.</p></div></dialog><dialog id="imageViewer"><button type="button" id="closeImage">닫기 ✕</button><img id="largeImage" alt="원본 이미지"></dialog><div id="toast" class="toast" hidden role="status"></div><script type="module">
 const $=id=>document.getElementById(id), el=(tag,cls,text)=>{let n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};function btn(text,fn,cls=''){let b=el('button',cls,text);b.type='button';b.onclick=fn;return b}let visibleItems=[],selectedEntry='',guideFocus='',guideTopicKey='';let state,stars=new Set(),role='',user='',cat='',sub='',view='home',manage=false,expanded=true,fs=Number(localStorage.getItem('fgV3Font'))||21,editAction,editId,editExtra={};function font(){document.documentElement.style.setProperty('--fs',fs+'px');localStorage.setItem('fgV3Font',fs)}font();$('plus').onclick=()=>{fs=Math.min(28,fs+1);font()};$('minus').onclick=()=>{fs=Math.max(15,fs-1);font()};let timer;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3000)}let contentVersion=0,accountEpoch=0,loginInitialLanding=false;
 async function api(action,args={}){let r=await fetch('/api/guide',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json',...(user?{'X-FG-Account':encodeURIComponent(user)}:{})},body:JSON.stringify({action,...args})});let j=await r.json();if(!r.ok){if(r.status===401&&user&&!['logout','gate','account','adminLogin'].includes(action)){clearAccountView();location.reload()}throw Error(j.error||'요청 실패')}return j}
@@ -2112,6 +2139,77 @@ function enhanceEnneagramDetailedSections(root){
  }
 }
 
+const enneaQuickTypes=[
+ [1,'원칙과 바름','gut','기준을 중요하게 여기고 더 나은 결과를 추구하는 관점.'],
+ [2,'배려와 관계','heart','관계와 도움을 주고받는 경험을 중요하게 여기는 관점.'],
+ [3,'성취와 목표','heart','목표와 성과에 관심을 두는 관점.'],
+ [4,'감수성과 개성','heart','자신만의 의미, 감정과 표현을 중요하게 여기는 관점.'],
+ [5,'관찰과 분석','head','충분히 이해하고 지식을 쌓는 데 관심을 두는 관점.'],
+ [6,'책임과 신중함','head','안정과 신뢰를 중시하며 여러 가능성을 검토하는 관점.'],
+ [7,'즐거움과 가능성','head','다양한 경험과 새로운 선택지를 탐색하는 관점.'],
+ [8,'주도성과 결단','gut','자율성, 경계와 직접적인 행동을 중요하게 여기는 관점.'],
+ [9,'평화와 조화','gut','안정적인 관계와 여러 의견의 조화를 중요하게 여기는 관점.']
+];
+function enneaNumberHeading(value){return Number(String(value||'').trim().match(/^([1-9])\s*번\s*[.。:：]?$/)?.[1]||0)}
+function enneaCenterHeading(value){return String(value||'').trim().match(/^\s*\[?\s*(가슴형|머리형|장형)\s*(?:의)?\s*이해\s*\]?\s*$/)?.[1]||''}
+function enneaCenterRuns(lines){
+ const ranges=[],expected={'가슴형':[2,3,4],'머리형':[5,6,7],'장형':[8,9,1]};
+ for(let i=0;i<lines.length;i++){
+  const center=enneaCenterHeading(lines[i].text);if(!center)continue;
+  let end=i+1;
+  while(end<lines.length&&!enneaCenterHeading(lines[end].text)&&!(lines[end].major&&!enneaNumberHeading(lines[end].text)))end++;
+  const headings=[];for(let j=i+1;j<end;j++){const n=enneaNumberHeading(lines[j].text);if(n)headings.push({number:n,start:j})}
+  if(headings.length!==3||!expected[center].every(n=>headings.some(x=>x.number===n)))continue;
+  const cards=headings.map((h,j)=>({...h,end:headings[j+1]?.start??end}));
+  if(cards.some(h=>h.end<=h.start+1||h.end-h.start>18))continue;
+  ranges.push({center,start:i,cards});
+ }
+ return ranges;
+}
+function enneaJumpTo(node){
+ if(!node)return;
+ for(let p=node;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+ node.scrollIntoView({block:'start',behavior:'instant'});
+}
+function arrangeEnneagramCenterCards(root){
+ if(!root.classList.contains('enneagram-readable'))return;
+ for(const content of root.querySelectorAll('.rich-content')){
+  const nodes=[...content.querySelectorAll('.reading-paragraph')].filter(n=>!n.hidden&&!n.closest('[hidden],.ennea-original-grid'));
+  const runs=enneaCenterRuns(nodes.map(n=>({text:n.textContent,major:n.matches('.reading-title,.reading-section')||/^Q\d+[.．]/.test(n.textContent.trim())})));
+  for(const run of runs){
+   const anchor=nodes[run.start],grid=el('div','ennea-original-grid');grid.dataset.center=({'가슴형':'heart','머리형':'head','장형':'gut'}[run.center]);
+   const first=nodes[run.cards[0].start],last=nodes[run.cards.at(-1).end-1];
+   const assets=[...content.querySelectorAll('img,svg,video,iframe,.rich-chart,.guide-visual')];
+   if(assets.some(n=>(first.compareDocumentPosition(n)&4)&&(last.compareDocumentPosition(n)&2)))continue;
+   anchor.after(grid);
+   for(const card of run.cards){
+    const box=el('section','ennea-original-card');box.dataset.number=String(card.number);
+    const header=nodes[card.start];header.classList.add('ennea-original-number');box.append(header);
+    for(let j=card.start+1;j<card.end;j++)box.append(nodes[j]);
+    grid.append(box);
+   }
+  }
+ }
+}
+function placeEnneagramQuickIndex(root){
+ if(!root.classList.contains('enneagram-readable')||root.querySelector('#enneaQuickIndex'))return;
+ const box=el('section','ennea-quick-index');box.id='enneaQuickIndex';
+ box.append(el('h3','','애니어그램 1~9번 유형 바로가기'));
+ const nav=el('nav','ennea-quick-nav');nav.setAttribute('aria-label','1번부터 9번까지 바로가기');
+ const grid=el('div','ennea-quick-cards');grid.id='enneaQuickCards';
+ for(const [number,title,center,desc] of enneaQuickTypes){
+  const button=btn(number+'번',()=>enneaJumpTo(grid.querySelector('#ennea-quick-type-'+number)),'ennea-quick-button');button.dataset.center=center;button.setAttribute('aria-label',number+'번 '+title);nav.append(button);
+  const card=el('section','ennea-quick-card');card.id='ennea-quick-type-'+number;card.dataset.center=center;
+  const head=el('div','ennea-quick-card-head');head.append(el('span','ennea-quick-num',String(number)),el('strong','',title));
+  card.append(head,el('div','ennea-quick-center',({'gut':'장형','heart':'가슴형','head':'머리형'}[center])),el('p','',desc));
+  const target=[...root.querySelectorAll('.ennea-original-card')].find(n=>Number(n.dataset.number)===number);
+  if(target)card.append(btn('교안 상세 설명 보기',()=>enneaJumpTo(target),'ennea-detail-jump'));
+  grid.append(card);
+ }
+ box.append(nav,grid,el('p','ennea-quick-note','유형은 자기이해를 위한 참고 틀입니다. 한 가지 감정이나 어린 시절의 반응만으로 유형을 결정하지 않습니다.'));
+ const start=root.querySelector('#session-ennea-start');
+ if(start)start.before(box);else root.prepend(box);
+}
 function visualizeNineTypeSummaries(root){
  const labels={1:['원칙과 바름','자기비판 경향'],2:['배려와 관계 중심','상처에 민감'],3:['성취와 인정 욕구','멈추기 어려움'],4:['감수성과 개성','감정 기복'],5:['관찰과 분석','거리두기'],6:['책임감과 신중함','불안 경향'],7:['즐거움과 가능성','회피 경향'],8:['추진력과 강인함','통제 경향'],9:['평화와 수용','미루는 경향']};
  const centers=[['body','장형','분노',[8,9,1]],['heart','가슴형','수치심',[2,3,4]],['head','머리형','두려움',[5,6,7]]];
@@ -2259,8 +2357,10 @@ render=function(){
  if(view==='all'&&['brain','four'].includes(guideTopicKey))integrateCounselTopics(root);
  cleanCounselPresentation(root);cleanCounselPresentation($('side'));cleanCounselPresentation($('heading'));
  integrateCoreEmotionExplanation(root);
- visualizeNineTypeSummaries(root);enhanceEnneagramDetailedSections(root);pruneEmptyGuideDecorations(root);
+ root.classList.remove('enneagram-readable');
+ visualizeNineTypeSummaries(root);enhanceEnneagramDetailedSections(root);arrangeEnneagramCenterCards(root);pruneEmptyGuideDecorations(root);
  placeCounselingSessionScripts(root);
+ placeEnneagramQuickIndex(root);
  placeLifeBalanceGuide(root);
  placeChapterEditor(root);
  if(guideTopicKey==='brain'){
