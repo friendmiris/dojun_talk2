@@ -769,7 +769,8 @@ function simplifyBrainwaveGuide(root){
   const t=n.textContent.trim();
   if(/높음[·ㆍ\s]*낮음\s*해설을 읽는 방법/.test(t)||/^HWP는 각 파형/.test(t)||/^자료에는 수치 차이 5%/.test(t)||/^⑤\s*집중력 변화$/.test(t)||/^자료는 SMR 수치와 집중력/.test(t)){n.remove();continue}
   if(t==='결과지에서 확인하는 다섯 가지 항목')setText(n,'결과지에서 확인하는 네 가지 항목');
-  if(t==='안정 · 각성 · 과제 수행의 의미')setText(n,'안정 · 각성 · 문제 풀이 상태');
+  if(t==='안정 · 각성 · 과제 수행의 의미'||t==='안정 · 각성 · 문제 풀이 상태')setText(n,'안정 상태와 각성 상태');
+  if(/^같은 사람이라도 측정 조건에 따라 뇌파가 달라질 수 있어/.test(t))setText(n,'눈을 감고 쉬는 안정 상태와 눈을 뜨고 있는 각성 상태에서 기록한 뇌파를 비교합니다.');
   if(/^원본 교육자료는 뇌파 검사를/.test(t))setText(n,'뇌파 검사는 뇌의 전기적 활동에서 나타나는 파동을 기록하는 검사입니다.');
   if(/^두뇌활용능력을 선천적 능력|^원본 교육자료에서는 두뇌활용능력을 선천적 능력/.test(t))n.remove();
   if(/^HWP에 수록된 주파수 대역|^자료에서는 이러한 설명과 함께|^자료는 기억력과 공간지각 능력을 일상적인|^HWP에서는 오래 지속되는 과제/.test(t))n.remove();
@@ -777,9 +778,16 @@ function simplifyBrainwaveGuide(root){
  const steps=[...wrap.querySelectorAll('.bw-step')];for(const n of steps)if(n.textContent.replace(/\s+/g,'').endsWith('집중력변화'))n.remove();
  for(const ul of wrap.querySelectorAll('ul')){
   const lis=[...ul.children];
-  if(lis.length===3&&lis[0].textContent.startsWith('안정:')&&lis[1].textContent.startsWith('각성:'))setText(lis[2],'문제 풀이: 기억력 또는 공간지각 문제를 푸는 동안 기록한 뇌파입니다.');
+  if(lis.length>=2&&lis[0].textContent.startsWith('안정:')&&lis[1].textContent.startsWith('각성:'))for(const extra of lis.slice(2))extra.remove();
  }
- for(const n of wrap.querySelectorAll('svg text'))if(n.textContent.trim()==='과제'){setText(n,'문제풀이');n.setAttribute('font-size','15')}
+ for(const fig of wrap.querySelectorAll('.bw-figure')){
+  const svg=fig.querySelector('svg');if(!svg||!svg.querySelector('text[y="180"]'))continue;
+  svg.querySelector('text[y="180"]').remove();
+  for(const p of svg.querySelectorAll('path')){const d=p.getAttribute('d')||'';if(d.startsWith('M80 180 '))p.remove();else if(d.includes('M80 180H668'))p.setAttribute('d',d.replace('M80 180H668',''))}
+  svg.setAttribute('viewBox','0 0 690 160');svg.setAttribute('aria-label','안정 상태와 각성 상태의 뇌파 비교 개념도');
+  const bg=svg.querySelector('rect');if(bg)bg.setAttribute('height','160');
+  setText(fig.querySelector('figcaption'),'두 상태의 차이를 이해하기 위한 설명용 파형 그림입니다. 실제 측정값은 아닙니다.');
+ }
  for(const n of wrap.querySelectorAll('svg[aria-label]'))n.setAttribute('aria-label',n.getAttribute('aria-label').replace(/안정 각성 과제 상태/g,'안정 각성 문제 풀이 상태').replace(/과제 수행/g,'문제 풀이'));
  for(const n of wrap.querySelectorAll('.bw-supp-hint,.bw-alert,.bw-note,li,p'))if(!n.textContent.replace(/[\s·ㆍ•.,:：-]/g,'')&&!n.querySelector('img,svg,button,a'))n.remove();
  for(const n of wrap.querySelectorAll('.bw-card h4,.bw-supp-card b,.bw-supp-title,h5,svg text')){
