@@ -1557,7 +1557,7 @@ function pruneEmptyGuideDecorations(root){
   if(n.hidden||n.closest('.materials,.actions,.counsel-edit-tools,.guide-part-edit,.ennea-visual-summary'))continue;
   if(n.querySelector('img,svg,video,iframe,input,textarea,select,a[href],button,[role="img"]'))continue;
   const value=guideMeaningfulText(n).replace(/[\s\u200b\u00a0]+/g,'');
-  if(!value||/^(?:참고|출처|설명|자료출처)[:：.]?$/.test(value)||/^[→←↔·•,.:：–—-]+$/.test(value))n.hidden=true;
+  if(!value||/^(?:참고|출처|자료출처)[:：.]?$/.test(value)||/^[→←↔·•,.:：–—-]+$/.test(value))n.hidden=true;
  }
  for(const n of root.querySelectorAll('nav,.cp-tags,.tm-flow,.sg-flow,.dm-flow,.guide-visual .steps')){
   if(!guideMeaningfulText(n).trim()&&!n.querySelector('img,svg,input,select'))n.hidden=true;
