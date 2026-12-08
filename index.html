@@ -1778,8 +1778,8 @@ function integrateCounselTopics(root){
   }
   if(compare){
    let skipping=false;for(const p of compare.querySelectorAll('.rich-content .reading-paragraph')){let t=p.textContent.trim();if(/서로 다른 가치/.test(t))skipping=true;if(/협업 예시/.test(t))skipping=false;if(skipping)p.hidden=true}
-   moveBeforeNext(four,'sg6',[compare,career]);
-  }else if(career)moveBeforeNext(four,'sg6',[career]);
+   // Keep the separate comparison and career entries in their original list after the six-section guide.
+  }
   for(const node of [...root.children])if(node.classList.contains('manual-chapter')&&/사군자 결과지/.test(node.textContent))node.hidden=true;
  }
  if(brain&&guideTopicKey==='brain'){
