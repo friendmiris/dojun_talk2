@@ -108,13 +108,21 @@ function item(v,state,id=randomUUID()){let cat=required(v.cat,100),sub=required(
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store');try{if(req.method!=='POST')fail('POST only',405);if(!env.SESSION_SECRET||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ENTRY_PASSWORD||!env.ADMIN_PASSWORD)fail('서버 환경변수 설정이 필요합니다.',503);let b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,s=session(req);if(a==='logout'){cookie(res,null);return res.json({ok:true})}if(a==='gate'){if(!eq(b.password,env.ENTRY_PASSWORD))fail('공용 비밀번호가 맞지 않습니다.',401);cookie(res,{role:'gate'});return res.json({role:'gate'})}if(a==='adminLogin'){
  if(!s)fail('먼저 입장하세요.',401);
  if(!eq(b.password,env.ADMIN_PASSWORD))fail('관리자 비밀번호가 맞지 않습니다.',401);
- let user=required(b.user||'',40).toLowerCase(),p=String(b.personalPassword||'');
- if(!/^[a-z0-9가-힣._-]{2,40}$/.test(user)||user==='admin'||p.length<8||p.length>128)fail('관리자도 개인 아이디와 8자 이상 비밀번호를 입력하세요.');
- let row=await get('user:'+user);
- if(b.register){if(row)fail('이미 사용 중인 아이디입니다. 기존 계정으로 로그인하세요.',409);let salt=randomBytes(16).toString('hex');await db('POST','',{id:'user:'+user,payload:{salt,hash:hash(p,salt),stars:[]}});row=await get('user:'+user)}
- if(!row||!eq(hash(p,row.payload.salt),row.payload.hash))fail('개인 아이디 또는 비밀번호가 맞지 않습니다.',401);
- cookie(res,{role:'admin',user,rev:row.payload.rev||0});return res.json({role:'admin',user})
-}if(a==='account'){if(!s)fail('먼저 입장하세요.',401);let user=required(b.user,40).toLowerCase();if(!/^[a-z0-9가-힣._-]{2,40}$/.test(user)||user==='admin')fail('아이디는 2~40자 한글, 영문, 숫자로 입력하세요.');let p=String(b.password||'');if(p.length<8||p.length>128)fail('개인 비밀번호는 8자 이상입니다.');let id='user:'+user,row=await get(id);if(b.register){if(row)fail('이미 사용 중인 아이디입니다.',409);let salt=randomBytes(16).toString('hex');await db('POST','',{id,payload:{salt,hash:hash(p,salt),stars:[]}})}else if(!row||!eq(hash(p,row.payload.salt),row.payload.hash))fail('아이디 또는 비밀번호가 맞지 않습니다.',401);cookie(res,{role:'user',user,rev:row?.payload?.rev||0});return res.json({role:'user',user})}if(s?.role==='admin'&&s.user==='admin'){cookie(res,{role:'gate'});s={role:'gate'}}
+ // Keep the reserved administrator identity stable, without requiring a personal password.
+ // Existing named personal accounts and their saved items are untouched.
+ const user='admin',id='user:'+user;
+ let row=await get(id);
+ if(!row){
+  const salt=randomBytes(16).toString('hex');
+  const generatedSecret=randomBytes(32).toString('hex');
+  try{await db('POST','',{id,payload:{salt,hash:hash(generatedSecret,salt),stars:[],rev:0}})}
+  catch(e){if(e.status!==409)throw e}
+  row=await get(id);
+ }
+ if(!row)fail('관리자 저장 영역을 열지 못했습니다.',503);
+ cookie(res,{role:'admin',user,rev:row.payload.rev||0});
+ return res.json({role:'admin',user});
+}if(a==='account'){if(!s)fail('먼저 입장하세요.',401);let user=required(b.user,40).toLowerCase();if(!/^[a-z0-9가-힣._-]{2,40}$/.test(user)||user==='admin')fail('아이디는 2~40자 한글, 영문, 숫자로 입력하세요.');let p=String(b.password||'');if(p.length<8||p.length>128)fail('개인 비밀번호는 8자 이상입니다.');let id='user:'+user,row=await get(id);if(b.register){if(row)fail('이미 사용 중인 아이디입니다.',409);let salt=randomBytes(16).toString('hex');await db('POST','',{id,payload:{salt,hash:hash(p,salt),stars:[]}})}else if(!row||!eq(hash(p,row.payload.salt),row.payload.hash))fail('아이디 또는 비밀번호가 맞지 않습니다.',401);cookie(res,{role:'user',user,rev:row?.payload?.rev||0});return res.json({role:'user',user})}
  if(a==='status')return res.json({role:s?.role||'none',user:s?.user||''});
  if(!s||!['user','admin'].includes(s.role))fail('개인 계정으로 로그인하세요.',401);
  if(req.headers['x-fg-account']&&req.headers['x-fg-account']!==encodeURIComponent(s.user))fail('로그인 계정이 변경되었습니다. 새로고침해 주세요.',401);
