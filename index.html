@@ -955,7 +955,7 @@ function focusGuideNode(){
 const guideTopicDefinitions={
  parse:[
   {key:'first',label:'첫만남 멘트',test:/첫\s*만남|첫만남|첫\s*인사|첫\s*접근|소개\s*멘트/i},
-  {key:'meeting',label:'만남시 파악 멘트',test:/만남시|만남\s*시|파악\s*멘트|정보\s*파악|상황\s*파악|관계\s*및\s*환경|환경\s*파악|후반응/i},
+  {key:'meeting',label:'만남시 파악 멘트',test:/만남\s*(?:시|파악)|파악\s*멘트|정보\s*파악|상황\s*파악|관계\s*및\s*환경|환경\s*파악|후반응/i},
   {key:'mbti-parse',label:'MBTI별 파악 멘트',test:/mbti|엠비티아이/i},
   {key:'prospect',label:'섭외자유형별(무기력형/회피형/만족형/세상욕심)',test:/섭외자\s*유형|무기력형|회피형|만족[성형]|세상\s*욕심|세상욕심/i}
  ],
