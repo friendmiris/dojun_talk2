@@ -1137,84 +1137,6 @@ $('backTop').onclick=scrollTopGuide;
 function openFeature(which){view=which;$('search').value='';$('side').classList.remove('open');if(which==='qa'){qaPage=0;qaRows=[];qaError='';qaLoading=true;render();fetchQA()}else render();scrollTopGuide()}
 $('brand').onclick=()=>{view='home';cat='';sub='';guideFocus='';render()};$('brand').style.cursor='pointer';$('libraryNav').onclick=()=>openFeature('library');$('qaNav').onclick=()=>openFeature('qa');
 
-const learningTraitGroups=[
- {title:'개념적 영역 · 학업·인지 능력',items:[
- '새로운 정보를 배우거나 복잡한 지시를 이해하는 데 다른 사람보다 시간이 더 오래 걸리나요?',
- '책을 읽거나 글을 쓰는 데 어려움을 자주 느끼거나, 내용을 이해하거나 정확하게 표현하는 것이 힘든가요?',
- '간단한 수학 계산이나 돈을 관리(예: 잔돈 계산, 예산 계획)하는 데 어려움이 있나요?',
- '중요한 약속이나 해야 할 일을 자주 잊어버리거나, 최근에 들은 정보를 기억하는 데 어려움이 있나요?',
- '한 가지 일에 집중하는 데 어려움을 겪거나, 여러 가지 일을 동시에 처리하는 것이 매우 힘든가요?',
- '추상적인 개념(예: 속담, 비유, 복잡한 아이디어)이나 비유적인 표현을 이해하는 것이 어렵나요?',
- '어떤 문제를 해결해야 할 때 어떻게 시작해야 할지 모르거나, 여러 대안 중에서 최선의 결정을 내리기 힘든가요?'
- ]},
- {title:'사회적 영역 · 사회적 상호작용·감정',items:[
- '다른 사람의 감정이나 의도를 파악하는 데 어려움을 느끼거나, 공감하는 것이 힘든가요?',
- '친구를 사귀거나 기존 관계를 유지하는 데 어려움을 겪어 사회적 접촉이 적은 편인가요?',
- '사회적 상황에서 적절하게 행동하거나 대화하는 것이 어렵다고 느끼나요?',
- '규칙이나 법을 따르는 데 어려움이 있거나, 법적 문제에 연루된 적이 있나요?',
- '쉽게 속거나 다른 사람에게 이용당하는 경우가 자주 있나요?',
- '스트레스나 좌절감을 느낄 때 감정을 조절하기 힘들거나, 쉽게 화를 내는 편인가요?',
- '스스로에 대한 자신감이 낮거나 자존감 문제를 겪고 있나요?'
- ]},
- {title:'실용적 영역 · 일상생활·직업 기술',items:[
- '개인위생이나 집안일 등 일상생활 활동을 스스로 관리하는 데 어려움이 있나요?',
- '직업을 구하거나 직장에서 요구하는 업무를 배우고 수행하는 데 지속적인 어려움이 있나요?',
- '독립적으로 대중교통을 이용하거나 새로운 장소로 길을 찾아가는 데 어려움을 느끼나요?',
- '재정 관리(예: 예산 책정, 청구서 납부)에 어려움을 겪거나 다른 사람의 도움이 필요한가요?',
- '건강 관리나 약 복용 등 자신의 건강과 안전을 스스로 챙기는 데 어려움이 있나요?',
- '새로운 환경이나 예상치 못한 상황에 적응하는 것이 매우 힘들고, 변화를 받아들이기 어렵나요?'
- ]}
-];
-function downloadLearningChecklist(){
- const escapeXml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- let rows='<h1>생활·학습 특성 체크리스트</h1><p>나의 이해 방식과 일상 적응 특성을 가볍게 살펴보는 체크지입니다.</p><p>이름: ______________ &nbsp; 작성일: ______________</p>';
- let index=0;
- for(const group of learningTraitGroups){
-  rows+='<h2>'+escapeXml(group.title)+'</h2><table style="border-collapse:collapse;width:100%" border="1" cellpadding="6"><tr><th>번호</th><th>문항</th><th>예</th><th>아니오</th></tr>';
-  for(const question of group.items)rows+='<tr><td>'+(++index)+'</td><td>'+escapeXml(question)+'</td><td>□</td><td>□</td></tr>';
-  rows+='</table>';
- }
- rows+='<p><b>결과 안내:</b> 이 자료는 자체 생활·학습 특성 점검표입니다. 공식 채점 기준과 의학적 판정 기준이 없으며, ‘예’의 개수만으로 경계선 지적 기능을 판정할 수 없습니다.</p>';
- const html='<html><head><meta charset="utf-8"></head><body>'+rows+'</body></html>';
- const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='생활_학습_특성_체크리스트_작성용.doc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-function learningChecklistResource(){
- const root=el('section','checklist-resource');root.dataset.libraryName='생활 학습 특성 체크리스트 경계선 지능';
- root.append(el('h3','','생활·학습 특성 체크리스트'),el('p','cl-sub','원본 문서의 20문항을 영역별로 그대로 옮긴 온라인 열람·자가 점검용 자료입니다. 답변은 서버에 저장하거나 전송하지 않습니다.'));
- const actions=el('div','cl-actions');const content=el('div');content.hidden=true;
- actions.append(btn('20문항 펼쳐보기',()=>{content.hidden=!content.hidden;toggle.textContent=content.hidden?'20문항 펼쳐보기':'20문항 접기'},'primary'));
- const toggle=actions.firstChild;
- actions.append(btn('Word용 검사지 다운로드 (.doc)',downloadLearningChecklist));
- root.append(actions);
- const notice=el('div','cl-topnote');notice.append(el('strong','','결과 안내 · 원본에는 판정 기준이 없어요.'),el('p','','“예” 항목 수는 생활에서 겪는 어려움을 정리하는 용도입니다. 몇 개 이상이면 경계선 지능이라는 공식 기준은 이 20문항 자료에 없습니다.'));root.append(notice);
- const values=Array(20).fill(null),summary=el('div','cl-summary'),result=el('div','cl-result');
- const heading=el('h4','','응답 결과 · 진단이 아닌 자기 점검'),info=el('p','');
- result.append(heading,info);content.append(summary);
- let idx=0;
- function refresh(){
-  const answered=values.filter(v=>v!==null).length,yes=values.filter(v=>v===true).length;
-  summary.replaceChildren();
-  const metrics=[['응답 완료',answered+' / 20'],['예 · 해당',yes+'개'],['아니오',answered-yes+'개']];
-  for(const [label,value] of metrics){const item=el('div','cl-metric');item.append(el('strong','',value),el('small','',label));summary.append(item)}
-  info.textContent='총 '+answered+'문항 응답 · “예” '+yes+'개. 이 개수는 지능지수나 진단 결과가 아니며, 어려움의 종류와 생활 영향 정도를 살펴보는 참고 정보입니다.';
-  const ul=el('ul');let base=0;for(const g of learningTraitGroups){const part=values.slice(base,base+g.items.length),count=part.filter(v=>v===true).length;ul.append(el('li','',g.title.split(' · ')[0]+': 예 '+count+' / '+g.items.length+'개'));base+=g.items.length}
-  if(result.querySelector('ul'))result.querySelector('ul').remove();result.append(ul);
- }
- for(const group of learningTraitGroups){
-  const outer=el('section','cl-group');outer.append(el('div','cl-group-title',group.title));
-  for(const q of group.items){
-   const n=idx++,line=el('div','cl-question'),title=el('span','',String(n+1)+'. '+q),choices=el('div','cl-choices');
-   for(const [label,value] of [['예',true],['아니오',false]]){const lab=el('label'),radio=el('input');radio.type='radio';radio.name='learningTraitQ'+n;radio.value=String(value);radio.onchange=()=>{values[n]=value;refresh()};lab.append(radio,el('span','',label));choices.append(lab)}
-   line.append(title,choices);outer.append(line);
-  }
-  content.append(outer);
- }
- content.append(result,el('p','cl-sub','반복되거나 일상생활에 영향을 주는 어려움이 있다면 전문적인 평가를 받아 보세요. 경계선 지적 기능은 표준화된 지능검사와 적응기능을 함께 평가합니다.'));
- const reset=btn('응답 초기화',()=>{values.fill(null);for(const r of content.querySelectorAll('input[type=radio]'))r.checked=false;refresh()});content.append(reset);
- refresh();root.append(content);return root;
-}
-
-
 function libraryExistingUploads(root){
  const already=(state.attachments||[]).filter(f=>!f.libraryCategory);
  const section=el('section','library-already');
@@ -1230,7 +1152,7 @@ function libraryExistingUploads(root){
  root.append(section);return already.length;
 }
 
-function renderLibrary(root,edit){const all=(state.attachments||[]).filter(f=>f.libraryCategory);const legacy=(state.attachments||[]).filter(f=>!f.libraryCategory);const visibleCategories=libraryCategories.filter(([id])=>edit||id==='counsel'||all.some(f=>f.libraryCategory===id));if(libraryFilter!=='all'&&!visibleCategories.some(([id])=>id===libraryFilter))libraryFilter='all';$('count').textContent=(all.length+legacy.length)+'개 등록 파일';const intro=el('div','library-head');intro.append(el('h3','','상담 자료실'),el('p','','검사지 · 심리검사 차트 · 상담 질문지를 모아둔 자료실입니다. 버튼을 누르지 않아도 아래에서 문서 내용을 바로 열람할 수 있어요.'),el('p','','PDF는 전체 페이지, 엑셀은 표를 바로 표시합니다. 이미지 클릭 시 확대되며 PPT·한글은 변환된 미리보기가 있으면 표시됩니다.'));root.append(intro);const search=el('input','library-find');search.type='search';search.placeholder='파일명 검색 · DISC, 사군자, 인생곡선 등';root.append(search);const filters=el('div','feature-filters');for(const [id,label] of [['all','전체'],...visibleCategories])filters.append(btn(label+((!edit&&id==='counsel'&&!all.some(f=>f.libraryCategory===id))?'':' '+all.filter(f=>id==='all'||f.libraryCategory===id).length),()=>{libraryFilter=id;render()},libraryFilter===id?'selected':''));root.append(filters);if(libraryFilter==='all'||libraryFilter==='counsel')root.append(learningChecklistResource());if((edit||legacy.length)&&(libraryFilter==='all'||libraryFilter==='counsel'))libraryExistingUploads(root);if(edit){root.append(el('p','library-upload-alert','관리자 안내: 파일 9개가 이미 홈페이지에 등록되었다는 뜻은 아닙니다. 실제 자료를 선택해 업로드해야 다운로드가 가능합니다. PDF·PPT·HWP·엑셀 파일을 여러 개 선택해 업로드하세요. PDF는 미리보기 이미지가 자동 생성됩니다. 기존 로그인 사용자가 자료를 볼 수 있으니 개인정보가 포함된 작성 완료 문서는 올리지 마세요.'));const expected=['DISC검사지.pdf','사군자 검사지.pdf','애니어,문장완성2.pdf','에니어+문장+인성+핵심.pdf','육도형.hwp','인생곡선.pdf','합당한자 걸림사항 조사지 갱신.hwp','핵심감정 찾기_(1).xlsx','헥사코 검사 차트.xlsx'];const missing=expected.filter(name=>!(state.attachments||[]).some(f=>f.name===name));if(missing.length){let detail=el('details','library-needed');detail.append(el('summary','','첨부 요청 파일 중 아직 홈페이지에 등록되지 않은 파일 · '+missing.length+'개'));let ul=el('ul');missing.forEach(name=>ul.append(el('li','',name)));detail.append(ul,el('p','muted','하단 상담 관련 항목의 “여러 자료 한 번에 등록” 버튼으로 업로드하면 됩니다.'));root.append(detail)}}for(const [id,name] of visibleCategories.filter(([id])=>(libraryFilter==='all'||libraryFilter===id)&&(edit||all.some(f=>f.libraryCategory===id))))root.append(materials({id,name},edit,false,true));search.oninput=()=>{let q=search.value.trim().toLowerCase();for(let card of root.querySelectorAll('.library-resource,.checklist-resource,.library-linked'))card.hidden=!(card.dataset.libraryName||card.textContent.toLowerCase()).includes(q)}}
+function renderLibrary(root,edit){const all=(state.attachments||[]).filter(f=>f.libraryCategory);const legacy=(state.attachments||[]).filter(f=>!f.libraryCategory);const visibleCategories=libraryCategories.filter(([id])=>edit||(id==='counsel'&&legacy.length>0)||all.some(f=>f.libraryCategory===id));if(libraryFilter!=='all'&&!visibleCategories.some(([id])=>id===libraryFilter))libraryFilter='all';$('count').textContent=(all.length+legacy.length)+'개 등록 파일';const intro=el('div','library-head');intro.append(el('h3','','상담 자료실'),el('p','','검사지 · 심리검사 차트 · 상담 질문지를 모아둔 자료실입니다. 버튼을 누르지 않아도 아래에서 문서 내용을 바로 열람할 수 있어요.'),el('p','','PDF는 전체 페이지, 엑셀은 표를 바로 표시합니다. 이미지 클릭 시 확대되며 PPT·한글은 변환된 미리보기가 있으면 표시됩니다.'));root.append(intro);const search=el('input','library-find');search.type='search';search.placeholder='파일명 검색 · DISC, 사군자, 인생곡선 등';root.append(search);const filters=el('div','feature-filters');for(const [id,label] of [['all','전체'],...visibleCategories])filters.append(btn(label+((!edit&&id==='counsel'&&!all.some(f=>f.libraryCategory===id))?'':' '+all.filter(f=>id==='all'||f.libraryCategory===id).length),()=>{libraryFilter=id;render()},libraryFilter===id?'selected':''));root.append(filters);if((edit||legacy.length)&&(libraryFilter==='all'||libraryFilter==='counsel'))libraryExistingUploads(root);if(edit){root.append(el('p','library-upload-alert','관리자 안내: 파일 9개가 이미 홈페이지에 등록되었다는 뜻은 아닙니다. 실제 자료를 선택해 업로드해야 다운로드가 가능합니다. PDF·PPT·HWP·엑셀 파일을 여러 개 선택해 업로드하세요. PDF는 미리보기 이미지가 자동 생성됩니다. 기존 로그인 사용자가 자료를 볼 수 있으니 개인정보가 포함된 작성 완료 문서는 올리지 마세요.'));const expected=['DISC검사지.pdf','사군자 검사지.pdf','애니어,문장완성2.pdf','에니어+문장+인성+핵심.pdf','육도형.hwp','인생곡선.pdf','합당한자 걸림사항 조사지 갱신.hwp','핵심감정 찾기_(1).xlsx','헥사코 검사 차트.xlsx'];const missing=expected.filter(name=>!(state.attachments||[]).some(f=>f.name===name));if(missing.length){let detail=el('details','library-needed');detail.append(el('summary','','첨부 요청 파일 중 아직 홈페이지에 등록되지 않은 파일 · '+missing.length+'개'));let ul=el('ul');missing.forEach(name=>ul.append(el('li','',name)));detail.append(ul,el('p','muted','하단 상담 관련 항목의 “여러 자료 한 번에 등록” 버튼으로 업로드하면 됩니다.'));root.append(detail)}}for(const [id,name] of visibleCategories.filter(([id])=>(libraryFilter==='all'||libraryFilter===id)&&(edit||all.some(f=>f.libraryCategory===id))))root.append(materials({id,name},edit,false,true));search.oninput=()=>{let q=search.value.trim().toLowerCase();for(let card of root.querySelectorAll('.library-resource,.library-linked'))card.hidden=!(card.dataset.libraryName||card.textContent.toLowerCase()).includes(q)}}
 async function fetchQA(){let epoch=accountEpoch;qaLoading=true;qaError='';try{const r=await api('qaList',{page:qaPage,all:role==='admin'&&qaAll});if(epoch!==accountEpoch)return;qaRows=r.questions||[];qaMore=!!r.more}catch(e){if(epoch===accountEpoch)qaError=e.message}finally{if(epoch===accountEpoch){qaLoading=false;if(view==='qa')render()}}}
 function renderQA(root,admin){$('count').textContent='개인 질문 · 관리자 답변';const intro=el('div','feature-intro');intro.append(el('h3','','궁금한 점을 남겨주세요'),el('p','muted','질문과 답변은 작성한 개인 계정과 관리자만 볼 수 있습니다. 다른 사람의 민감한 개인정보는 작성하지 마세요.'));root.append(intro);let form=el('form','qa-form'),title=el('input'),question=el('textarea'),submit=el('button','primary','질문 등록');title.placeholder='질문 제목';title.value=qaPrefill;title.oninput=()=>{qaPrefill=title.value};title.required=true;title.maxLength=160;question.placeholder='궁금한 내용';question.required=true;question.maxLength=4000;question.rows=5;form.append(title,question,submit);form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await api('qaCreate',{title:title.value,question:question.value});qaPrefill='';toast('질문을 등록했습니다.');qaPage=0;await fetchQA()}catch(e){toast(e.message)}finally{submit.disabled=false}};root.append(form);if(admin){let f=el('div','feature-filters');for(const [v,label] of [[true,'전체 질문 관리'],[false,'내 질문']])f.append(btn(label,()=>{qaAll=v;qaPage=0;qaRows=[];fetchQA()},qaAll===v?'selected':''));root.append(f)}if(qaLoading){root.append(el('p','muted','질문을 불러오는 중…'));return}if(qaError){root.append(el('p','muted',qaError),btn('다시 시도',fetchQA));return}if(!qaRows.length)root.append(el('p','muted','등록된 질문이 없습니다.'));for(const q of qaRows){let card=el('article','qa-card');let meta=el('div','muted',(admin?q.owner+' · ':'')+new Date(q.created).toLocaleDateString('ko-KR')+' · '+(q.answer?'답변 완료':'답변 대기'));card.append(meta,el('h3','',q.title),el('p','qa-text',q.question));if(q.answer){let answer=el('div','qa-answer');answer.append(el('strong','','관리자 답변'),el('p','qa-text',q.answer));card.append(answer)}if(admin&&manage){let a=el('textarea');a.value=q.answer||'';a.placeholder='답변 입력';a.maxLength=6000;let b=btn(q.answer?'답변 수정':'답변 등록',async()=>{b.disabled=true;try{await api('qaAnswer',{id:q.id,answer:a.value});toast('답변을 저장했습니다.');await fetchQA()}catch(e){toast(e.message)}finally{b.disabled=false}},'primary');card.append(a,b)}root.append(card)}let pages=el('div','actions');if(qaPage>0)pages.append(btn('이전',()=>{qaPage--;fetchQA()}));pages.append(el('span','muted',(qaPage+1)+' 페이지'));if(qaMore)pages.append(btn('다음',()=>{qaPage++;fetchQA()}));root.append(pages)}
 let materialFile=null,materialPage=1,materialTotal=0,materialRequest=0;
