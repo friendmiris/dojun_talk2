@@ -93,8 +93,8 @@
 #brainwaveGuide .bw-card p{font-size:15px!important;line-height:1.7;margin:0}
 #brainwaveGuide .bw-label{background:#e5f0e7;border-radius:8px;padding:8px 13px;font-size:15px;font-weight:800;color:#245740;margin:14px 0 8px}
 #brainwaveGuide .bw-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}
-#brainwaveGuide .bw-step{background:#e9f1e9;padding:14px 9px;border:1px solid #d0dfd0;border-radius:12px;text-align:center;font-size:15px}
-#brainwaveGuide .bw-step strong{display:block;font-size:22px;margin-bottom:5px;color:#215d46}
+#brainwaveGuide .bw-step{background:#e9f1e9;padding:19px 15px;min-height:116px;border:1px solid #d0dfd0;border-radius:12px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;font-size:clamp(18px,1.4vw,21px);font-weight:800;line-height:1.5;color:#244d3d;word-break:keep-all}
+#brainwaveGuide .bw-step strong{display:block;font-size:26px;margin-bottom:2px;color:#215d46;font-weight:900}
 #brainwaveGuide .bw-note{margin:12px 0 18px;border-left:4px solid #c7a25e;background:#faf5e9;padding:14px 17px;line-height:1.8}
 #brainwaveGuide .bw-alert{margin:12px 0 18px;border-left:4px solid #b0695c;background:#fcf2ee;padding:14px 17px;line-height:1.8}
 #brainwaveGuide .bw-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 21px}
@@ -827,7 +827,7 @@ function simplifyBrainwaveGuide(root){
 function brainwaveGuideNode(){return editableCounselGuide(brainwaveGuideNodeOriginal(),'brain',simplifyBrainwaveGuide)}
 function brainwaveGuideNodeOriginal(){
  const d=el('details');d.id='brainwaveGuide';d.open=true;d.style.scrollMarginTop='90px';
- const title=el('summary');title.append(el('span','','뇌파 상담 · 검사와 결과지 안내'));d.append(title);
+ const title=el('summary');title.append(el('span','','뇌파검사 · 뇌파 이해 · 결과지 해석'));d.append(title);
  d.append(el('div','tm-intro','뇌파 검사 방법, 결과 지표, 주파수 대역, 인지 기능과 상담 실습을 한 흐름으로 살펴봅니다. 의료적 진단 지침은 아닙니다.'));
  const wrap=el('div','tm-content');d.append(wrap);
  const heading=(id,value)=>{let h=el('h3','tm-major',value);h.id=id;h.style.scrollMarginTop='100px';wrap.append(h)};
@@ -1298,7 +1298,7 @@ const guideTopicDefinitions={
   {key:'sentence',label:'문장완성',test:/문장\s*완성|ssct/i},
   {key:'six',label:'육도형',test:/육\s*도형/i},
   {key:'core',label:'핵심감정',test:/핵심\s*감정/i},
-  {key:'brain',label:'뇌파 상담',test:/뇌파|brain\s*test|스마트\s*브레인/i,focus:'brain'},
+  {key:'brain',label:'뇌파검사 · 뇌파 이해',test:/뇌파|brain\s*test|스마트\s*브레인/i,focus:'brain'},
   {key:'four',label:'사군자 상담',test:/사군자|매화\s*난초/i,focus:'four'}
  ],
  bible:[
