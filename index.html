@@ -1404,33 +1404,31 @@ $('sourceImageFile').onchange=async()=>{
  }catch(e){toast(e.message)}finally{input.value='';button.disabled=false;button.textContent='교안 그림 일괄 등록'}
 };
 
+function isEditorialSourceLine(value){
+ const t=String(value||'').trim().replace(/^#{1,6}\s*/,'');
+ if(!t||/https?:\/\/|doi:|Wikimedia|저작권|라이선스|Copyright|Creative Commons/i.test(t))return false;
+ if(/^(?:출처(?:\s*주제)?|자료\s*출처|페이지\s*출처)\s*[:：]/.test(t)&&/원본|기존|제공|첨부|교안|PDF|PPT|HWP|\d+\s*(?:쪽|페이지|슬라이드)|MAAM|피파일/i.test(t))return true;
+ if(/^(?:원본|기존\s*자료|제공(?:된)?\s*자료|첨부(?:된)?\s*자료|PPT|PDF|HWP|자료)\s*(?:교안\s*)?(?:PPT|PDF|HWP)?\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드|장)\s*(?:[·ㆍ|,:\-–—]\s*(?:이미지\s*)?(?:PDF\s*)?(?:판독본|전사본|일부\s*표기\s*차이\s*가능|요약본|재구성|참고)[^.!?]*)?$/.test(t))return true;
+ if(/^(?:이미지\s*)?(?:PDF\s*)?(?:판독본|OCR\s*판독본|텍스트\s*추출본)(?:\s*[,·ㆍ]\s*일부\s*표기\s*차이\s*가능)?[.。]?$/.test(t)||/^일부\s*표기\s*차이\s*가능[.。]?$/.test(t))return true;
+ if(/^(?:사용자\s*제공|업로드된|첨부된)\s*「[^」]+」\s*(?:교육자료|교안|PPT|PDF|HWP)?[^.!?]*(?:정리했습니다|구성했습니다|재구성했습니다|반영했습니다)\.?/.test(t)&&!/(?:진단|치료|동의|검증|개인정보)/.test(t))return true;
+ return false;
+}
 function cleanGuideDisplayText(value){
- let t=String(value||'');
+ let t=String(value||'');if(isEditorialSourceLine(t))return '';
  t=t.replace(/원본 교안의 16가지 감정\s*\(\s*10쪽\s*\)/g,'핵심감정 16가지 설명')
  .replace(/03\.\s*16가지 감정 한눈에 보기/g,'03. 핵심감정 16가지 설명')
- .replace(/원본 교안의 설명/g,'설명')
- .replace(/\s*\(\s*(?:원본\s*)?(?:PPT\s*)?\d+(?:\s*[~–-]\s*\d+)?\s*(?:쪽|페이지|슬라이드|장)\s*\)/g,'')
- .replace(/\s*\(\s*원본 요약 및 보강\s*\)/g,'')
- .replace(/\s*\(\s*원본 요약\s*\)/g,'')
- .replace(/\s*\(\s*원본 예시 중 일부\s*\)/g,'')
- .replace(/\s*\(\s*원본 일부\s*\)/g,'')
- .replace(/원본 교안의 취지/g,'교육의 취지')
- .replace(/원본은 신천지 내부 전도교육 자료로/g,'이 교육은 신천지 내부 전도교육 자료를 바탕으로 하며')
- .replace(/원본 PPT\s*\d+(?:\s*[~–-]\s*\d+)?쪽(?:에서|은|는|에|에서는)?/g,'교안에서')
- .replace(/원본\s*\d+(?:\s*[~–-]\s*\d+)?쪽(?:에서|은|는|에|에서는)?/g,'교안에서')
- .replace(/원본에서 권하는 보완 방향/g,'보완 방향')
- .replace(/원본의 보완 방향/g,'보완 방향')
- .replace(/원본의 구성/g,'결과지 구성')
- .replace(/원본 교육자료/g,'교육자료')
- .replace(/원본 교안/g,'교안')
- .replace(/원본 자료의 핵심/g,'핵심')
- .replace(/원본의 핵심/g,'핵심')
- .replace(/원본:\s*/g,'')
- .replace(/원본/g,'기존 자료')
- .replace(/결과지 1쪽은/g,'결과지는')
- .replace(/(?:PPT|PDF)\s*\d+(?:\s*[~–-]\s*\d+)?쪽(?:에서는|에서|은|는|에)?/g,'교안에서')
- .replace(/\d+(?:\s*[~–-]\s*\d+)?쪽에서는/g,'여기에서는');
- return t;
+ .replace(/\s*\(\s*(?:원본|기존\s*자료|첨부\s*자료)?\s*(?:PPT|PDF|HWP)?\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드|장)\s*\)/g,'')
+ .replace(/\s*\(\s*(?:원본|기존 자료)\s*(?:요약(?:\s*및\s*보강)?|예시 중 일부|일부|참고)\s*\)/g,'')
+ .replace(/(?:원본|기존\s*자료|첨부\s*자료|제공\s*자료)\s*(?:PPT|PDF|HWP)?\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드|장)(?:에서는|에서|의|은|는|에)?\s*/g,'')
+ .replace(/\b(?:PPT|PDF|HWP)\s*\d+(?:\s*[~～–—-]\s*\d+)?\s*(?:쪽|페이지|슬라이드|장)(?:에서는|에서|은|는|의|에)?\s*(?:의\s*)?/g,'')
+ .replace(/(?:이미지\s*)?(?:PDF\s*)?(?:OCR\s*)?판독본(?:\s*[,·ㆍ]\s*일부\s*표기\s*차이\s*가능)?/g,'')
+ .replace(/(?:[·ㆍ,]\s*)?일부\s*표기\s*차이\s*가능/g,'')
+ .replace(/(?:원본|기존 자료)\s*(?:교안|교육자료)?(?:의|에서 제시하는|에서 제시한|에서 권하는|에서 다루는)\s*/g,'')
+ .replace(/(?:원본|기존 자료)(?:에서는|에서|은|는)\s*/g,'')
+ .replace(/(?:원본|기존 자료)\s*[:：]\s*/g,'')
+ .replace(/(?:원본|기존 자료)\s*(?=교안|교육자료|설명|예시|사례|표현|그림|자료)/g,'')
+ .replace(/(?:출처\s*주제|페이지\s*출처)\s*[:：]\s*/g,'');
+ return t===String(value||'')?t:t.replace(/^[\s·ㆍ|,]+|[\s·ㆍ|,]+$/g,'');
 }
 function integrateCounselTopics(root){
  const four=root.querySelector('#fourGentlemenGuide'),brain=root.querySelector('#brainwaveGuide');
@@ -1474,16 +1472,20 @@ function integrateCounselTopics(root){
 }
 function cleanCounselPresentation(root){
  if(!root)return;
- // Remove layout-only reference footers. Retain genuine research links, photo credits and safety guidance.
- for(const n of root.querySelectorAll('.tm-foot,.ch-reference,.ed-tag')){if(/^\s*출처\s*:/.test(n.textContent))n.hidden=true}
- for(const n of root.querySelectorAll('.rich-content .reading-paragraph,.entry .note')){
-  if(/^\s*출처\s*:/.test(n.textContent)&&!n.querySelector('a')&&!/https?:\/\//.test(n.textContent))n.hidden=true;
+ for(const n of root.querySelectorAll('.tm-foot,.ch-reference,.ed-tag,.tm-intro,.ch-intro,.rich-content .reading-paragraph,.entry .note,.image-block .muted,figcaption')){
+  if(n.querySelector('a'))continue;
+  const t=n.textContent.trim();
+  if(isEditorialSourceLine(t)){n.hidden=true;continue}
+  if(/^\s*출처(?:\s*주제)?\s*[:：]/.test(t)&&!/(?:https?:\/\/|doi:|Wikimedia|저작권|라이선스)/i.test(t)){n.hidden=true;continue}
  }
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  let n;while(n=walker.nextNode()){
-  if(n.parentElement?.closest('script,style,textarea,input,select,pre,code,.research-source-link,.sg-ref'))continue;
+  if(n.parentElement?.closest('script,style,textarea,input,select,pre,code,a,.research-source-link,.sg-ref,.counsel-edit-tools,.guide-part-edit,[hidden]'))continue;
   const old=n.nodeValue,newText=cleanGuideDisplayText(old);
   if(newText!==old)n.nodeValue=newText;
+ }
+ for(const n of root.querySelectorAll('.tm-foot,.ch-reference,.ed-tag,.tm-intro,.ch-intro,.rich-content .reading-paragraph,.entry .note,.image-block .muted,figcaption')){
+  if(!n.textContent.trim()&&!n.querySelector('img,svg,a,button'))n.hidden=true
  }
 }
 const renderBeforeCounselCleanup=render;
