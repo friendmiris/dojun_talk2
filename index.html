@@ -1812,6 +1812,32 @@ function integrateCounselTopics(root){
  }
  if(four||brain)dedupeGuideParagraphs(root);
 }
+function cleanRepeatedCounselCaveats(root){
+ if(!root||view!=='all'||guideKind(cat)!=='counsel')return;
+ const patterns=[
+  /결과를 확정하는 심리 진단 도구는 아닙니다[.!]?/g,
+  /(?:이\s*분류는\s*)?성격과 적성을 확정하는 과학적 진단표는 아닙니다[.!]?/g,
+  /심리 진단 도구가 아닙니다[.!]?/g,
+  /의료적 진단 지침은 아닙니다[.!]?/g,
+  /검사 결과만으로 내 감정을 확정하는 것은 아닙니다[.!]?/g,
+  /이것은 해당 교육자료가 사용하는 유형 이해를 위한 틀이며,\s*/g,
+  /기질은 자기이해의 참고 틀이지 개인의 능력[·ㆍ]인격[·ㆍ]직업을 판정하는 절대적 기준이 아니다[.!]?/g,
+  /점수나 기질 이름만으로 실제 직업 적합성이나 성격을 확정할 수 있는 것은 아니며,\s*/g
+ ];
+ for(const elNode of root.querySelectorAll('p,.tm-intro,.ch-intro,.ed-callout,.sg-memo,.sg-tip,.bw-note,.reading-paragraph,.note')){
+  if(elNode.closest('.counsel-edit-tools,.guide-part-edit,.materials,[contenteditable],textarea'))continue;
+  if(elNode.querySelector('a,button,img,svg,video,iframe'))continue;
+  const original=elNode.textContent;
+  if(!patterns.some(pattern=>{pattern.lastIndex=0;return pattern.test(original)}))continue;
+  const walker=document.createTreeWalker(elNode,NodeFilter.SHOW_TEXT);
+  let t;while(t=walker.nextNode()){
+   let s=t.nodeValue;
+   for(const p of patterns){p.lastIndex=0;s=s.replace(p,'')}
+   if(s!==t.nodeValue)t.nodeValue=s;
+  }
+  if(!elNode.textContent.replace(/[\s.,:;※·]+/g,''))elNode.hidden=true;
+ }
+}
 function cleanCounselPresentation(root){
  if(!root)return;
  for(const n of root.querySelectorAll('.tm-foot,.ch-reference,.ed-tag,.tm-intro,.ch-intro,.rich-content .reading-paragraph,.entry .note,.image-block .muted,figcaption,.rich-content .muted,.guide-visual .visual-desc,.mandal-caption,.sg-ref,.bw-supp-hint,small,.note')){
@@ -1988,7 +2014,7 @@ render=function(){
  placeCounselingSessionScripts(root);
  placeLifeBalanceGuide(root);
  placeChapterEditor(root);
- cleanCounselPresentation(root);pruneEmptyGuideDecorations(root);
+ cleanCounselPresentation(root);cleanRepeatedCounselCaveats(root);pruneEmptyGuideDecorations(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
 };
 
