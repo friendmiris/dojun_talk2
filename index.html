@@ -1713,8 +1713,7 @@ function guideSetTopic(categoryId,key){
 function renderChapterOverview(root,category,edit){
  const top=el('section','fg-section-intro');
  const kind=guideKind(category.id);
- top.append(el('h3','',kind==='parse'?'파악용 멘트':kind==='counsel'?'상담용 멘트':kind==='bible'?'따기용 멘트':category.name));
- top.append(el('p','','아래 소목차를 선택하면 관련 멘트와 설명이 모두 열린 상태로 표시됩니다.'));
+ // The section heading above already names this category; no duplicate title or explanatory banner here.
  const topics=guideTopicList(category.id);
  const featured=topics.filter(t=>t.featured),chips=el('div','fg-chips');
  if(kind==='bible'){
