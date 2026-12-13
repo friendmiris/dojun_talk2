@@ -1634,7 +1634,7 @@ function organizeBibleContent(root,items){const lesson=root.querySelector('#choi
  if(key==='scripture'){for(const [parentId,childIds] of [['manual-16',['manual-17','manual-18']],['manual-19',['manual-20','manual-21','manual-22','manual-23']]]){const parent=cards.get(parentId);const body=parent?.querySelector('.body');if(body){for(const childId of childIds){const child=cards.get(childId);if(child)body.append(child)}}}}
  }
  const remaining=items.filter(x=>!used.has(x.id));if(remaining.length){const sec=el('section','bible-section');sec.append(el('h3','ch-major','추가 자료'));for(const x of remaining){const card=cards.get(x.id);if(card)sec.append(card)}content.append(sec)}
- if(chapterMaterials.length){const sec=el('section','bible-section');sec.append(el('h3','ch-major','첨부자료'));sec.append(...chapterMaterials);content.append(sec)}if(reference)content.append(reference);
+ // The redundant attachment section is intentionally omitted from the Bible lesson view; saved files remain in the data store.if(reference)content.append(reference);
 }
 function guideTopicItems(categoryId,topicKey){
  const kind=guideKind(categoryId),items=(state.items||[]).filter(guideItemVisible);
