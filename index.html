@@ -1579,7 +1579,7 @@ function bibleSectionLabel(key,base){const index=bibleSections.findIndex(x=>x[0]
 function bibleSectionHeading(key,label){const heading=el('h3','ch-major',label),node=heading.firstChild,index=bibleSections.findIndex(x=>x[0]===key);if(node)node.nodeValue=bibleSectionLabel(key,label);const wrap=el('div','bible-edit-heading');wrap.append(heading);if(role==='admin'&&manage&&node){wrap.append(btn('✎ 소목차 제목 편집',()=>openCounselEditor('bibleTitles',[{node,path:String(index),base:label}],'소목차 제목 편집'),'guide-part-edit'))}return wrap}
 const bibleSubsections=[
  ['manual-12','뇌과학',[]],
- ['manual-13','인간관계',['']],
+ ['manual-13','인간관계',[]],
  ['manual-14','취업·직장생활',[]],
  ['manual-15','삶의 의미',[]],
  ['manual-16','역사',['manual-17','manual-18']],
