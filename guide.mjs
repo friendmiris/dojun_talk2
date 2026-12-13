@@ -325,7 +325,23 @@ function readerVisibleState(state){
  const hiddenItems=new Set((state.items||[]).filter(x=>hiddenCats.has(x.cat)||hiddenSubs.has(x.sub)).map(x=>x.id));
  return {...state,categories:(state.categories||[]).filter(x=>!hiddenCats.has(x.id)),subs:(state.subs||[]).filter(x=>!hiddenSubs.has(x.id)),items:(state.items||[]).filter(x=>!hiddenItems.has(x.id)),attachments:(state.attachments||[]).filter(x=>!hiddenSubs.has(x.subId)&&!hiddenItems.has(x.itemId)),proposals:(state.proposals||[]).filter(x=>!hiddenCats.has(x.cat)&&!hiddenSubs.has(x.sub))};
 }
-export default async function handler(req,res){res.setHeader('Cache-Control','no-store');try{if(req.method!=='POST')fail('POST only',405);if(!env.SESSION_SECRET||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ENTRY_PASSWORD||!env.ADMIN_PASSWORD)fail('서버 환경변수 설정이 필요합니다.',503);let b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,s=session(req);if(a==='logout'){cookie(res,null);return res.json({ok:true})}if(a==='gate'){if(!eq(b.password,env.ENTRY_PASSWORD))fail('공용 비밀번호가 맞지 않습니다.',401);cookie(res,{role:'gate'});return res.json({role:'gate'})}if(a==='adminLogin'){
+export default async function handler(req,res){res.setHeader('Cache-Control','no-store');try{if(req.method!=='POST')fail('POST only',405);if(!env.SESSION_SECRET||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ENTRY_PASSWORD||!env.ADMIN_PASSWORD)fail('서버 환경변수 설정이 필요합니다.',503);let b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,s=session(req);if(a==='logout'){cookie(res,null);return res.json({ok:true})}if(a==='gate'){
+ if(!eq(b.password,env.ENTRY_PASSWORD))fail('공용 비밀번호가 맞지 않습니다.',401);
+ const deviceSecret=String(b.deviceSecret||'');
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceSecret))fail('브라우저 저장 정보를 다시 확인해 주세요.');
+ const digest=createHmac('sha256',env.SESSION_SECRET).update('device-scraps-v1:'+deviceSecret.toLowerCase()).digest('hex').slice(0,40);
+ const user='device_'+digest,id='user:'+user;
+ let row=await get(id);
+ if(!row){
+  const salt=randomBytes(16).toString('hex'),secret=randomBytes(32).toString('hex');
+  try{await db('POST','',{id,payload:{salt,hash:hash(secret,salt),stars:[],fileStars:[],rev:0,createdAt:Date.now(),storageType:'browser-auto'}})}
+  catch(e){if(e.status!==409)throw e}
+  row=await get(id);
+ }
+ if(!row)fail('자동 저장 공간을 만들지 못했습니다.',503);
+ cookie(res,{role:'user',user,rev:row.payload.rev||0});
+ return res.json({role:'user',user});
+}if(a==='adminLogin'){
  if(!s)fail('먼저 입장하세요.',401);
  if(!eq(b.password,env.ADMIN_PASSWORD))fail('관리자 비밀번호가 맞지 않습니다.',401);
  // Keep the reserved administrator identity stable, without requiring a personal password.
