@@ -2485,9 +2485,9 @@ function buildEnneagramSummaryTable(number,box){
  const sourcePoints=[];
  for(const node of paragraphNodes){
   const raw=(node.innerText||node.textContent||'').trim();
-  if(!raw||raw.length>450||/^[1-9]\\s*번/.test(raw)||/원본 도형의 유형별 설명/.test(raw))continue;
-  for(const piece of raw.split(/\\n+/)){
-   const cleaned=piece.replace(/^\\s*[•·▪●-]\\s*/,'').trim();
+  if(!raw||raw.length>450||/^[1-9]\s*번/.test(raw)||/원본 도형의 유형별 설명/.test(raw))continue;
+  for(const piece of raw.split(/\n+/)){
+   const cleaned=piece.replace(/^\s*[•·▪●-]\s*/,'').trim();
    if(cleaned.length>=9&&cleaned.length<=120&&!sourcePoints.includes(cleaned))sourcePoints.push(cleaned);
   }
  }
