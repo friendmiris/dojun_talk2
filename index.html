@@ -3694,11 +3694,7 @@ function organizeMbtiReading(root){
 
 const renderBeforeCounselCleanup=render;
 function emphasizeEligibilityHeadings(root){
- if(view!=='all'||!!$('search').value.trim())return;
- const selected=guideTopicKey==='eligibility'||(
-  (state.subs||[]).some(ch=>ch.id===sub&&/결격\s*파악|상담\s*및\s*참여\s*지원/.test(ch.name||''))
- );
- if(!selected)return;
+ if(view!=='all'||guideKind(cat)!=='counsel')return;
  const headingPattern=/^(?:\d{1,2}\s*[).．）-]?\s*)?(?:(?:동성애자|동성애|양성애자|양성애)\s*(?:파악|확인)?|(?:우울증|우울)\s*(?:파악|확인)?|(?:약물\s*복용|약\s*복용|약\s*먹는\s*자|약물\s*복용자)\s*(?:파악|확인)?|(?:자살\s*시도|자살\s*시도자)\s*(?:파악|확인)?)(?:\s*[:：\-–])?$/i;
  const headingStart=/^(?:\d{1,2}\s*[).．）-]?\s*)?(?:동성애자|양성애자|우울증|약물\s*복용|약\s*먹는\s*자|자살\s*시도)/i;
  for(const entry of root.querySelectorAll('.entry')){
@@ -3708,8 +3704,8 @@ function emphasizeEligibilityHeadings(root){
   for(const para of entry.querySelectorAll('.rich-content .reading-paragraph')){
    const content=(para.textContent||'').replace(/^[✓✔☑•▪●*\s]+/,'').trim();
    const normalized=content.replace(/^\(?\d{1,2}\)?\s*[).．）-]?\s*/,'').replace(/\s+/g,' ').trim();
-   if(normalized.length<=70&&headingPattern.test(normalized)||
-      normalized.length<=48&&headingStart.test(normalized)&&!/[?？]/.test(normalized)){
+   if((normalized.length<=70&&headingPattern.test(normalized))||
+      (normalized.length<=48&&headingStart.test(normalized)&&!/[?？]/.test(normalized))){
     para.classList.add('fg-eligibility-section-title');
     para.setAttribute('role','heading');para.setAttribute('aria-level','4');
    }
@@ -3720,7 +3716,6 @@ function emphasizeEligibilityHeadings(root){
 render=function(){
  renderBeforeCounselCleanup();
  const root=$('entries');
- emphasizeEligibilityHeadings(root);
  if(view==='all'&&['brain','four'].includes(guideTopicKey))integrateCounselTopics(root);
  cleanCounselPresentation(root);cleanCounselPresentation($('side'));cleanCounselPresentation($('heading'));
  integrateCoreEmotionExplanation(root);
@@ -3811,6 +3806,7 @@ render=function(){
   }
  }
  cleanCounselPresentation(root);cleanRepeatedCounselCaveats(root);pruneEmptyGuideDecorations(root);
+ emphasizeEligibilityHeadings(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
 };
 
