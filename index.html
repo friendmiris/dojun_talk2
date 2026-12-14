@@ -2896,7 +2896,7 @@ function placeEnneaOriginalIllustrations(root){
  // Keep existing textbook image assets in the source; regroup the 1~5 and 6~9
  // overview images beneath the unified text table rather than creating a duplicate.
  const candidates=[...root.querySelectorAll('.entry')].filter(entry=>
-  /유형별\\s*핵심\\s*요약|또바기|에니어그램/.test(entry.querySelector('summary')?.textContent||'')
+  /유형별\s*핵심\s*요약|또바기|에니어그램/.test(entry.querySelector('summary')?.textContent||'')
  );
  const images=candidates.flatMap(entry=>[...entry.querySelectorAll('.image-block')]);
  if(!images.length)return;
