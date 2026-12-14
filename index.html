@@ -2800,9 +2800,9 @@ function showHtpOriginalHighlights(guide,originalRoot){
  for(const [title,pattern] of themes){
   const candidates=[];
   for(const node of paragraphs){
-   const raw=(node.innerText||node.textContent||'').replace(/\\s+/g,' ').trim();
+   const raw=(node.innerText||node.textContent||'').replace(/\s+/g,' ').trim();
    if(raw.length<22||raw.length>800||!pattern.test(raw))continue;
-   const sentences=raw.split(/(?<=[.!?。])\\s+/);
+   const sentences=raw.split(/(?<=[.!?。])\s+/);
    const snippet=(sentences[0]||raw).trim();
    if(snippet.length<22||snippet.length>155)continue;
    if(/^(?:상담|핵심|첨부|원본|목차|참고|출처|주의)/.test(snippet))continue;
