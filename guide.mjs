@@ -418,7 +418,23 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(v.hidden)next.push({key,categoryId,label});
  if(next.length>1500)fail('삭제한 목차 수가 너무 많습니다.');
  state.settings={...state.settings,hiddenGuideMenus:next};
- }else if(a==='counselGuideSave'){
+ 
+}else if(a==='guideAppearanceSave'){
+ const key=required(id,180);
+ if(!/^ga:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}$/.test(key))fail('편집할 문단을 확인하세요.');
+ const current=state.settings?.guideAppearance||{};
+ const next={...current};
+ if(v.reset===true)delete next[key];
+ else{
+  const f=v.format;
+  if(!f||!['default','plain','title','section','minor','highlight'].includes(f.kind)||!['default','normal','bold'].includes(f.weight)||typeof f.hidden!=='boolean'||!Number.isInteger(f.size)||(f.size!==0&&(f.size<14||f.size>48))||!['default','left','center','right'].includes(f.align)||!['', 'transparent'].includes(f.background)&&!/^#[0-9a-f]{6}$/i.test(f.background||'')||typeof f.color!=='string'||(f.color!==''&&!/^#[0-9a-f]{6}$/i.test(f.color)))fail('서식 설정을 확인하세요.');
+  next[key]={kind:f.kind,weight:f.weight,hidden:f.hidden,size:f.size,align:f.align,background:f.background,color:f.color};
+ }
+ if(Object.keys(next).length>3000)fail('저장할 수 있는 서식 수를 초과했습니다.');
+ state.settings={...state.settings,guideAppearance:next};
+ const saved=await update(row,state);
+ return res.json({ok:true,appearance:next,contentVersion:saved.version});
+}else if(a==='counselGuideSave'){
  const keys=['teacher','defense','process','brain','four','hexaco','enneagram','coreEmotion','choice','bibleTitles','diagram123','diagramMandal'];
  if(!keys.includes(id)&&!/^session-(?:ennea|htp|hexaco|mbti-counsel|sentence|six|core|brain|four)-(?:start|end)$/.test(id))fail('교안을 확인하세요.');
  const existing=state.counselGuideEdits?.[id]||{};
