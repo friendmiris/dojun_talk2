@@ -300,6 +300,22 @@
  background:transparent!important;border:0!important;border-left:0!important;border-bottom:0!important;
  border-radius:0!important;box-shadow:none!important;padding:4px 0!important;margin:6px 0 14px!important;
 }
+
+/* HTP: visual, compact reference first; existing source is expandable. */
+#app #entries.htp-compact-view .htp-cheatsheet{margin:10px 0 18px;font-family:Pretendard,system-ui,sans-serif}
+#app #entries .htp-cheatsheet>h3{font-size:clamp(24px,2.5vw,30px);font-weight:900;color:#173f33;margin:0 0 9px}
+#app #entries .htp-cheatsheet .htp-subtitle{font-size:17px;color:#536c5e;line-height:1.6;margin:0 0 15px}
+#app #entries .htp-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#app #entries .htp-quick-card{border:1px solid #d9e5dc;border-radius:12px;background:#f9fbf7;padding:16px;min-width:0}
+#app #entries .htp-quick-card h4{color:#1d5742;font-size:23px;margin:0 0 4px;font-weight:900}
+#app #entries .htp-quick-card .htp-card-sub{font-size:15px;color:#61786a;margin:0 0 14px}
+#app #entries .htp-quick-row{border-top:1px solid #dce8df;padding:10px 0;line-height:1.55}
+#app #entries .htp-quick-row strong{display:block;color:#234e3b;font-size:18px;font-weight:900}
+#app #entries .htp-quick-row span{display:block;color:#333e38;font-size:17px;margin-top:3px;word-break:keep-all}
+#app #entries .htp-tip{font-size:15px;color:#53695d;line-height:1.65;margin:15px 0!important}
+#app #entries .htp-expand-button{font-size:17px;font-weight:800;border:1px solid #8fab98;border-radius:8px;background:#e9f2ea;color:#194632;padding:11px 17px;cursor:pointer}
+#app #entries.htp-compact-view:not(.htp-details-open) .htp-original-details{display:none!important}
+@media(max-width:1050px){#app #entries .htp-quick-grid{grid-template-columns:1fr}}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -2648,6 +2664,60 @@ function integrateCoreEmotionExplanation(root){
  dedupeGuideParagraphs(intro);
 }
 
+function placeHtpQuickGuide(root){
+ if(view!=='all'||guideTopicKey!=='htp'||guideKind(cat)!=='counsel')return;
+ root.classList.add('htp-compact-view');
+ root.classList.remove('htp-details-open');
+ if(root.querySelector('#htpQuickGuide'))return;
+ const guide=el('section','htp-cheatsheet');guide.id='htpQuickGuide';
+ guide.append(el('h3','','HTP 그림 해석 핵심표'));
+ guide.append(el('p','htp-subtitle','그림에서 무엇을 보며, 어떤 의미로 해석해 왔는지 빠르게 확인하세요.'));
+ const groups=[
+  ['🌳 나무(Tree)','성장·자아상·생활 에너지를 탐색하는 소재',[
+   ['줄기','자신을 지탱하는 힘·안정감에 대한 표현'],
+   ['가지','바깥세상과 관계를 맺거나 목표를 향하는 모습'],
+   ['가지가 길게 뻗음','외부와 연결되거나 활동 범위를 넓히려는 표현일 수 있음'],
+   ['가지가 짧거나 적음','표현을 절제하거나 단순한 나무를 그린 것일 수 있음'],
+   ['뿌리','기반·안정감·소속감을 떠올리게 하는 요소'],
+   ['열매가 많음','성과·결실·풍요를 표현했을 가능성'],
+   ['잎이 많음','활력·성장·풍성함을 표현했을 가능성'],
+   ['잘린 나무·상처','상실이나 손상을 떠올릴 수 있으나 그림 의도 확인이 우선']
+  ]],
+  ['🏠 집(House)','가족·일상·안전감을 탐색하는 소재',[
+   ['문','사람이 드나드는 통로, 관계와 접근의 이미지'],
+   ['창문','외부와의 소통·개방감을 떠올리게 하는 요소'],
+   ['지붕','보호·상상·생각을 담는 공간의 이미지'],
+   ['담장·울타리','경계·사생활·보호를 나타낼 수 있는 장치']
+  ]],
+  ['🧍 사람(Person)','자기표현·타인 인식을 탐색하는 소재',[
+   ['얼굴·표정','감정 표현·사람에 대한 인상의 단서'],
+   ['손·팔','행동·접촉·관계에 대한 표현'],
+   ['발·다리','움직임·활동·지지의 이미지'],
+   ['크기·위치','그림의 구성 선택. 자신감이나 성격을 단정할 근거는 아님']
+  ]]
+ ];
+ const grid=el('div','htp-quick-grid');
+ for(const [title,description,rows] of groups){
+  const card=el('section','htp-quick-card');card.append(el('h4','',title),el('p','htp-card-sub',description));
+  for(const [name,meaning] of rows){const line=el('div','htp-quick-row');line.append(el('strong','',name),el('span','',meaning));card.append(line)}
+  grid.append(card);
+ }
+ guide.append(grid);
+ guide.append(el('p','htp-tip','※ 이는 전통적인 상징 해석의 예시입니다. 길이·개수·크기 하나만으로 성격, 우울증, 가족관계 등을 판단할 수 없습니다. 그린 사람의 설명과 전체 맥락을 함께 확인하세요.'));
+ const expand=btn('기존 상세 설명 펼쳐 보기',()=>{
+  const opened=root.classList.toggle('htp-details-open');
+  expand.textContent=opened?'기존 상세 설명 접기':'기존 상세 설명 펼쳐 보기';
+  expand.setAttribute('aria-expanded',String(opened));
+ },'htp-expand-button');
+ expand.setAttribute('aria-expanded','false');expand.setAttribute('aria-controls','htpOriginalContents');
+ guide.append(expand);
+ const old=el('div','htp-original-details');old.id='htpOriginalContents';
+ // Move only the reading entries, not menus or editing controls, under one disclosure.
+ const original=[...root.children].filter(n=>n!==guide&&n.classList.contains('entry'));
+ for(const n of original)old.append(n);
+ root.prepend(old);root.prepend(guide);
+}
+
 const renderBeforeCounselCleanup=render;
 render=function(){
  renderBeforeCounselCleanup();
@@ -2657,6 +2727,7 @@ render=function(){
  integrateCoreEmotionExplanation(root);
  root.classList.remove('enneagram-readable');
  root.classList.toggle('htp-flat-reading',guideTopicKey==='htp');
+ placeHtpQuickGuide(root);
  visualizeNineTypeSummaries(root);enhanceEnneagramDetailedSections(root);arrangeEnneagramCenterCards(root);pruneEmptyGuideDecorations(root);
  placeCounselingSessionScripts(root);
  placeEnneagramQuickIndex(root);
