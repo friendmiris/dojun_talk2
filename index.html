@@ -426,6 +426,28 @@
 #app #entries .htp-image-overview .htp-cheatsheet{margin:14px 0!important}
 @media(max-width:650px){#app #entries .htp-image-overview-toggle{font-size:18px;padding:13px 12px}#app #entries .htp-image-overview-content{padding:8px}}
 
+
+/* HEXACO source slide information merged into each existing factor card */
+#app #entries .hex-slide-summary{margin:15px 0 18px;padding:0;min-width:0}
+#app #entries .hex-slide-title{font-size:20px!important;font-weight:900!important;color:#205943!important;background:#eaf4ee!important;border-left:4px solid #76a88a!important;padding:10px 12px!important;margin:14px 0 9px!important}
+#app #entries .hex-slide-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app #entries .hex-slide-level{border:1px solid #d8e5da;border-radius:9px;padding:13px 14px;min-width:0;background:#fff}
+#app #entries .hex-slide-level strong{display:block;color:#246045;font-size:18px;font-weight:900;margin:0 0 6px}
+#app #entries .hex-slide-level p,#app #entries .hex-slide-line p,#app #entries .hex-slide-point p{font-size:17px!important;line-height:1.75!important;word-break:keep-all;overflow-wrap:anywhere;margin:0!important;color:#2b3d32}
+#app #entries .hex-slide-table{border:1px solid #d6e4d9;border-radius:10px;overflow:hidden}
+#app #entries .hex-slide-line{display:grid;grid-template-columns:minmax(115px,28%) minmax(0,1fr);border-bottom:1px solid #dce7dd;min-width:0}
+#app #entries .hex-slide-line:last-child{border-bottom:0}
+#app #entries .hex-slide-line strong{font-size:18px;color:#22513b;background:#edf5ee;font-weight:900;padding:12px 14px}
+#app #entries .hex-slide-line p{padding:12px 14px!important;background:#fff}
+#app #entries .hex-slide-point{padding:13px 15px;border-radius:9px;background:#fff8e9;border:1px solid #f0dfb6;margin-top:12px}
+#app #entries .hex-slide-point strong{display:block;font-size:18px;color:#77551e;font-weight:900;margin:0 0 7px}
+@media(max-width:680px){
+ #app #entries .hex-slide-levels{grid-template-columns:1fr}
+ #app #entries .hex-slide-line{grid-template-columns:minmax(100px,36%) minmax(0,1fr)}
+ #app #entries .hex-slide-line strong{font-size:16px;padding:11px 9px}
+ #app #entries .hex-slide-line p,#app #entries .hex-slide-level p,#app #entries .hex-slide-point p{font-size:16px!important;padding:11px 10px!important}
+}
+
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -3349,6 +3371,27 @@ function enrichHexacoProfiles(root){
   }
  }
 }
+const hexacoSlideNotes={"H":{"level":["높음: 개인 이익 때문에 타인을 이용하거나 규칙을 어기는 일을 피하고, 사치·특권을 당연한 권리로 여기지 않는 경향.","낮음: 원하는 것을 얻기 위해 타인에게 아첨하거나 규칙을 어길 가능성, 지위·물질적 보상·자기 과시를 중시하는 경향으로 교안에 설명."],"facets":[["진실성","대인관계에서 솔직하고 진정성 있게 대하는 정도"],["공정성","속임수·부정행위를 피하고 공정하게 행동하려는 정도"],["탐욕없음","호화로운 부·사치·높은 사회적 지위에 대한 관심이 낮은 정도"],["겸손함","자신을 특별히 내세우지 않고 남을 존중하는 태도"]],"point":"욕망은 무언가를 얻고 싶은 마음, 탐욕은 지나치게 얻거나 소유하려는 마음이라는 차이를 설명합니다."},"E":{"level":["높음: 위험과 스트레스 상황에서 불안·걱정을 느끼기 쉽고 정서적 지지·공감을 필요로 할 수 있는 경향.","낮음: 위험과 스트레스에 비교적 담담하며 걱정을 공유하거나 정서적 지원을 요청할 필요를 적게 느낄 수 있는 경향."],"facets":[["공포민감성","신체적 위험·상해 가능성에 대한 두려움을 느끼는 정도"],["걱정민감성","여러 상황에서 걱정과 현재의 불안·스트레스에 민감하게 반응하는 정도"],["의존성","어려움을 다른 사람과 나누고 정서적 도움을 필요로 하는 정도"],["감성성","타인에게 정서적 유대와 공감을 느끼는 정도"]],"point":"공포민감성은 미래에 닥칠 수 있는 위험에 대한 두려움, 걱정민감성은 현재 느끼는 걱정·불안·스트레스와 구분해서 이해합니다."},"X":{"level":["높음: 사회적 상황에서 자신감이 있고, 모임·대화·사람들과의 상호작용을 즐기며 활기를 느끼는 경향.","낮음: 사회적 관심의 중심에서 어색함을 느끼거나 모임보다 조용한 상황을 선호할 수 있는 경향."],"facets":[["사회적 자존감","사회적 상황에서 자신에 대해 긍정적으로 평가하는 경향"],["사회적 대담성","사람들 앞에서 말하거나 나서는 일에 편안함·자신감을 느끼는 경향"],["사교성","대화·교류·모임 등 사회적 상호작용을 즐기는 경향"],["활기","긍정적인 열정과 에너지를 경험하는 경향"]],"point":"사회적 자존감(자신을 긍정적으로 평가)과 사회적 대담성(사회적 장면에서 자신 있게 행동)은 다릅니다. 사교성은 교류를 즐기는 선호, 활기는 활동 에너지의 경향을 뜻합니다."},"A":{"level":["높음: 자신이 받은 잘못을 비교적 용서하고, 타인의 결점에 관대하며 갈등에서 타협·협력하고 화를 조절하는 경향.","낮음: 잘못한 사람에게 원한을 품거나 타인을 비판하고 자신의 주장을 고집하며 분노를 쉽게 느낄 수 있는 경향."],"facets":[["용서","해를 끼친 사람에 대해 원한을 줄이고 다시 신뢰·호감을 가질 수 있는 경향"],["온화함","타인에 대한 관대하고 너그러운 태도"],["유연성","다른 의견과 상황에 맞춰 타협하고 협력하려는 태도"],["인내심","화가 나더라도 침착함을 유지하고 참아내는 경향"]],"point":"용서는 잘못한 사람을 다시 어떻게 대할지, 온화함은 상대의 결점에 대한 태도, 유연성은 타협·협력, 인내심은 화를 다루는 방식으로 구분합니다."},"C":{"level":["높음: 시간과 주변 환경을 정리하고, 목표를 향해 꾸준히 노력하며, 정확성과 완성도를 중시하고 신중하게 결정하는 경향.","낮음: 정리·일정 관리나 어려운 과제를 지속하는 데 관심이 적고 작은 오류에 관대하며 즉흥적으로 결정할 수 있는 경향."],"facets":[["조직성","물리적 환경과 시간을 질서 있게 정리하려는 경향"],["근면성","노력·성취·지속적인 발전에 힘쓰는 경향"],["완벽주의","세부 사항을 꼼꼼히 확인하고 오류를 개선하려는 경향"],["신중성","결정 전에 생각하고 충동을 억제하려는 경향"]],"point":"조직성은 정리하는 방식, 근면성은 지속해서 노력하는 태도, 완벽주의는 결과의 정확성과 개선, 신중성은 결정 전 숙고와 관련됩니다."},"O":{"level":["높음: 예술·자연의 아름다움을 즐기고 여러 지식과 경험을 탐구하며 상상력과 새로운 관점에 흥미를 느끼는 경향.","낮음: 새로운 예술·지식·창의적 추구에 대한 관심이 적고 익숙하고 관습적인 방식을 선호할 수 있는 경향."],"facets":[["미적 감각","예술과 자연의 아름다움을 즐기는 정도"],["호기심","다양한 정보·지식·경험을 탐구하고 받아들이는 정도"],["창의성","새로운 생각·개념·아이디어를 만들어 내는 경향"],["비관습성","독특한 관점이나 관습에서 벗어난 생각·변화를 수용하는 경향"]],"point":"호기심은 다양한 정보와 경험을 수용하는 힘, 창의성은 새로운 것을 생각해 내는 힘, 비관습성은 독특한 관점과 변화의 수용을 뜻합니다. 호기심이 높아도 반드시 창의성이 높은 것은 아닙니다."}};
+function hexacoSourceSummary(key){
+ const info=hexacoSlideNotes[key];if(!info)return null;
+ const block=el('section','hex-slide-summary');block.setAttribute('aria-label',hexacoFactorTitles[key]+' 교안 세부 요약');
+ block.append(el('h5','hex-slide-title','교안 핵심 · 점수에 따른 경향'));
+ const levels=el('div','hex-slide-levels');
+ for(const [index,text] of info.level.entries()){
+  const item=el('div','hex-slide-level');
+  item.append(el('strong','',index===0?'높은 점수':'낮은 점수'),el('p','',text));
+  levels.append(item);
+ }
+ block.append(levels);
+ block.append(el('h5','hex-slide-title','4가지 하위요인'));
+ const table=el('div','hex-slide-table');
+ for(const [name,meaning] of info.facets){
+  const line=el('div','hex-slide-line');line.append(el('strong','',name),el('p','',meaning));table.append(line);
+ }
+ block.append(table);
+ const point=el('div','hex-slide-point');point.append(el('strong','','POINT · 상담에서 구분할 점'),el('p','',info.point));block.append(point);
+ return block;
+}
 function mergeHexacoSixFactors(lesson,detail){
  const rows=[...lesson.querySelectorAll('.hex-row')],keys=Object.keys(hexacoFactorTitles);
  const cards=[...detail.querySelectorAll('.hex-factor-expanded[data-factor]')];
@@ -3365,6 +3408,12 @@ function mergeHexacoSixFactors(lesson,detail){
   if(heading&&heading.textContent.trim()===key+' · '+hexacoFactorTitles[key])heading.hidden=true;
   // Move the actual edited text nodes, not copies; retain both sets of admin edit callbacks.
   for(const child of [...card.children])row.append(child);
+  const sourceSummary=hexacoSourceSummary(key);
+  const oldFacets=row.querySelector(':scope > .hex-facets');
+  if(sourceSummary){
+   if(oldFacets)oldFacets.replaceWith(sourceSummary);
+   else row.querySelector('.hex-factor-expanded')?.before(sourceSummary);
+  }
   card.remove();
  });
  // The overview tiles repeated the same six names without additional explanation.
