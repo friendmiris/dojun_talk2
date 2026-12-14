@@ -339,6 +339,14 @@
 #app #entries .ennea-summary-table th{width:107px;color:#245943;font-size:16px;font-weight:900;text-align:left;border-left:1px solid #dce4dc;border-radius:9px 0 0 9px;background:#edf3eb}
 #app #entries .ennea-summary-table td{font-size:17px;color:#253d32;border-right:1px solid #dce4dc;border-radius:0 9px 9px 0}
 @media(max-width:700px){#app #entries .ennea-summary-table th{width:90px;font-size:15px}#app #entries .ennea-summary-table td{font-size:16px}}
+
+#app #entries .ennea-summary-table tr:last-child th{background:#f6ead4;color:#6b4e20}
+#app #entries .ennea-summary-table tr:last-child td{background:#fffaf0;font-weight:650}
+#app #entries .ennea-original-reference{margin:22px 0 30px;padding:15px;border:1px solid #d3dfd8;background:#f8fbf7;border-radius:12px}
+#app #entries .ennea-original-reference h4{font-size:21px;color:#204b3a;margin:0 0 8px;font-weight:900}
+#app #entries .ennea-original-reference .image-block{margin:12px 0}
+#app #entries .ennea-original-reference .rich-image{max-width:100%;width:auto;height:auto;margin:auto}
+#app #entries .ennea-original-reference .ennea-source-note{font-size:15px;color:#65766a;line-height:1.5}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -2479,6 +2487,28 @@ const enneaBehaviorExamples={
  8:'상황을 주도하고 문제에 직접 대응하며, 약해 보이거나 통제받는 것을 꺼릴 수 있습니다.',
  9:'서로의 의견을 조율하고 갈등을 줄이려 하지만 자신의 요구와 결정을 뒤로 미룰 수 있습니다.'
 };
+const enneaReferenceMentions={
+ 1:['완벽하지 않아도 괜찮아요. 이미 충분히 좋은 사람이에요.','진짜 완벽함은 불완전함 속에서 배우려는 태도에서 나와요.'],
+ 2:['도움을 주지 않아도 사랑받을 수 있어요. 나를 돌보는 게 진짜 사랑이에요.','이제는 ‘내가 나를 얼마나 돌보고 있는가’를 점검해볼 때예요. 당신이 자신을 채울수록, 타인에게 주는 사랑도 더 깊어집니다.'],
+ 3:['성과는 당신의 결과일 뿐, 당신의 전부는 아니에요.','이번엔 ‘무엇을 이루었나’보다 ‘어떤 마음으로 해왔나’를 바라봐요.'],
+ 4:['특별하지 않아도 괜찮아요. 있는 그대로 너는 아름다워요.','진짜 특별함은 ‘진정성’에서 나와요. 감정을 예술로 승화시키듯, 지금 느끼는 감정을 성장의 재료로 써보세요.'],
+ 5:['모른다고 해서 위험한 건 아니에요. 감정도 알아가는 과정 중 하나예요.','지식은 머리를 채우지만, 경험은 마음을 채워요. 조금은 미지의 감정 속으로 들어가 보는 연습이, 진짜 지혜로 이어질 거예요.'],
+ 6:['당신은 안전해요. 혼자서도 괜찮을 힘이 있어요.','용기는 두려움이 없는 게 아니라, 두려움 속에서 한 걸음 내딛는 거예요. 오늘 그 한 걸음을 스스로에게 선물해보세요.'],
+ 7:['기쁨뿐 아니라 불편함도 삶의 일부예요. 모든 감정이 당신의 일부예요.','진짜 자유는 ‘모든 감정’을 받아들일 때 생겨요. 즐거움만이 아니라 부정감정도 당신의 일부로 초대해보세요.'],
+ 8:['약함은 부끄러운 게 아니에요. 약함을 보여도 여전히 강한 사람이에요.','통제 대신 신뢰를 선택할 때, 영향력은 배가돼요. 사람들은 강한 사람보다 ‘믿을 수 있는 사람’을 따릅니다.'],
+ 9:['너의 생각도 중요해요. 네 목소리를 세상에 들려줘요.','진짜 평화는 ‘갈등 회피’가 아니라 ‘진실한 표현’에서 나와요.']
+};
+const enneaOriginalTypeOverview={
+ 1:['완벽주의자형 (The Reformer)','잘해야 인정받는다','실수하거나 잘못된 사람으로 보이는 것','꼼꼼하고 원칙적이며 자기비판이 강함'],
+ 2:['도우미형 (The Helper)','사람들이 나를 필요로 해야 사랑받는다','필요 없는 존재가 되거나 버려지는 것','배려심 많고 친절하지만 자기 욕구를 억제함'],
+ 3:['성취자형 (The Achiever)','성공해야 가치 있다','실패하거나 무가치한 사람으로 보이는 것','목표 중심적이고 효율적이며 감정을 억제함'],
+ 4:['예술가형 (The Individualist)','특별해야 사랑받는다','평범하고 의미 없는 존재로 느껴지는 것','감정이 풍부하고 자기표현이 강함'],
+ 5:['관찰자형 (The Investigator)','지식과 통제가 나를 안전하게 한다','무능하거나 무력해지는 것','분석적이고 거리를 두며 감정 표현이 어려울 수 있음'],
+ 6:['충성가형 (The Loyalist)','믿을 수 있는 관계 속에서만 안전하다','배신, 불안정, 혼자 남는 것','신중하고 책임감이 강하지만 걱정이 많음'],
+ 7:['낙천가형 (The Enthusiast)','즐거워야 행복하다','고통, 제한, 지루함','밝고 에너지가 넘치지만 불편한 감정을 회피함'],
+ 8:['지도자형 (The Challenger)','강해야 살아남는다','약함, 통제당함, 무력감','단호하고 리더십이 강하지만 내면이 여림'],
+ 9:['평화주의자형 (The Peacemaker)','갈등을 피해야 평화롭다','분리, 갈등, 소외','순응적이고 자기표현을 억제하며 내면과 단절되기도 함']
+};
 function buildEnneagramSummaryTable(number,box){
  const info=enneagramExpandedNotes[number];if(!info)return null;
  const paragraphNodes=[...box.querySelectorAll('.reading-paragraph')].filter(node=>!node.classList.contains('ennea-original-number'));
@@ -2491,16 +2521,17 @@ function buildEnneagramSummaryTable(number,box){
    if(cleaned.length>=9&&cleaned.length<=120&&!sourcePoints.includes(cleaned))sourcePoints.push(cleaned);
   }
  }
- const message=info.motive;
- const worry=info.concern;
- const behavior=sourcePoints.length?sourcePoints.slice(0,2).join(' / '):enneaBehaviorExamples[number];
+ const original=enneaOriginalTypeOverview[number];
+ const message=original?.[1]||info.motive;
+ const worry=original?.[2]||info.concern;
+ const behavior=original?.[3]||enneaBehaviorExamples[number];
  const counsel=info.support;
  const section=el('section','ennea-unified-summary');
  section.setAttribute('aria-label',number+'번 유형별 핵심요약');
- const heading=el('h5','','유형별 핵심요약');section.append(heading);
+ const heading=el('h5','','유형별 핵심요약 · '+(enneaOriginalTypeOverview[number]?.[0]||''));section.append(heading);
  const table=el('table','ennea-summary-table');
  const tbody=el('tbody');
- for(const [label,value] of [['핵심 메시지',message],['두려움',worry],['주요 행동 특징',behavior],['상담 포인트',counsel]]){
+ for(const [label,value] of [['핵심 메시지',message],['두려움',worry],['주요 행동 특징',behavior],['상담 포인트',counsel],['참고 멘트',enneaReferenceMentions[number].map(phrase=>'“'+phrase+'”').join(' ')]] ){
   const tr=el('tr');const th=el('th','',label),td=el('td','',value);
   th.scope='row';tr.append(th,td);tbody.append(tr);
  }
@@ -2857,6 +2888,26 @@ function enrichHexacoProfiles(root){
  }
 }
 
+
+function placeEnneaOriginalIllustrations(root){
+ if(view!=='all'||guideTopicKey!=='ennea'||root.querySelector('.ennea-original-reference'))return;
+ const allCards=[...root.querySelectorAll('.ennea-original-card')];
+ if(allCards.length<3)return;
+ // Keep existing textbook image assets in the source; regroup the 1~5 and 6~9
+ // overview images beneath the unified text table rather than creating a duplicate.
+ const candidates=[...root.querySelectorAll('.entry')].filter(entry=>
+  /유형별\\s*핵심\\s*요약|또바기|에니어그램/.test(entry.querySelector('summary')?.textContent||'')
+ );
+ const images=candidates.flatMap(entry=>[...entry.querySelectorAll('.image-block')]);
+ if(!images.length)return;
+ const section=el('section','ennea-original-reference');
+ section.append(el('h4','','또바기 에니어그램 · 원본 교안 이미지'));
+ section.append(el('p','ennea-source-note','유형별 핵심요약을 확인한 뒤 원본 표와 비교할 수 있습니다.'));
+ for(const asset of images) section.append(asset);
+ const grids=[...root.querySelectorAll('.ennea-original-grid')];
+ if(grids.length)grids.at(-1).after(section);
+}
+
 const renderBeforeCounselCleanup=render;
 render=function(){
  renderBeforeCounselCleanup();
@@ -2872,6 +2923,7 @@ render=function(){
  visualizeNineTypeSummaries(root);enhanceEnneagramDetailedSections(root);arrangeEnneagramCenterCards(root);pruneEmptyGuideDecorations(root);
  placeCounselingSessionScripts(root);
  placeEnneagramQuickIndex(root);
+ placeEnneaOriginalIllustrations(root);
  placeLifeBalanceGuide(root);
  placeChapterEditor(root);
  if(guideTopicKey==='brain'){
