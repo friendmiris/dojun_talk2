@@ -3478,6 +3478,17 @@ render=function(){
  visualizeNineTypeSummaries(root);enhanceEnneagramDetailedSections(root);arrangeEnneagramCenterCards(root);pruneEmptyGuideDecorations(root);
  // Counseling pages show the actual lesson directly, without generated opening/closing scripts.
  placeHexacoSessionProfiles(root);
+
+ const readingSessionAdditions={"hexaco":{"start":[["① 성격은 유형보다 조합으로 이해하기","같은 성실성을 가진 사람도 새로운 일에 도전하는 방식이나 갈등에 대응하는 방식은 다를 수 있어요. 헥사코는 사람을 하나의 유형에 넣는 대신 여섯 가지 성격 차원을 살펴보는 방법이에요. 오늘은 점수 자체보다 실제 생활에서 어떤 특징이 나타나는지 비교해 볼게요."],["② 결과를 활용하는 방법","각 요인의 높고 낮음이 좋고 나쁨을 뜻하지는 않아요. 일이나 관계에서 도움이 되는 행동과 상황에 따라 조절하고 싶은 행동을 구분해 봅시다. 검사 결과와 경험이 다르다면 경험도 함께 고려하면 됩니다."]],"end":[["① 이해와 실천은 다르다","성격에 관한 설명을 이해하는 것과 실제로 새로운 행동을 익히는 것은 달라요. 검사 결과는 나를 돌아볼 자료이고, 행동을 연습할 방법은 따로 찾아야 합니다."],["② 독서를 통해 얻을 수 있는 실질적 이점","책은 하나의 문제를 여러 관점에서 살펴보고, 주장과 근거를 천천히 비교하며, 필요한 부분을 다시 확인할 수 있는 자료예요. 예를 들어 협업에 관한 책을 읽을 때에는 제안된 방법이 어떤 조건에서 효과적인지 살펴보고 실제 회의에 적용해 결과를 비교할 수 있습니다. 책의 주장도 무조건 맞다고 받아들이기보다 근거와 한계를 확인하는 것이 중요해요."],["③ 읽은 것을 내 역량으로 만드는 방법","관심 있는 주제를 골라 핵심 문장 하나를 기록하고, 실제 사례에 적용할 행동 하나를 정하고, 결과를 확인해 보세요. 독서의 성과를 읽은 페이지 수가 아니라 새롭게 이해한 개념이나 실제로 개선된 행동으로 확인하는 겁니다. 혼자 읽거나 원하는 독서모임을 선택해도 좋습니다."]]},"htp":{"end":[["① 그림에서 대화로, 대화에서 구체적인 이해로","오늘 그림을 그리며 각자 표현한 장면과 그 이유를 이야기했어요. 그림만 보고 성격이나 심리 상태를 확정할 수는 없지만, 본인이 직접 설명한 생각은 자기이해를 위한 대화의 출발점이 될 수 있습니다."],["② 책이 제공하는 세 가지 실질적 이점","첫째, 막연한 생각을 구체적으로 설명할 언어를 얻을 수 있어요. 둘째, 같은 문제에 대한 서로 다른 해석과 해결 방법을 비교할 수 있어요. 셋째, 직접 겪지 않은 상황의 선택과 결과를 살펴볼 수 있어요. 예를 들어 소설 속 갈등을 읽으면서 각 인물의 선택이 어떤 결과로 이어졌는지 분석하거나, 의사소통에 관한 책에서 구체적인 대화 방법을 찾아볼 수 있죠."],["③ 독서의 가치를 실제로 확인하기","한 권을 끝내는 것보다 한 가지 질문에 답을 찾아보는 방식으로 시작해도 좋습니다. 읽기 전에 궁금한 점을 정하고, 읽은 뒤 저자의 설명과 다른 관점을 비교하고, 적용할 수 있는 방법이 있다면 일상에서 시험해 보는 거예요. 이렇게 하면 독서가 단순한 정보 소비가 아니라 생각을 정리하고 판단의 근거를 넓히는 활동이 됩니다. 책 외에도 대화나 교육 등 다른 방법을 선택할 수 있어요."]]}};
+ const readingSession=readingSessionAdditions[guideTopicKey];
+ if(view==='all'&&guideKind(cat)==='counsel'&&readingSession&&!$('search').value.trim()){
+  for(const phase of ['start','end']){
+   if(!readingSession[phase])continue;
+   const existing=root.querySelector('#session-'+guideTopicKey+'-'+phase);
+   const panel=counselingSessionPanel(guideTopicKey,phase,readingSession[phase]);
+   if(existing)existing.replaceWith(panel);else if(phase==='start')root.prepend(panel);else root.append(panel);
+  }
+ }
  placeMbtiTopNavigation(root);
  organizeMbtiReading(root);
  if(['mbti','mbti-parse','mbti-counsel'].includes(guideTopicKey)||root.querySelector('.rich-content')){
