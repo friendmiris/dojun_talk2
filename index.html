@@ -569,6 +569,18 @@
  #app #entries .entry h3.fg-screening-check-heading,
  #app #entries .entry p.fg-screening-check-heading{font-size:25px!important;padding:16px!important}
 }
+
+/* Larger default screening section headings; users can override in appearance editor. */
+#app #entries .entry h3.fg-screening-check-heading,
+#app #entries .entry p.fg-screening-check-heading {
+ font-size:34px!important;line-height:1.6!important;
+ padding:21px 23px!important;min-height:76px!important;
+ letter-spacing:-.02em!important;
+}
+@media(max-width:700px){
+ #app #entries .entry h3.fg-screening-check-heading,
+ #app #entries .entry p.fg-screening-check-heading {font-size:28px!important;min-height:64px!important;padding:17px 18px!important}
+}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -3782,7 +3794,7 @@ function organizeMbtiReading(root){
 
 
 let guideAppearanceMode=false;
-const guideAppearanceSelector='h1,h2,h3,h4,h5,h6,p,li,.manual-major,.manual-chapter,.entry-title,.reading-paragraph,.hex-question,.cp-question,.ed-question,.dm-question,.tm-quote,.ch-quote,[role="heading"]';
+const guideAppearanceSelector='h1,h2,h3,h4,h5,h6,p,li,summary,.manual-major,.manual-chapter,.entry-title,.reading-paragraph,.hex-question,.cp-question,.ed-question,.dm-question,.tm-quote,.ch-quote,.fg-screening-check-heading,.fg-eligibility-section-title,[role="heading"]';
 function appearanceHash(value){
  let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36);
 }
@@ -3799,9 +3811,8 @@ function guideAppearanceCandidates(root){
   const ordinal=seen.get(prefix)||0;seen.set(prefix,ordinal+1);
   const key=prefix+':'+ordinal;
   // Safety and attribution notices remain readable; the editor changes ordinary instructional text.
-  const notice=/참여.{0,30}(?:자유|선택|중단|거절|동의)|(?:진단|판정|추정|확정).{0,30}(?:수 없|않습니다|아닙니다)|(?:운영 주체|종교적 성격|개인정보 보호|저작권|출처:)/.test(t);
-  const protectedHeading=/동성애|양성애|성적 지향|우울증|약물복용|자해시도|자살시도|결격\s*파악/.test(t);
-  if(notice||protectedHeading||n.closest('.fg-screening-check-heading,.fg-eligibility-section-title'))continue;
+  // Every visible instructional heading and paragraph is style-editable, including
+  // checkmark headings generated at render time. Persisted styles use stable text keys.
   out.push({n,key,t});
  }
  return out;
@@ -3840,7 +3851,7 @@ function openGuideAppearance(row){
   input.value=String(f[key]);input.onchange=()=>{f[key]=key==='size'?Number(input.value):input.value;refresh()};box.append(input);grid.append(box);return input;
  }
  selectField('목차 스타일','kind',[['default','기존 서식'],['plain','일반 글 (박스 제거)'],['title','대목차'],['section','중목차'],['minor','소목차'],['highlight','형광펜']]);
- selectField('글자 크기','size',[[0,'기존 크기'],...[14,16,18,19,20,21,22,24,26,28,30,32,36,40,44,48].map(v=>[v,v+'px'])]);
+ selectField('글자 크기','size',[[0,'기존 크기'],...[14,16,18,19,20,21,22,24,26,28,30,32,34,36,38,40,44,48,52,56,60].map(v=>[v,v+'px'])]);
  selectField('글자 굵기','weight',[['default','기존 굵기'],['normal','보통'],['bold','굵게']]);
  selectField('정렬','align',[['default','기존 정렬'],['left','왼쪽'],['center','가운데'],['right','오른쪽']]);
  function colorField(label,key,defaultColor){
