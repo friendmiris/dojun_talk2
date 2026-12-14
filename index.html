@@ -2453,10 +2453,10 @@ function removeEnneaListFromFirstCard(box){
  // The source can render the original diagram legend as separate paragraphs,
  // one multi-line paragraph, or a nested text block. Remove only that legend.
  const names=['노력발전','다정다감','능력지향','개성낭만','박학다식','성실신중','다재다능','솔직과감','화목사랑'];
- const pattern=/^[1-9]\\s*번\\s*(?:노력발전|다정다감|능력지향|개성낭만|박학다식|성실신중|다재다능|솔직과감|화목사랑)/;
+ const pattern=/^[1-9]\s*번\s*(?:노력발전|다정다감|능력지향|개성낭만|박학다식|성실신중|다재다능|솔직과감|화목사랑)/;
  const candidates=[...box.querySelectorAll('.reading-paragraph,.reading-list,li,p')].filter(n=>!n.closest('.ennea-expanded-note,.ennea-type-tagline'));
  for(const node of candidates){
-  const lines=(node.innerText||node.textContent||'').split(/\\n/).map(x=>x.trim()).filter(Boolean);
+  const lines=(node.innerText||node.textContent||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
   const hits=names.filter(name=>lines.some(line=>line.includes(name))).length;
   const textValue=lines.join(' ');
   if((hits>=5&&textValue.length<1400)||(pattern.test(textValue)&&textValue.length<110)||(/^원본 도형의 유형별 설명/.test(textValue)&&textValue.length<900)){
