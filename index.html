@@ -513,6 +513,21 @@
  border-radius:10px!important;padding:15px 20px!important;
  margin:24px 0 14px!important;letter-spacing:-.03em!important;
 }
+
+#app #entries .fg-screening-check-heading,
+#app #entries .entry .rich-content p.fg-screening-check-heading{
+ display:block!important;font-size:26px!important;font-weight:900!important;
+ line-height:1.55!important;color:#123e2b!important;background:#e4f1e7!important;
+ border:2px solid #b4d3bc!important;border-left:8px solid #257245!important;
+ border-radius:10px!important;padding:15px 18px!important;margin:23px 0 13px!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#app #entries .entry .rich-content p.fg-screening-question{
+ background:#f8faf8!important;color:#24392c!important;font-size:18px!important;
+ font-weight:650!important;border:1px solid #e0e7e0!important;border-left:3px solid #b1c9b7!important;
+ border-radius:7px!important;padding:11px 14px!important;margin:9px 0!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -3706,27 +3721,55 @@ function organizeMbtiReading(root){
 const renderBeforeCounselCleanup=render;
 function emphasizeEligibilityHeadings(root){
  if(view!=='all'||guideKind(cat)!=='counsel')return;
- const labels=[
-  {re:/^(?:동성애자?|동성애자\s*파악|동성애\s*파악|동성애자\s*확인)$/i,label:'동성애자 파악'},
-  {re:/^(?:양성애자?|양성애자\s*파악|양성애\s*파악|양성애자\s*확인)$/i,label:'양성애자 파악'},
-  {re:/^(?:우울증|우울증\s*파악|우울\s*파악)$/i,label:'우울증'},
-  {re:/^(?:약물\s*복용|약\s*복용|약\s*먹는\s*자|약물\s*복용자)(?:\s*파악|\s*확인)?$/i,label:'약물복용'},
-  {re:/^(?:자해\s*시도|자살\s*시도|자살\s*시도자|자해\s*경험)(?:\s*파악|\s*확인)?$/i,label:'자해시도'}
+ const headings=[
+  ['동성애자 파악',/^(?:동성애자?|동성애자\s*파악|동성애\s*파악|동성애자\s*확인)$/i],
+  ['양성애자 파악',/^(?:양성애자?|양성애자\s*파악|양성애\s*파악|양성애자\s*확인)$/i],
+  ['우울증',/^(?:우울증|우울증\s*파악|우울\s*파악)$/i],
+  ['약물복용',/^(?:약물\s*복용|약\s*복용|약\s*먹는\s*자|약물\s*복용자)(?:\s*파악|\s*확인)?$/i],
+  ['자해시도',/^(?:자해\s*시도|자살\s*시도|자살\s*시도자|자해\s*경험)(?:\s*파악|\s*확인)?$/i]
  ];
- const normalizeText=t=>(t||'').replace(/^[✓✔☑•▪●*\s]+/,'').replace(/^\(?\d{1,2}\)?\s*[).．）-]?\s*/,'').replace(/[＊*_]/g,'').replace(/\s+/g,' ').trim();
- function fixHeading(node){
-  const raw=normalizeText(node.textContent);
-  const match=labels.find(x=>x.re.test(raw));
-  if(!match)return;
-  node.textContent='✔ '+match.label;
-  node.classList.add('fg-eligibility-section-title','fg-screening-check-heading');
-  node.setAttribute('role','heading');
-  node.setAttribute('aria-level','4');
+ const clean=t=>(t||'').replace(/^[✓✔☑•▪●*\s]+/,'').replace(/^\(?\d{1,2}\)?\s*[).．）-]?\s*/,'').replace(/[＊*_]/g,'').replace(/\s+/g,' ').trim();
+ function highlight(node,label){
+  node.textContent='✔ '+label;
+  node.classList.add('fg-screening-check-heading');
+  node.setAttribute('role','heading');node.setAttribute('aria-level','3');
  }
  for(const entry of root.querySelectorAll('.entry')){
   const title=entry.querySelector('.entry-title');
-  if(title)fixHeading(title);
-  for(const para of entry.querySelectorAll('.rich-content .reading-paragraph'))fixHeading(para);
+  const paras=[...entry.querySelectorAll('.rich-content .reading-paragraph')];
+  // Heading lines are normalized independently from numbered counseling prompts.
+  for(const node of [title,...paras].filter(Boolean)){
+   const matching=headings.find(([label,re])=>re.test(clean(node.textContent)));
+   if(matching)highlight(node,matching[0]);
+  }
+  // The existing data has combined headings, so create clearly separated section titles.
+  // Preserve every counseling paragraph and number underneath.
+  for(const node of [...paras]){
+   const t=clean(node.textContent);
+   const combined=/^(?:우울증\s*[,，·ㆍ&/]\s*약물\s*복용|우울증\s*[,，·ㆍ&/]\s*약물복용|우울증\s*[,，·ㆍ&/]\s*약복용)$/i.test(t);
+   const selfHarm=/^(?:자해시도|자해\s*시도|자살시도|자살\s*시도)(?:\s*[:：]\s*.*)?$/i.test(t) && t.length<75;
+   if(combined){
+    highlight(node,'우울증');
+    const second=document.createElement('p');second.className='rich-text reading-paragraph fg-screening-check-heading';second.textContent='✔ 약물복용';second.setAttribute('role','heading');second.setAttribute('aria-level','3');node.after(second);
+   }else if(selfHarm&& !node.classList.contains('fg-screening-check-heading'))highlight(node,'자해시도');
+  }
+  // Sections whose heading was stored as an entry title rather than rich-text.
+  if(title){
+   const raw=clean(title.textContent);
+   if(/우울증\s*[,，·ㆍ&/]\s*(?:약물복용|약물\s*복용)/.test(raw)){
+    highlight(title,'우울증');
+    const hdr=document.createElement('p');hdr.textContent='✔ 약물복용';hdr.className='fg-screening-check-heading';hdr.setAttribute('role','heading');hdr.setAttribute('aria-level','3');
+    title.after(hdr);
+   }
+  }
+ }
+ // Split visually crowded numbered paragraphs from actual subsection labels.
+ for(const entry of root.querySelectorAll('.entry')){
+  if(!/우울증|약물복용|자해시도|동성애|양성애/.test(entry.textContent))continue;
+  for(const p of entry.querySelectorAll('.rich-content .reading-paragraph')){
+   if(p.classList.contains('fg-screening-check-heading'))continue;
+   if(/^\s*\d{1,2}\s*[)．.]/.test(p.textContent))p.classList.add('fg-screening-question');
+  }
  }
 }
 
