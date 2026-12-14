@@ -417,6 +417,15 @@
 #app #entries .htp-manual-gallery img{display:block;max-width:100%!important;width:auto!important;height:auto!important;max-height:440px;object-fit:contain;margin:0 auto}
 @media(max-width:700px){#app #entries .htp-manual-gallery-grid{grid-template-columns:1fr}#app #entries .htp-manual-gallery{padding:10px}}
 
+
+/* HTP optional quick reference: collapsed by default, responsive without horizontal clipping */
+#app #entries .htp-image-overview{border:1px solid #cbded0;border-radius:12px;margin:24px 0;background:#fbfdf9;overflow:hidden}
+#app #entries .htp-image-overview-toggle{display:list-item;list-style:revert;list-style-position:inside;cursor:pointer;padding:16px 19px;font-size:21px;font-weight:900;color:#1b4a35;background:#eaf3e9;line-height:1.6}
+#app #entries .htp-image-overview-toggle::marker{color:#245b40}
+#app #entries .htp-image-overview-content{padding:12px 17px 20px;min-width:0;max-width:100%}
+#app #entries .htp-image-overview .htp-cheatsheet{margin:14px 0!important}
+@media(max-width:650px){#app #entries .htp-image-overview-toggle{font-size:18px;padding:13px 12px}#app #entries .htp-image-overview-content{padding:8px}}
+
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -2967,11 +2976,6 @@ function buildHtpDetailedManual(){
    row.append(heading,desc);table.append(row);
   }
   part.append(table);
-  const rawDetails=el('details','htp-source-fulltext');
-  rawDetails.append(el('summary','','원문 전체 보기 · 빠진 내용 없이 확인'));
-  const blocks=source.original.split(/\n\s*\n/).filter(Boolean);
-  for(const paragraph of blocks)rawDetails.append(el('p','htp-original-paragraph',paragraph));
-  part.append(rawDetails);
   section.append(part);
  }
  return section;
@@ -3042,18 +3046,27 @@ function placeHtpQuickGuide(root){
  // Move only the reading entries, not menus or editing controls, under one disclosure.
  const original=[...root.children].filter(n=>n!==guide&&n.classList.contains('entry'));
  for(const n of original)old.append(n);
- // Keep the illustrated quick-reference within the always-visible detailed section.
+ // The optional illustration and symbol overview stays collapsed until requested.
+ const imageOverview=el('details','htp-image-overview');
+ imageOverview.id='htpImageOverview';
+ imageOverview.append(el('summary','htp-image-overview-toggle','HTP 그림 해석 핵심표 · 그림 자료 보기'));
+ const imageContent=el('div','htp-image-overview-content');
  const pictureBlocks=[...old.querySelectorAll('.entry .image-block')];
  if(pictureBlocks.length){
   const gallery=el('section','htp-manual-gallery');
   gallery.append(el('h3','','HTP 그림 자료'));
-  gallery.append(el('p','htp-manual-note','기존 HTP 교안에 첨부된 그림 자료입니다. 이미지를 누르면 확대해서 볼 수 있습니다.'));
   const pictures=el('div','htp-manual-gallery-grid');
   for(const imageBlock of pictureBlocks.slice(0,6))pictures.append(imageBlock);
   gallery.append(pictures);
-  old.insertBefore(gallery,old.firstChild.nextSibling);
+  imageContent.append(gallery);
  }
- old.append(guide);
+ imageContent.append(guide);
+ imageOverview.append(imageContent);
+ // Existing HTP-specific counselor scripts are shown at the very beginning and end.
+ const script=counselingSessionScripts.htp;
+ if(script?.start?.length)old.prepend(counselingSessionPanel('htp','start',script.start));
+ old.append(imageOverview);
+ if(script?.end?.length)old.append(counselingSessionPanel('htp','end',script.end));
  root.prepend(old);
 }
 
