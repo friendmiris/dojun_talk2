@@ -3442,9 +3442,10 @@ function organizeMbtiReading(root){
   ['J / P · 생활 방식','일정을 미리 정해 두는 편인가요, 상황을 보며 선택지를 열어 두는 편인가요?']
  ]){const cell=el('div','mbti-question-cell');cell.append(el('strong','',title),el('p','',q));qgrid.append(cell)}
  panel.append(qgrid,el('p','mbti-profile-context','두 방식 모두 사용할 수 있습니다. 한 질문의 답변으로 유형이나 능력, 욕구를 단정하지 않습니다.'));
- major('프로그램 안내 · 공통 멘트 및 주의사항','mbti-program-guidance');
- const common=el('div','mbti-program-common');common.append(el('strong','','공통 안내 멘트'),el('p','','프로그램의 실제 운영 주체, 종교적 성격, 교육 내용, 일정과 비용을 먼저 확인해 보세요. 다른 활동과 비교해 보신 뒤 본인의 필요와 의사에 맞게 참여 여부를 자유롭게 결정하시면 됩니다.'),el('strong','','주의사항'),el('p','','성격 유형에 따라 참여를 유도하거나 거절을 무시하지 않습니다. 충분한 정보를 제공하고 질문, 거절, 중단을 존중합니다.'));
- panel.append(common);
+ // Keep the MBTI overview focused on personality education; no separate program box.
+ if(guideTopicKey==='mbti-parse'){
+  root.append(el('p','counsel-purpose-note','별도 프로그램은 운영 주체, 종교적 성격, 교육 내용, 기간과 비용을 사전에 안내하고, 참여 여부와 중단은 본인이 자유롭게 결정합니다. 성격 유형으로 참여를 유도하거나 거절을 무시하지 않습니다.'));
+ }
  const nav=root.querySelector('#mbtiTopNavigation');
  if(nav)nav.after(panel);else root.prepend(panel);
  // Add clear hierarchy to existing self-understanding text, preserving all original content.
@@ -3518,7 +3519,7 @@ render=function(){
   }
   // Retain a single plain-text explanation of purpose and voluntary participation, not a scripted section.
   if(!root.querySelector('.counsel-purpose-note')){
-   const note=el('p','counsel-purpose-note',sessionCommonStart+' '+sessionCommonEnd);
+   const note=el('p','counsel-purpose-note',sessionCommonStart+' '+sessionCommonEnd+(guideTopicKey==='mbti-counsel'?' 성격 유형으로 참여를 유도하거나 거절을 무시하지 않습니다.':''));
    root.append(note);
   }
  }
