@@ -291,6 +291,15 @@
 @media(max-width:560px){#app .ennea-visual-summary{padding:12px}#app .ennea-visual-summary>h4{font-size:calc(var(--fs,19px) + 5px)!important;margin-bottom:14px}#app .ennea-center-head{padding:13px}#app .ennea-center-head b{font-size:calc(var(--fs,19px) + 4px)!important}#app .ennea-center-head span{font-size:var(--fs,19px)!important}#app .ennea-center-card{grid-template-columns:1fr}#app .ennea-type-row{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:13px 11px}#app .ennea-type-row+.ennea-type-row{border-left:0}#app .ennea-type-number{width:38px;height:38px;font-size:calc(var(--fs,19px) + 2px)!important}#app .ennea-type-text b{font-size:calc(var(--fs,19px) + 2px)!important}#app .ennea-type-text small{font-size:var(--fs,19px)!important}}
 
 #app #entries .ennea-original-card .ennea-type-tagline{font-size:20px!important;font-weight:900!important;line-height:1.5!important;color:#205a42!important;background:#ffffffd9;border:1px solid #d7e5d9;border-radius:9px;padding:10px 12px;margin:8px 0 12px;word-break:keep-all}
+
+/* HTP interpretation statements: simple text instead of boxed callouts. */
+#app #entries.htp-flat-reading .rich-content .reading-minor,
+#app #entries.htp-flat-reading .rich-content .reading-list,
+#app #entries.htp-flat-reading .rich-content .reading-highlight,
+#app #entries.htp-flat-reading .rich-content .script{
+ background:transparent!important;border:0!important;border-left:0!important;border-bottom:0!important;
+ border-radius:0!important;box-shadow:none!important;padding:4px 0!important;margin:6px 0 14px!important;
+}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -2441,16 +2450,22 @@ const enneaTypeTaglines={
  9:'화목사랑 / 화합전문가'
 };
 function removeEnneaListFromFirstCard(box){
- const entries=[...box.querySelectorAll('.reading-paragraph')];
- const typeRow=/^\\s*[1-9]\\s*번\\s*(?:노력발전|다정다감|능력지향|개성낭만|박학다식|성실신중|다재다능|솔직과감|화목사랑)/;
- const contentRow=/노력발전\\s*[/／]\\s*개혁전문가|다정다감\\s*[/／]\\s*협력전문가/;
- for(const item of entries){
-  const value=item.textContent.trim();
-  const count=(value.match(/[1-9]\\s*번\\s*(?:노력발전|다정다감|능력지향|개성낭만|박학다식|성실신중|다재다능|솔직과감|화목사랑)/g)||[]).length;
-  if((count>=3&&value.length<1200)||(/^원본 도형의 유형별 설명/.test(value)&&value.length<800)||((typeRow.test(value)||contentRow.test(value))&&value.length<120)){
-   item.remove();
+ // The source can render the original diagram legend as separate paragraphs,
+ // one multi-line paragraph, or a nested text block. Remove only that legend.
+ const names=['노력발전','다정다감','능력지향','개성낭만','박학다식','성실신중','다재다능','솔직과감','화목사랑'];
+ const pattern=/^[1-9]\\s*번\\s*(?:노력발전|다정다감|능력지향|개성낭만|박학다식|성실신중|다재다능|솔직과감|화목사랑)/;
+ const candidates=[...box.querySelectorAll('.reading-paragraph,.reading-list,li,p')].filter(n=>!n.closest('.ennea-expanded-note,.ennea-type-tagline'));
+ for(const node of candidates){
+  const lines=(node.innerText||node.textContent||'').split(/\\n/).map(x=>x.trim()).filter(Boolean);
+  const hits=names.filter(name=>lines.some(line=>line.includes(name))).length;
+  const textValue=lines.join(' ');
+  if((hits>=5&&textValue.length<1400)||(pattern.test(textValue)&&textValue.length<110)||(/^원본 도형의 유형별 설명/.test(textValue)&&textValue.length<900)){
+   node.remove();
   }
  }
+ // The original figure's generic caption is redundant with the type-specific banner.
+ const expandedTitle=box.querySelector('.ennea-expanded-note > h5');
+ if(expandedTitle&&expandedTitle.textContent.trim()==='원칙과 개선을 중시하는 유형')expandedTitle.remove();
 }
 function arrangeEnneagramCenterCards(root){
  if(!root.classList.contains('enneagram-readable'))return;
@@ -2641,6 +2656,7 @@ render=function(){
  cleanCounselPresentation(root);cleanCounselPresentation($('side'));cleanCounselPresentation($('heading'));
  integrateCoreEmotionExplanation(root);
  root.classList.remove('enneagram-readable');
+ root.classList.toggle('htp-flat-reading',guideTopicKey==='htp');
  visualizeNineTypeSummaries(root);enhanceEnneagramDetailedSections(root);arrangeEnneagramCenterCards(root);pruneEmptyGuideDecorations(root);
  placeCounselingSessionScripts(root);
  placeEnneagramQuickIndex(root);
