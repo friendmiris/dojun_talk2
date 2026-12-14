@@ -347,6 +347,13 @@
 #app #entries .ennea-original-reference .image-block{margin:12px 0}
 #app #entries .ennea-original-reference .rich-image{max-width:100%;width:auto;height:auto;margin:auto}
 #app #entries .ennea-original-reference .ennea-source-note{font-size:15px;color:#65766a;line-height:1.5}
+
+/* HTP comparison view: two-column pairs on wider screens */
+#app #entries .htp-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app #entries .htp-quick-card{align-self:start}
+#app #entries .htp-quick-row strong{font-size:18px!important}
+#app #entries .htp-quick-row span{font-size:16px!important;line-height:1.65!important}
+@media(max-width:760px){#app #entries .htp-quick-grid{grid-template-columns:1fr}}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -2767,29 +2774,50 @@ function placeHtpQuickGuide(root){
  if(root.querySelector('#htpQuickGuide'))return;
  const guide=el('section','htp-cheatsheet');guide.id='htpQuickGuide';
  guide.append(el('h3','','HTP 그림 해석 핵심표'));
- guide.append(el('p','htp-subtitle','그림에서 무엇을 보며, 어떤 의미로 해석해 왔는지 빠르게 확인하세요.'));
+ guide.append(el('p','htp-subtitle','굵음·얇음, 많음·적음, 있음·없음을 비교하고 그린 이유를 물어보세요.'));
  const groups=[
+  ['✏️ 공통 · 선의 표현','그림 전체의 선과 필압을 살펴보는 항목',[
+   ['선이 굵고 진함','강한 필압·선명한 표현. 힘을 주어 그린 이유와 당시 기분을 확인'],
+   ['선이 얇고 연함','가벼운 필압·섬세한 표현. 필기구·습관·망설임 여부 확인'],
+   ['선을 여러 번 덧그림','수정·강조하거나 확실하게 표현하려 한 부분인지 확인'],
+   ['선이 끊기거나 흐림','그림 스타일·필압·그리는 중의 어려움 등을 확인']
+  ]],
   ['🌳 나무(Tree)','성장·자아상·생활 에너지를 탐색하는 소재',[
-   ['줄기','자신을 지탱하는 힘·안정감에 대한 표현'],
-   ['가지','바깥세상과 관계를 맺거나 목표를 향하는 모습'],
-   ['가지가 길게 뻗음','외부와 연결되거나 활동 범위를 넓히려는 표현일 수 있음'],
-   ['가지가 짧거나 적음','표현을 절제하거나 단순한 나무를 그린 것일 수 있음'],
-   ['뿌리','기반·안정감·소속감을 떠올리게 하는 요소'],
-   ['열매가 많음','성과·결실·풍요를 표현했을 가능성'],
-   ['잎이 많음','활력·성장·풍성함을 표현했을 가능성'],
-   ['잘린 나무·상처','상실이나 손상을 떠올릴 수 있으나 그림 의도 확인이 우선']
+   ['줄기가 굵음','강한 존재감·튼튼함의 이미지. 왜 굵게 그렸는지 질문'],
+   ['줄기가 가늘음','연약함·섬세함의 이미지. 실제 나무를 떠올린 것일 수도 있음'],
+   ['가지가 길게 뻗음','외부로 확장·성장하는 이미지'],
+   ['가지가 짧거나 적음','단순함·절제된 표현일 수 있음'],
+   ['가지가 많음','다양한 방향·관심사의 이미지'],
+   ['잎이 많음','풍성함·계절감·성장의 이미지'],
+   ['잎이 적거나 없음','계절·수종·간결한 그림 스타일을 먼저 확인'],
+   ['열매가 많음','성과·결실·풍요의 이미지'],
+   ['열매가 적거나 없음','열매가 없는 나무·계절 표현일 수 있으며, 부족함을 뜻하지는 않음'],
+   ['뿌리가 보임','기반·땅과의 연결 이미지'],
+   ['뿌리가 없음','땅 위의 일반적인 나무 그림일 수도 있음'],
+   ['잘린 나무·상처','손상·상실의 이미지일 수 있으므로 그린 이유를 먼저 확인']
   ]],
   ['🏠 집(House)','가족·일상·안전감을 탐색하는 소재',[
-   ['문','사람이 드나드는 통로, 관계와 접근의 이미지'],
-   ['창문','외부와의 소통·개방감을 떠올리게 하는 요소'],
-   ['지붕','보호·상상·생각을 담는 공간의 이미지'],
-   ['담장·울타리','경계·사생활·보호를 나타낼 수 있는 장치']
+   ['집이 크게 그려짐','공간·보호·가정에 대한 관심을 이야기할 계기'],
+   ['집이 작게 그려짐','거리감·구도·공간 배치의 선택일 수 있음'],
+   ['문이 큼','접근·개방의 이미지'],
+   ['문이 작거나 없음','사생활·경계의 이미지일 수 있으나 설계 취향 확인이 우선'],
+   ['창문이 많음','빛·바깥 풍경·연결의 이미지'],
+   ['창문이 적거나 없음','단순한 건물 형태·공간 선택일 수 있음'],
+   ['지붕이 강조됨','보호·상상·건축적 특징을 강조한 그림'],
+   ['담장·울타리가 있음','경계·보호·사생활의 이미지'],
+   ['태양이 있음','햇빛·따뜻함·날씨·풍경의 이미지. 따뜻한 분위기를 의도했는지 질문'],
+   ['태양이 없음','일반적인 집 그림에서는 자연스러움. 정서적 결핍이나 우울을 뜻하지 않음']
   ]],
   ['🧍 사람(Person)','자기표현·타인 인식을 탐색하는 소재',[
-   ['얼굴·표정','감정 표현·사람에 대한 인상의 단서'],
-   ['손·팔','행동·접촉·관계에 대한 표현'],
-   ['발·다리','움직임·활동·지지의 이미지'],
-   ['크기·위치','그림의 구성 선택. 자신감이나 성격을 단정할 근거는 아님']
+   ['얼굴이 밝게 표현됨','인물의 감정·장면 설정에 대한 이야기 계기'],
+   ['표정이 없거나 단순함','그림체·표현 습관일 수 있으며 감정 억제를 단정할 수 없음'],
+   ['눈이 크게 강조됨','시선·표정·캐릭터 스타일의 이미지'],
+   ['손·팔이 큼','행동·접촉·동작을 강조한 이미지'],
+   ['손·팔이 작거나 생략됨','간략한 그림체·구도 선택일 수 있음'],
+   ['발·다리가 크게 그려짐','활동·움직임·안정된 자세의 이미지'],
+   ['발·다리가 작거나 생략됨','그림 공간·포즈·기술적 이유 확인'],
+   ['인물이 큼','인물에 시선을 모으는 구성'],
+   ['인물이 작거나 한쪽에 있음','넓은 배경·구도 선택일 수 있으며 위축감을 단정할 수 없음']
   ]]
  ];
  const grid=el('div','htp-quick-grid');
@@ -2799,7 +2827,7 @@ function placeHtpQuickGuide(root){
   grid.append(card);
  }
  guide.append(grid);
- guide.append(el('p','htp-tip','※ 이는 전통적인 상징 해석의 예시입니다. 길이·개수·크기 하나만으로 성격, 우울증, 가족관계 등을 판단할 수 없습니다. 그린 사람의 설명과 전체 맥락을 함께 확인하세요.'));
+ guide.append(el('p','htp-tip','※ 상징은 상담을 시작하기 위한 질문 소재입니다. 선의 굵기나 태양 유무 등 하나의 특징만으로 성격·불안·우울·가족관계를 판단할 수 없습니다. 그린 사람의 설명과 전체 맥락을 우선하세요.'));
  const expand=btn('기존 상세 설명 펼쳐 보기',()=>{
   const opened=root.classList.toggle('htp-details-open');
   expand.textContent=opened?'기존 상세 설명 접기':'기존 상세 설명 펼쳐 보기';
