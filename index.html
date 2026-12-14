@@ -329,6 +329,16 @@
 #app #entries .counsel-caution{font-size:14px;line-height:1.6;color:#627467}
 #app #entries .mbti-quick-nav-enhanced{margin:12px 0 22px!important;scroll-margin-top:110px}
 @media(max-width:740px){#app #entries .counsel-four-grid{grid-template-columns:1fr}}
+
+/* Enneagram: replace overlapping explanation blocks with one compact counseling table. */
+#app #entries .ennea-unified-summary{margin-top:9px}
+#app #entries .ennea-unified-summary h5{font-size:20px!important;color:#234d3c;font-weight:900;margin:0 0 9px}
+#app #entries .ennea-summary-table{width:100%;border-collapse:separate;border-spacing:0 6px;table-layout:fixed}
+#app #entries .ennea-summary-table tr{background:#ffffffde}
+#app #entries .ennea-summary-table th,#app #entries .ennea-summary-table td{padding:11px 10px;border-top:1px solid #dce4dc;border-bottom:1px solid #dce4dc;vertical-align:top;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+#app #entries .ennea-summary-table th{width:107px;color:#245943;font-size:16px;font-weight:900;text-align:left;border-left:1px solid #dce4dc;border-radius:9px 0 0 9px;background:#edf3eb}
+#app #entries .ennea-summary-table td{font-size:17px;color:#253d32;border-right:1px solid #dce4dc;border-radius:0 9px 9px 0}
+@media(max-width:700px){#app #entries .ennea-summary-table th{width:90px;font-size:15px}#app #entries .ennea-summary-table td{font-size:16px}}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -2458,13 +2468,43 @@ const enneagramExpandedNotes={
  8:{title:'자율성과 주도성을 중시하는 유형',motive:'상황을 스스로 결정하고 중요한 사람과 자신의 경계를 지키고 싶어 합니다.',concern:'통제받거나 약점을 악용당한다고 느끼면 강하게 맞서려 할 수 있습니다.',example:'갈등 상황에서 빠르게 책임지고 문제를 해결하지만, 자신의 말투가 상대방에게 압박으로 느껴질 수 있습니다.',support:'결단력을 존중하면서 다른 사람의 의견을 확인하고, 단호함과 배려를 함께 표현하는 방법을 살펴봅니다.'},
  9:{title:'평화와 조화를 중시하는 유형',motive:'주변과 안정적인 관계를 유지하고 갈등 없이 편안한 상태를 지키고 싶어 합니다.',concern:'관계가 크게 흔들리거나 자신의 의견 때문에 충돌하는 상황이 부담스러울 수 있습니다.',example:'서로 다른 의견을 잘 들어주지만, 정작 자신의 우선순위는 뒤로 미루거나 결정을 오래 미룰 수 있습니다.',support:'자신의 생각을 작게라도 표현하고, 우선순위와 결정 시점을 분명하게 정해 봅니다.'}
 };
-function buildEnneagramExpandedNote(number){
+const enneaBehaviorExamples={
+ 1:'옳고 그름과 완성도를 중요하게 여기며, 실수를 발견하면 바로잡으려는 경향이 있습니다.',
+ 2:'타인을 먼저 챙기고 관계를 유지하려 노력하며, 필요한 사람으로 인정받고 싶어 할 수 있습니다.',
+ 3:'목표와 역할을 빠르게 정하고 성과를 향해 움직이며, 감정보다 결과를 우선할 수 있습니다.',
+ 4:'감정과 개성을 섬세하게 표현하고 자신만의 의미를 찾으며, 타인과 비교하기도 합니다.',
+ 5:'정보를 모으고 분석한 뒤 움직이는 편이며, 혼자 생각할 시간과 에너지를 중요하게 여깁니다.',
+ 6:'위험과 변수를 미리 점검하고 신뢰할 기준을 찾으며, 결정 전에 확인을 반복할 수 있습니다.',
+ 7:'새로운 기회와 경험을 적극 탐색하지만 지루하거나 불편한 일의 마무리를 미룰 수 있습니다.',
+ 8:'상황을 주도하고 문제에 직접 대응하며, 약해 보이거나 통제받는 것을 꺼릴 수 있습니다.',
+ 9:'서로의 의견을 조율하고 갈등을 줄이려 하지만 자신의 요구와 결정을 뒤로 미룰 수 있습니다.'
+};
+function buildEnneagramSummaryTable(number,box){
  const info=enneagramExpandedNotes[number];if(!info)return null;
- const section=el('div','ennea-expanded-note');
- section.append(el('h5','',info.title));
- for(const [label,copy] of [['핵심 욕구',info.motive],['불편하거나 두려운 상황',info.concern],['일상생활 예시',info.example],['이해와 성장 포인트',info.support]]){
-  const row=el('div','ennea-expanded-line');row.append(el('strong','',label),el('p','',copy));section.append(row);
+ const paragraphNodes=[...box.querySelectorAll('.reading-paragraph')].filter(node=>!node.classList.contains('ennea-original-number'));
+ const sourcePoints=[];
+ for(const node of paragraphNodes){
+  const raw=(node.innerText||node.textContent||'').trim();
+  if(!raw||raw.length>450||/^[1-9]\\s*번/.test(raw)||/원본 도형의 유형별 설명/.test(raw))continue;
+  for(const piece of raw.split(/\\n+/)){
+   const cleaned=piece.replace(/^\\s*[•·▪●-]\\s*/,'').trim();
+   if(cleaned.length>=9&&cleaned.length<=120&&!sourcePoints.includes(cleaned))sourcePoints.push(cleaned);
+  }
  }
+ const message=info.motive;
+ const worry=info.concern;
+ const behavior=sourcePoints.length?sourcePoints.slice(0,2).join(' / '):enneaBehaviorExamples[number];
+ const counsel=info.support;
+ const section=el('section','ennea-unified-summary');
+ section.setAttribute('aria-label',number+'번 유형별 핵심요약');
+ const heading=el('h5','','유형별 핵심요약');section.append(heading);
+ const table=el('table','ennea-summary-table');
+ const tbody=el('tbody');
+ for(const [label,value] of [['핵심 메시지',message],['두려움',worry],['주요 행동 특징',behavior],['상담 포인트',counsel]]){
+  const tr=el('tr');const th=el('th','',label),td=el('td','',value);
+  th.scope='row';tr.append(th,td);tbody.append(tr);
+ }
+ table.append(tbody);section.append(table);
  return section;
 }
 const enneaTypeTaglines={
@@ -2513,7 +2553,11 @@ function arrangeEnneagramCenterCards(root){
     box.append(el('div','ennea-type-tagline',enneaTypeTaglines[card.number]));
     for(let j=card.start+1;j<card.end;j++)box.append(nodes[j]);
     if(card.number===1)removeEnneaListFromFirstCard(box);
-    const extra=buildEnneagramExpandedNote(card.number);if(extra&&!box.querySelector('.ennea-expanded-note'))box.append(extra);
+    const summary=buildEnneagramSummaryTable(card.number,box);
+    if(summary){
+     for(const oldText of [...box.querySelectorAll('.reading-paragraph')])if(oldText!==header)oldText.remove();
+     box.append(summary);
+    }
     grid.append(box);
    }
   }
@@ -2533,7 +2577,7 @@ function placeEnneagramQuickIndex(root){
   button.dataset.center=center;button.setAttribute('aria-label',number+'번 '+title);
   nav.append(button);
  }
- box.append(nav,el('p','ennea-quick-note','각 번호를 선택하면 핵심 요약·욕구·두려움·생활 예시·성장 포인트를 한 카드에서 확인할 수 있습니다.'));
+ box.append(nav,el('p','ennea-quick-note','각 번호를 선택하면 핵심 메시지·두려움·행동 특징·상담 포인트를 하나의 표에서 확인할 수 있습니다.'));
  const start=root.querySelector('#session-ennea-start');
  if(start)start.before(box);else root.prepend(box);
 }
