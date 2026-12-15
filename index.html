@@ -2158,11 +2158,37 @@ function guideKind(categoryId){const name=state.categories.find(c=>c.id===catego
 
 function guideMenuKey(categoryId,kind,id){return categoryId+'|'+kind+'|'+id}
 function guideMenuHidden(categoryId,kind,id){return (state.settings?.hiddenGuideMenus||[]).some(x=>x.key===guideMenuKey(categoryId,kind,id))}
+function guideMenuDisplayName(categoryId,kind,id,original){
+ return state.settings?.guideMenuLabels?.[guideMenuKey(categoryId,kind,id)]||original;
+}
+async function editGuideMenuName(categoryId,kind,id,current){
+ if(role!=='admin'||!manage)return;
+ const previousLabel=guideMenuDisplayName(categoryId,kind,id,current);
+ const answer=window.prompt('목차 이름을 수정하세요. (원본 교안 내용은 보존됩니다.)',previousLabel);
+ if(answer===null)return;
+ const label=answer.trim();
+ if(!label||label.length>100){toast('목차 이름은 1~100자로 입력해 주세요.');return}
+ if(label===previousLabel)return;
+ const key=guideMenuKey(categoryId,kind,id);
+ const previous={...(state.settings?.guideMenuLabels||{})};
+ state.settings={...state.settings,guideMenuLabels:{...previous,[key]:label}};
+ render();
+ try{
+  const result=await api('guideMenuLabelSave',{id:key,value:{categoryId,label}});
+  contentVersion=result.contentVersion||contentVersion;
+  toast('목차 이름을 저장했습니다.');
+ }catch(error){
+  state.settings={...state.settings,guideMenuLabels:previous};
+  render();toast('목차 이름 저장 실패: '+error.message);
+ }
+}
 function rawGuideTopicList(categoryId){return guideTopicDefinitions[guideKind(categoryId)]||[]}
 function appendManagedMenu(parent,button,categoryId,kind,id,label){
  if(role!=='admin'||!manage){parent.append(button);return}
  const row=el('div','subrow admin-chapter-row admin-virtual-row');
- const editButton=kind==='item'?btn('편집',()=>{const item=state.items.find(x=>x.id===id);if(item)openEditor('itemSave',item)},'chapter-edit-button'):null;
+ const editButton=kind==='item'
+  ?btn('편집',()=>{const item=state.items.find(x=>x.id===id);if(item)openEditor('itemSave',item)},'chapter-edit-button')
+  :btn('편집',()=>editGuideMenuName(categoryId,kind,id,label),'chapter-edit-button');
  const deleteButton=btn('삭제',async()=>{
   if(role!=='admin'||!manage)return;
   if(kind==='item'){
@@ -2390,7 +2416,7 @@ function insertPreventionOutline(root){
  requestAnimationFrame(syncPreventionOutlineScroll);
 }
 
-function guideTopicList(categoryId){return rawGuideTopicList(categoryId).filter(t=>!guideMenuHidden(categoryId,'topic',t.key))}
+function guideTopicList(categoryId){return rawGuideTopicList(categoryId).filter(t=>!guideMenuHidden(categoryId,'topic',t.key)).map(t=>({...t,label:guideMenuDisplayName(categoryId,'topic',t.key,t.label)}))}
 function guideTopicDefinition(key){const topics=Object.values(guideTopicDefinitions).flat();return topics.find(t=>t.key===key)||topics.flatMap(t=>t.children||[]).find(t=>t.key===key)}
 function isProspectTopic(key){return key==='prospect'||String(key).startsWith('prospect-')}
 function prospectChildren(){return guideTopicDefinition('prospect')?.children||[]}
@@ -2405,7 +2431,7 @@ function appendProspectChildren(root,categoryId,sidebar=false){
  const group=el('div',sidebar?'fg-prospect-children':'fg-chips fg-prospect-options');
  group.setAttribute('aria-label','섭외자유형별 소목차');
  for(const child of prospectChildren().filter(t=>!guideMenuHidden(categoryId,'topic',t.key))){
-  const b=btn((sidebar?'':'')+child.label,()=>guideSetTopic(categoryId,child.key),(sidebar?'toc-item fg-prospect-child':'fg-chip')+(guideTopicKey===child.key?' active':''));
+  const b=btn(guideMenuDisplayName(categoryId,'topic',child.key,child.label),()=>guideSetTopic(categoryId,child.key),(sidebar?'toc-item fg-prospect-child':'fg-chip')+(guideTopicKey===child.key?' active':''));
   if(guideTopicKey===child.key)b.setAttribute('aria-current','page');
   if(sidebar)appendManagedMenu(group,b,categoryId,'topic',child.key,child.label);else group.append(b);
  }
@@ -2535,8 +2561,13 @@ function appendCounselPointChildren(root,categoryId){
  const groups=counselPointGroups(categoryId);if(!groups.length)return;
  const wrapper=el('div','fg-point-children');
  for(const group of groups){
-  const button=btn(group.label,()=>{guideSetTopic(categoryId,'counsel-points');requestAnimationFrame(()=>document.getElementById('entry-'+group.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'toc-item fg-point-child');
-  wrapper.append(button);
+  const label=guideMenuDisplayName(categoryId,'point',group.ids[0],group.label);
+  const button=btn(label,()=>{guideSetTopic(categoryId,'counsel-points');requestAnimationFrame(()=>document.getElementById('entry-'+group.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'toc-item fg-point-child');
+  if(role==='admin'&&manage){
+   const row=el('div','subrow admin-chapter-row admin-virtual-row admin-with-edit');
+   row.append(button,btn('편집',()=>editGuideMenuName(categoryId,'point',group.ids[0],group.label),'chapter-edit-button'));
+   wrapper.append(row);
+  }else wrapper.append(button);
  }
  root.append(wrapper);
 }
@@ -2559,7 +2590,7 @@ function appendMeetingChildren(root,categoryId){
  for(const group of groups){
   if(guideMenuHidden(categoryId,'meeting',group.ids[0]))continue;
   if(!numberedStarted){numberedStarted=true;wrap.prepend(el('div','fg-meeting-group-divider','주결경 스고이신'))}
-  const label=String(group.name||'').replace(/^\s*🌸\s*/u,'').trim();
+  const label=guideMenuDisplayName(categoryId,'meeting',group.ids[0],String(group.name||'').replace(/^\s*🌸\s*/u,'').trim());
   const b=btn(label,()=>{guideSetTopic(categoryId,'meeting');requestAnimationFrame(()=>document.getElementById('entry-'+group.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'toc-item fg-meeting-child'+(group.featured?' fg-meeting-featured':''));
   b.title=label;b.dataset.entryId=group.ids[0];b.dataset.meetingIds=JSON.stringify(group.ids);
   appendManagedMenu(wrap,b,categoryId,'meeting',group.ids[0],label);
