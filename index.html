@@ -2217,13 +2217,13 @@ function appendRemovedGuideMenus(parent,categoryId){
 
 /* Prevention outline: visual navigation, never alters saved counseling data. */
 const preventionOutlineGroups=[
- {key:'dan',nav:'단',chapter:/단시비치기/,sections:[
+ {key:'dan',nav:'단',chapter:/단\s*시\s*비\s*치기|단\s*시\s*비/,sections:[
   {key:'teacher',label:'1. 교사',depth:1},
   {key:'premium',label:'2. 명품',depth:1},
   {key:'empathy',label:'3. 역지사지',depth:1},
   {key:'maker',label:'4. 누가 만들었나',depth:1}
  ]},
- {key:'ip',nav:'입',chapter:/입막음/,sections:[
+ {key:'ip',nav:'입',chapter:/입\s*막음/,sections:[
   {key:'reason',label:'1. 이치적',depth:1},
   {key:'doctor',label:'1) 의사·환자',depth:2},
   {key:'rule',label:'2) RULE',depth:2},
@@ -2313,7 +2313,13 @@ function preventionRestoreButtons(side){
  side.append(box);
 }
 function preventionOutlineAnchor(group,part){return 'fg-prevention-'+group+(part?'-'+part:'')}
-function preventionChapter(catId,group){return (state.subs||[]).find(ch=>ch.cat===catId&&group.chapter.test(ch.name||''))}
+function preventionChapter(catId,group){
+ const chapters=(state.subs||[]).filter(ch=>ch.cat===catId);
+ const normalizeName=value=>String(value||'').replace(/\s+/g,'');
+ return chapters.find(ch=>group.chapter.test(ch.name||''))
+  ||chapters.find(ch=>group.key==='dan'&&/단시비/.test(normalizeName(ch.name)))
+  ||chapters.find(ch=>group.key==='ip'&&/입막음/.test(normalizeName(ch.name)));
+}
 let preventionScrollFrame=0;
 let preventionScrollListening=false;
 let preventionJumpUntil=0;
@@ -2412,7 +2418,10 @@ function appendPreventionOutlineNav(catId){
  }
  // User-created middle and minor chapters remain visible alongside the fixed outline.
  const builtInIds=new Set(preventionOutlineGroups.map(group=>preventionChapter(catId,group)?.id).filter(Boolean));
- for(const chapter of (state.subs||[]).filter(x=>x.cat===catId&&!builtInIds.has(x.id))){
+ // Legacy or renamed prevention headings must not appear as duplicate subchapters.
+ const isDuplicatePreventionChapter=chapter=>preventionOutlineGroups.some(group=>group.chapter.test(chapter.name||''))
+  ||/^(?:단\s*시\s*비\s*치기|입\s*막음)(?:\s*멘트)?$/.test(String(chapter.name||'').trim());
+ for(const chapter of (state.subs||[]).filter(x=>x.cat===catId&&!builtInIds.has(x.id)&&!isDuplicatePreventionChapter(x))){
   const openChapter=()=>{cat=catId;sub=chapter.id;view='all';guideTopicKey='';guideFocus='';expanded=true;$('search').value='';render();scrollTopGuide()};
   const row=el('div','subrow');
   row.append(btn(chapter.name,openChapter,'fg-side-sub'+(sub===chapter.id?' active':'')));
@@ -2691,7 +2700,9 @@ function renderChapterOverview(root,category,edit){
    top.append(groupBox);
   }
   const builtInIds=new Set(preventionOutlineGroups.map(group=>preventionChapter(category.id,group)?.id).filter(Boolean));
-  const added=(state.subs||[]).filter(x=>x.cat===category.id&&!builtInIds.has(x.id));
+  const isDuplicatePreventionChapter=chapter=>preventionOutlineGroups.some(group=>group.chapter.test(chapter.name||''))
+   ||/^(?:단\s*시\s*비\s*치기|입\s*막음)(?:\s*멘트)?$/.test(String(chapter.name||'').trim());
+  const added=(state.subs||[]).filter(x=>x.cat===category.id&&!builtInIds.has(x.id)&&!isDuplicatePreventionChapter(x));
   if(added.length){
    const customTitle=el('h3','fg-prevention-overview-title','직접 추가한 목차');
    top.append(customTitle);
