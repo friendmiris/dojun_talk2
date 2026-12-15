@@ -2410,6 +2410,21 @@ function appendPreventionOutlineNav(catId){
   }
   side.append(section);
  }
+ // User-created middle and minor chapters remain visible alongside the fixed outline.
+ const builtInIds=new Set(preventionOutlineGroups.map(group=>preventionChapter(catId,group)?.id).filter(Boolean));
+ for(const chapter of (state.subs||[]).filter(x=>x.cat===catId&&!builtInIds.has(x.id))){
+  const openChapter=()=>{cat=catId;sub=chapter.id;view='all';guideTopicKey='';guideFocus='';expanded=true;$('search').value='';render();scrollTopGuide()};
+  const row=el('div','subrow');
+  row.append(btn(chapter.name,openChapter,'fg-side-sub'+(sub===chapter.id?' active':'')));
+  if(role==='admin'&&manage)row.append(btn('편집',()=>openEditor('subSave',chapter),'chapter-edit-button'),btn('삭제',()=>remove('subDelete',chapter.id,chapter.name),'danger chapter-delete-button'));
+  side.append(row);
+  if(sub===chapter.id){
+   for(const item of (state.items||[]).filter(x=>x.sub===chapter.id)){
+    const itemButton=btn(item.name,()=>{cat=catId;sub=chapter.id;selectedEntry=item.id;view='all';guideTopicKey='';render();requestAnimationFrame(()=>document.getElementById('entry-'+item.id)?.scrollIntoView({block:'start',behavior:'smooth'}))},'toc-item');
+    appendManagedMenu(side,itemButton,catId,'item',item.id,item.name);
+   }
+  }
+ }
  preventionRestoreButtons(side);
  requestAnimationFrame(syncPreventionOutlineScroll);
 }
@@ -2674,6 +2689,22 @@ function renderChapterOverview(root,category,edit){
     groupBox.append(entry);
    }
    top.append(groupBox);
+  }
+  const builtInIds=new Set(preventionOutlineGroups.map(group=>preventionChapter(category.id,group)?.id).filter(Boolean));
+  const added=(state.subs||[]).filter(x=>x.cat===category.id&&!builtInIds.has(x.id));
+  if(added.length){
+   const customTitle=el('h3','fg-prevention-overview-title','직접 추가한 목차');
+   top.append(customTitle);
+   for(const chapter of added){
+    const chapterButton=btn(chapter.name,()=>{cat=category.id;sub=chapter.id;view='all';guideTopicKey='';render();scrollTopGuide()},'fg-prevention-overview-section');
+    chapterButton.style.cssText='display:block;width:100%;padding:12px 16px;margin:10px 0;background:#e2ece2;color:#245445;text-align:left;border-left:5px solid #4e9169;';
+    top.append(chapterButton);
+    for(const item of (state.items||[]).filter(x=>x.sub===chapter.id)){
+     const itemButton=btn('• '+item.name,()=>{cat=category.id;sub=chapter.id;view='all';guideTopicKey='';selectedEntry=item.id;render();requestAnimationFrame(()=>document.getElementById('entry-'+item.id)?.scrollIntoView({block:'start',behavior:'smooth'}))},'fg-prevention-overview-minor');
+     itemButton.style.cssText='display:block;width:95%;padding:9px;margin:5px 0 5px 20px;background:#fff4c2;color:#245445;text-align:left;';
+     top.append(itemButton);
+    }
+   }
   }
   const note=el('p','fg-home-small','목차를 선택하면 해당 본문으로 이동합니다.');
   top.append(note);
