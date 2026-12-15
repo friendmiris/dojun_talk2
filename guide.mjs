@@ -419,6 +419,20 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(next.length>1500)fail('삭제한 목차 수가 너무 많습니다.');
  state.settings={...state.settings,hiddenGuideMenus:next};
  
+}else if(a==='customBoxSave'){
+ const boxes=Array.isArray(state.settings?.customBoxes)?state.settings.customBoxes.slice():[];
+ if(v.remove===true){
+  const pos=boxes.findIndex(x=>x.id===id);if(pos<0)fail('박스를 찾을 수 없습니다.',404);boxes.splice(pos,1);
+ }else{
+  const b=v.box;const color=x=>/^#[0-9a-f]{6}$/i.test(x||'');
+  if(!b||typeof b!=='object'||typeof b.text!=='string'||!b.text.trim()||b.text.length>3000||!color(b.background)||!color(b.color)||!Number.isInteger(b.size)||b.size<14||b.size>60||!Number.isInteger(b.radius)||b.radius<0||b.radius>60||!Number.isInteger(b.padding)||b.padding<0||b.padding>80||typeof b.page!=='string'||b.page.length>260||!/^[\w|:-]*$/.test(b.page)||typeof b.anchor!=='string'||b.anchor.length>180||(b.anchor!=='end'&&!/^ga:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}$/.test(b.anchor))||!['before','after'].includes(b.where))fail('박스 내용을 확인하세요.');
+  const value={id:id||randomUUID(),anchor:b.anchor,page:b.page,where:b.where,text:b.text,background:b.background,color:b.color,size:b.size,radius:b.radius,padding:b.padding};
+  const pos=id?boxes.findIndex(x=>x.id===id):-1;if(id&&pos<0)fail('박스를 찾을 수 없습니다.',404);
+  if(pos>=0)boxes[pos]=value;else boxes.push(value);
+ }
+ if(boxes.length>300)fail('박스 개수가 너무 많습니다.');
+ state.settings={...state.settings,customBoxes:boxes};
+ const saved=await update(row,state);return res.json({ok:true,boxes,contentVersion:saved.version});
 }else if(a==='guideAppearanceSave'){
  const key=required(id,180);
  if(!/^ga:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}$/.test(key))fail('편집할 문단을 확인하세요.');
