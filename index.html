@@ -5061,7 +5061,11 @@ function enableUniversalOutlineDrag(){
     if(moving.includes(row))return;
     const fragment=document.createDocumentFragment();
     for(const child of moving)fragment.append(child);
-    if(sourceIndex<targetIndex)row.after(fragment);else row.before(fragment);
+    if(sourceIndex<targetIndex){
+     let end=targetIndex;
+     while(end+1<nodes.length&&Number(nodes[end+1].dataset.outlineDepth)>targetDepth)end++;
+     nodes[end].after(fragment);
+    }else row.before(fragment);
     universalDragSource='';
     const previous=(state.settings?.universalOutlineOrder?.[cat]||[]).slice();
     const next=[...holder.querySelectorAll(':scope > .universal-outline-entry')].map(n=>n.dataset.outlineKey);
