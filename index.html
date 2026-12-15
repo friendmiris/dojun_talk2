@@ -1232,6 +1232,7 @@ body{color:var(--read-ink);background:#f6f7f3;-webkit-font-smoothing:antialiased
 #app #entries .guide-appearance-toolbar span{font-size:16px;color:#456454}
 #app #entries .ga-edit-target{cursor:pointer;outline:1px dashed #80a28b;outline-offset:2px}
 #app #entries .ga-edit-target:hover{outline:3px solid #679a72;outline-offset:2px}
+#app #entries .ga-body-draggable{position:relative;cursor:grab!important}#app #entries .ga-body-drag-handle{float:left;display:inline-flex!important;align-items:center;justify-content:center;width:25px!important;height:26px!important;min-height:0!important;padding:0!important;margin:0 9px 0 0!important;border:1px solid #a5bca9!important;background:#edf4eb!important;color:#315b45!important;border-radius:4px!important;font-size:19px!important;line-height:1!important;cursor:grab!important;user-select:none}#app #entries .ga-body-drag-handle:active{cursor:grabbing!important}#app #entries .ga-body-dragging{opacity:.45}#app #entries .ga-body-drop-before{outline:0!important;box-shadow:0 -4px 0 #2d8b56!important}#app #entries .ga-body-drop-after{outline:0!important;box-shadow:0 4px 0 #2d8b56!important}
 .ga-hidden-preview{opacity:.55!important;outline:2px dashed #a26d42!important;display:block!important}
 .guide-appearance-dialog{width:min(680px,95vw);max-height:90vh;overflow:auto;border:1px solid #c5d7c9;border-radius:14px;padding:22px;background:white;color:#263e31}
 .guide-appearance-dialog::backdrop{background:#102a20a0}
@@ -4722,6 +4723,65 @@ function showInsertionControls(root,rows){
  }
 }
 
+// Replay saved drag operations on the original rendered blocks, before inserting editing controls.
+function bodyDragRows(root,rows){
+ const eligible=n=>n.isConnected&&root.contains(n)&&!n.matches('span,small,summary,button')&&!n.closest('summary,nav,table,svg,form,.materials,.actions,.quick-edit,.guide-appearance-toolbar')&&n.parentElement&&!n.hidden;
+ const map=new Map();
+ for(const row of rows)if(eligible(row.n))map.set(row.key,row.n);
+ for(const n of root.querySelectorAll('[data-custom-box-id]'))if(eligible(n))map.set('custom:'+n.dataset.customBoxId,n);
+ return map;
+}
+function bodyMoveAllowed(source,target){
+ if(!source||!target||source===target||source.contains(target)||target.contains(source))return false;
+ if(source.parentElement===target.parentElement)return true;
+ if(source.matches('li')||target.matches('li')||!source.parentElement?.matches('div,section,article')||!target.parentElement?.matches('div,section,article'))return false;
+ // Avoid breaking a separate lesson/entry or its attached material.
+ return source.closest('.entry')===target.closest('.entry')&&source.closest('.rich-content')===target.closest('.rich-content');
+}
+function replayBodyBlockMoves(root,rows,editing){
+ const page=customBoxPage(),map=bodyDragRows(root,rows);
+ for(const move of state.settings?.bodyBlockMoves?.[page]||[]){
+  const source=map.get(move.from),target=map.get(move.to);
+  if(!bodyMoveAllowed(source,target))continue;
+  if(move.where==='before')target.before(source);else target.after(source);
+ }
+ if(!editing)return;
+ let dragging='';
+ const clear=()=>{dragging='';for(const n of map.values())n.classList.remove('ga-body-dragging','ga-body-drop-before','ga-body-drop-after')};
+ for(const [key,node] of map){
+  if(key.includes('pending-'))continue;
+  node.classList.add('ga-body-draggable');
+  const handle=el('button','ga-body-drag-handle','⠿');
+  handle.type='button';handle.draggable=true;handle.title='잡고 위아래로 이동';handle.setAttribute('aria-label','이 박스 드래그 이동');
+  handle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+  node.prepend(handle);
+  node.draggable=true;
+  node.addEventListener('dragstart',e=>{
+   if(e.target!==node&&e.target!==handle)return;
+   e.stopPropagation();dragging=key;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',key);node.classList.add('ga-body-dragging');
+  });
+  node.addEventListener('dragend',e=>{e.stopPropagation();clear()});
+  node.addEventListener('dragover',e=>{
+   if(!bodyMoveAllowed(map.get(dragging),node))return;
+   e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';
+   const rect=node.getBoundingClientRect(),before=e.clientY<rect.top+rect.height/2;
+   for(const n of map.values())n.classList.remove('ga-body-drop-before','ga-body-drop-after');
+   node.classList.add(before?'ga-body-drop-before':'ga-body-drop-after');
+  });
+  node.addEventListener('dragleave',e=>{if(!node.contains(e.relatedTarget))node.classList.remove('ga-body-drop-before','ga-body-drop-after')});
+  node.addEventListener('drop',e=>{
+   if(!bodyMoveAllowed(map.get(dragging),node))return;
+   e.preventDefault();e.stopPropagation();
+   const rect=node.getBoundingClientRect(),move={from:dragging,to:key,where:e.clientY<rect.top+rect.height/2?'before':'after'};
+   clear();
+   const scrollYBefore=window.scrollY,old=state.settings?.bodyBlockMoves||{};
+   state.settings={...state.settings,bodyBlockMoves:{...old,[page]:[...(old[page]||[]),move]}};
+   render();window.scrollTo(0,scrollYBefore);
+   toast('본문 위치를 이동했습니다 · 자동 저장 중');
+   void queueFastAppearanceSave('bodyBlockMoveSave',{value:{page,move}},res=>{contentVersion=res.contentVersion||contentVersion;toast('본문 이동 순서를 저장했습니다.')});
+  });
+ }
+}
 function placeGuideAppearanceEditor(root){
  if(role!=='admin'||!manage)guideAppearanceMode=false;
  const editing=role==='admin'&&manage&&guideAppearanceMode&&view==='all'&&!$('search').value.trim();
@@ -4734,10 +4794,12 @@ function placeGuideAppearanceEditor(root){
   }
  }
  showCustomBoxes(root,appearanceRows,editing);
+ relocatePreventionSidebarBoxes(root);
+ replayBodyBlockMoves(root,appearanceRows,editing);
  if(editing)showInsertionControls(root,appearanceRows);
  if(role==='admin'&&manage&&view==='all'&&!$('search').value.trim()&&root.children.length){
   const toolbar=el('div','guide-appearance-toolbar');
-  toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'추가하려면 ＋, 옮기려면 ↕, 기존 글씨·색상을 바꾸려면 해당 문단을 클릭하세요. 숨긴 문단도 복구할 수 있습니다.':'본문 직접 편집과 같은 기능입니다. 글씨·색상 변경은 편집을 켜고 해당 문단을 클릭하세요.'));
+  toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'추가하려면 ＋, 모든 문단·박스는 왼쪽 ⠿ 손잡이를 드래그, 서식 변경은 해당 문단을 클릭하세요. 숨긴 문단도 복구할 수 있습니다.':'본문 직접 편집과 같은 기능입니다. 글씨·색상 변경은 편집을 켜고 해당 문단을 클릭하세요.'));
   if(editing){
    toolbar.append(btn('＋ 맨 아래에 추가',()=>movingCustomBoxId?moveCustomBoxTo('end','after'):openCustomBoxEditor(),'primary'));
    if(movingCustomBoxId)toolbar.append(btn('이동 취소',cancelMovingCustomBox,'danger'));
@@ -5469,7 +5531,6 @@ render=function(){
  }
  insertPreventionOutline(root);
  placeGuideAppearanceEditor(root);
- relocatePreventionSidebarBoxes(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
  extendWorkspaceOutline();enableUniversalOutlineDrag();enableSidebarQuickInsert();enableOutlineStyleEditing(root);syncWorkspaceOutline();
 };
