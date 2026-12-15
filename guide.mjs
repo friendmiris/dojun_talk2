@@ -401,9 +401,11 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
  }
  if(a==='qaCreate'){
   const title=required(b.title,160),question=required(b.question,4000),password=String(b.password||'');
+  const displayName=str(b.displayName||'',40).trim();
+  if(s.user.startsWith('device_')&&!displayName)fail('Q&A에 표시할 이름 또는 닉네임을 입력하세요.');
   if(password&&(password.length<4||password.length>128))fail('질문 비밀번호는 4~128자로 입력하세요.');
   const lockSalt=password?randomBytes(16).toString('hex'):'';
-  await db('POST','',{id:'qa:'+randomUUID(),payload:{owner:s.user,title,question,answer:'',created:Date.now(),answeredAt:null,...(password?{lockSalt,lockHash:hash(password,lockSalt)}:{})}});
+  await db('POST','',{id:'qa:'+randomUUID(),payload:{owner:s.user,displayName:displayName||(s.user==='admin'?'관리자':s.user),title,question,answer:'',created:Date.now(),answeredAt:null,...(password?{lockSalt,lockHash:hash(password,lockSalt)}:{})}});
   return res.json({ok:true});
  }
  if(a==='qaUnlock'||a==='qaLockSave'){
@@ -652,5 +654,5 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(photo&&(photo.length>180000||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo)))fail('사진 형식 또는 크기를 확인하세요.');
  state.settings={...state.settings,brandPhoto:photo};
  const saved=await saveEditedContent(row,state);return res.json({ok:true,contentVersion:saved.version});
-}else if(a==='settings'){state.settings={...state.settings,brand:required(v.brand,60),title:required(v.title,100),subtitle:str(v.subtitle||'',200)}}else fail('지원하지 않는 작업입니다.')}
+}else if(a==='settings'){state.settings={...state.settings,brand:required(v.brand,60),title:required(v.title,100),subtitle:str(v.subtitle||'',200),counselFooter:str(v.counselFooter||'',500)}}else fail('지원하지 않는 작업입니다.')}
 await saveEditedContent(row,state);if(!admin)return res.json({ok:true});return res.json({ok:true,state})}catch(e){return res.status(e.status||500).json({error:e.status?e.message:'서버 또는 데이터베이스 연결을 확인하세요.'})}}
