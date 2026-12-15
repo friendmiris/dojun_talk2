@@ -4794,12 +4794,12 @@ render=function(){
   $('heading').hidden=true;
   for(const major of root.querySelectorAll(':scope > .manual-major'))major.remove();
   for(const chapter of root.querySelectorAll(':scope > .manual-chapter')){
-   const chapterName=chapter.textContent.trim().replace(/\\s+/g,'');
+   const chapterName=chapter.textContent.trim().replace(/\s+/g,'');
    let next=chapter.nextElementSibling;
    while(next&&!next.matches('.manual-chapter,.manual-major')){
     if(next.matches('details.entry')){
      const summary=next.querySelector(':scope > summary');
-     const entryTitle=summary?.querySelector('.entry-title')?.textContent.trim().replace(/\\s+/g,'')||'';
+     const entryTitle=summary?.querySelector('.entry-title')?.textContent.trim().replace(/\s+/g,'')||'';
      if(summary&&entryTitle===chapterName){
       summary.hidden=true;
       summary.style.display='none';
