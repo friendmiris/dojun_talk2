@@ -320,11 +320,14 @@ function required(x,max){let v=str(x,max);if(!v)fail('필수 항목을 입력하
 function cleanBlocks(v){if(!Array.isArray(v))return undefined;if(v.length>40)fail('블록은 최대 40개입니다.');let total=0;return v.map(b=>{let type=b.type;let align=['left','center','right'].includes(b.align)?b.align:'left';let size=Math.max(14,Math.min(36,Number(b.size)||19));let width=Math.max(25,Math.min(100,Number(b.width)||100));if(type==='image'){if(!b.src&&/^sourceimage:[a-f0-9-]{36}$/.test(b.assetId||''))return {type,assetId:b.assetId,width,align,caption:str(b.caption||'',200)};let src=str(b.src||'',220000);if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src))fail('사진 파일을 확인하세요.');total+=src.length;if(total>600000)fail('한 멘트의 사진 용량이 너무 큽니다.');return {type,src,width,align,caption:str(b.caption||'',200)}}if(type==='chart'){let rows=Array.isArray(b.rows)?b.rows.slice(0,20).map(r=>({label:required(r.label,80),value:Math.max(0,Math.min(1e9,Number(r.value)||0))})):[];return {type,rows,title:str(b.title||'',120),width,align}}if(type!=='text')fail('지원하지 않는 블록');return {type,text:str(b.text||'',12000),size,align,style:['auto','title','section','minor','highlight','normal'].includes(b.style)?b.style:'auto',bold:!!b.bold,color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:'#24243a'}})}
 function item(v,state,id=randomUUID()){let cat=required(v.cat,100),sub=required(v.sub,200);if(!state.subs.some(s=>s.id===sub&&s.cat===cat))fail('분류를 확인하세요.');return {id,cat,sub,name:required(v.name,200),text:str(v.text||'',12000),blocks:cleanBlocks(v.blocks),note:str(v.note||'',4000)}}
 function readerVisibleState(state){
- const hiddenCats=new Set((state.categories||[]).filter(c=>c.id==='dec26-prevention'||/예방/.test(c.name||'')).map(c=>c.id));
+ // Publicly visible prevention chapters are included. Only the archived
+ // prevention category remains excluded for ordinary users.
+ const hiddenCats=new Set((state.categories||[]).filter(c=>c.id==='dec26-prevention-archive').map(c=>c.id));
  const hiddenSubs=new Set((state.subs||[]).filter(x=>hiddenCats.has(x.cat)).map(x=>x.id));
  const hiddenItems=new Set((state.items||[]).filter(x=>hiddenCats.has(x.cat)||hiddenSubs.has(x.sub)).map(x=>x.id));
  return {...state,categories:(state.categories||[]).filter(x=>!hiddenCats.has(x.id)),subs:(state.subs||[]).filter(x=>!hiddenSubs.has(x.id)),items:(state.items||[]).filter(x=>!hiddenItems.has(x.id)),attachments:(state.attachments||[]).filter(x=>!hiddenSubs.has(x.subId)&&!hiddenItems.has(x.itemId)),proposals:(state.proposals||[]).filter(x=>!hiddenCats.has(x.cat)&&!hiddenSubs.has(x.sub))};
 }
+
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store');try{if(req.method!=='POST')fail('POST only',405);if(!env.SESSION_SECRET||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ENTRY_PASSWORD||!env.ADMIN_PASSWORD)fail('서버 환경변수 설정이 필요합니다.',503);let b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,s=session(req);if(a==='logout'){cookie(res,null);return res.json({ok:true})}if(a==='gate'){
  if(!eq(b.password,env.ENTRY_PASSWORD))fail('공용 비밀번호가 맞지 않습니다.',401);
  const deviceSecret=String(b.deviceSecret||'');
