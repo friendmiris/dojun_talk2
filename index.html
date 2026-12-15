@@ -4890,7 +4890,7 @@ function enablePreventionDragSorting(){
   });
   button.addEventListener('dragover',event=>{
    if(!preventionDragKey||preventionDragKey===key)return;
-   if(preventionDragKey.split(':')[0]!==key.split(':')[0]||preventionDragKey.includes(':')!==key.includes(':'))return;
+   if((preventionDragKey.includes(':')!==key.includes(':')||(preventionDragKey.includes(':')&&preventionDragKey.split(':')[0]!==key.split(':')[0])))return;
    event.preventDefault();event.dataTransfer.dropEffect='move';button.classList.add('drag-over');
   });
   button.addEventListener('dragleave',()=>button.classList.remove('drag-over'));
@@ -4898,7 +4898,7 @@ function enablePreventionDragSorting(){
    event.preventDefault();button.classList.remove('drag-over');
    const from=preventionDragKey;
    if(!from||from===key||preventionDropBusy)return;
-   if(from.split(':')[0]!==key.split(':')[0]||from.includes(':')!==key.includes(':')){toast('같은 단계의 목차끼리 이동할 수 있습니다.');return}
+   if((from.includes(':')!==key.includes(':')||(from.includes(':')&&from.split(':')[0]!==key.split(':')[0]))){toast('같은 단계의 목차끼리 이동할 수 있습니다.');return}
    const before=orderedPreventionKeys().slice(),next=before.slice();
    const fromIndex=next.indexOf(from),toIndex=next.indexOf(key);
    if(fromIndex<0||toIndex<0)return;
