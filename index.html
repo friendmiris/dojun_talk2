@@ -3169,13 +3169,15 @@ function workspaceOpenDesign(kind){
 }
 function workspaceChoosePosition(){
  if(role!=='admin'||!manage)return;
- const categoryId=workspaceCategoryId(),chosen=$('adminTargetMiddle')?.value||'';
- const button=workspaceNavButtons().find(b=>b.dataset.workspaceKey===chosen);
- if(button)button.click();
- else if(!workspaceNavigate())return;
- guideAppearanceMode=true;render();
+ if(!cat||view!=='all'){
+  toast('왼쪽 목차에서 편집할 분류를 먼저 열어 주세요.');
+  return;
+ }
+ guideAppearanceMode=!guideAppearanceMode;
+ if(!guideAppearanceMode)movingCustomBoxId='';
+ render();
  $('entries').scrollIntoView({block:'start',behavior:'smooth'});
- toast('본문에서 「＋ 이 위치에 추가」를 눌러 원하는 위치에 목차·박스·형광펜을 넣으세요.');
+ toast(guideAppearanceMode?'본문의 「＋ 이 위치에 추가」에서 제목·박스·형광펜을 만들고 「↕ 위치 이동」으로 옮기세요.':'본문 직접 편집을 종료했습니다.');
 }
 
 $('adminTargetCategory').onchange=()=>{
