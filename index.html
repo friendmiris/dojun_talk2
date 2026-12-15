@@ -1286,7 +1286,7 @@ async function flushGuideDeleteQueue(){
     pendingGuideDeletes.shift();
     if(result.state)state=result.state;
     else{const fresh=await api('read');state=fresh.state;contentVersion=fresh.contentVersion||contentVersion;}
-    refreshAfterGuideDelete();
+    if(pendingGuideDeletes.length)refreshAfterGuideDelete();
     toast(task.success||'삭제가 저장되었습니다.');
    }catch(error){
     pendingGuideDeletes.shift();
@@ -3996,18 +3996,42 @@ function openGuideAppearance(row){
  const save=btn('저장',()=>submit(false),'primary'),reset=btn('원래 서식으로 복구',()=>submit(true)),cancel=btn('취소',()=>dialog.close());
  actions.append(reset,cancel,save);
  const insertButtons=el('div','ga-actions');insertButtons.append(btn('위에 박스 추가',()=>{dialog.close();openCustomBoxEditor(null,row.key,'before')}),btn('아래에 박스 추가',()=>{dialog.close();openCustomBoxEditor(null,row.key,'after')}));dialog.append(insertButtons);
- async function submit(resetAll){
+ function submit(resetAll){
   if(role!=='admin'||!manage)return;
-  save.disabled=reset.disabled=true;status.textContent='저장 중…';
-  try{
-   const result=await api('guideAppearanceSave',{id:row.key,value:resetAll?{reset:true}:{format:f}});
-   state.settings={...state.settings,guideAppearance:result.appearance};contentVersion=result.contentVersion||contentVersion;
-   dialog.close();render();toast(resetAll?'원래 서식으로 복구했습니다.':'서식을 저장했습니다.');
-  }catch(e){status.textContent=e.message;save.disabled=reset.disabled=false}
+  const format={...f};
+  const id=row.key;
+  const next={...(state.settings?.guideAppearance||{})};
+  if(resetAll)delete next[id];else next[id]=format;
+  state.settings={...state.settings,guideAppearance:next};
+  dialog.close();render();
+  toast('화면에 즉시 반영 · 서버 저장 중');
+  void queueFastAppearanceSave('guideAppearanceSave',{id,value:resetAll?{reset:true}:{format}},result=>{
+   state.settings={...state.settings,guideAppearance:result.appearance};
+   contentVersion=result.contentVersion||contentVersion;
+  });
  }
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);refresh();dialog.showModal();
 }
 
+
+let appearanceSaveQueue=Promise.resolve();
+function queueFastAppearanceSave(action,args,onResult){
+ appearanceSaveQueue=appearanceSaveQueue.catch(()=>{}).then(async()=>{
+  try{
+   const result=await api(action,args);
+   onResult(result);
+  }catch(error){
+   toast('저장 실패: '+error.message+' · 최신 데이터로 복구합니다.');
+   try{
+    const latest=await api('read');
+    if(latest.state)state=latest.state;
+    contentVersion=latest.contentVersion||contentVersion;
+    render();
+   }catch(e){toast('복구 실패 · 새로고침해서 확인해 주세요.')}
+  }
+ });
+ return appearanceSaveQueue;
+}
 function customBoxPage(){return [cat||'all',sub||'',guideTopicKey||'',guideFocus||''].join('|')}
 function openCustomBoxEditor(existing,anchor='end',where='after'){
  if(role!=='admin'||!manage||!guideAppearanceMode)return;
@@ -4060,14 +4084,23 @@ function openCustomBoxEditor(existing,anchor='end',where='after'){
  const status=el('p','ga-save-status'),actions=el('div','ga-actions');d.append(status,actions);
  const save=btn('저장',()=>submit(false),'primary');actions.append(btn('취소',()=>d.close()),save);
  if(existing)actions.prepend(btn('삭제',()=>{if(confirm('박스를 삭제할까요?'))submit(true)},'danger'));
- async function submit(remove){
+ function submit(remove){
   if(!remove&&!item.text.trim()){status.textContent='박스 문장을 입력하세요.';return}
-  save.disabled=true;status.textContent='저장 중…';
-  try{
-   const res=await api('customBoxSave',{id:item.id||'',value:remove?{remove:true}:{box:item}});
-   state.settings={...state.settings,customBoxes:res.boxes};contentVersion=res.contentVersion||contentVersion;
-   d.close();render();toast(remove?'박스를 삭제했습니다.':'박스를 저장했습니다.');
-  }catch(e){status.textContent=e.message;save.disabled=false}
+  const snapshot={...item};
+  const wasNew=!snapshot.id;
+  const list=[...(state.settings?.customBoxes||[])];
+  const idx=list.findIndex(b=>b.id===snapshot.id);
+  if(remove){
+   if(idx>=0)list.splice(idx,1);
+  }else if(idx>=0)list[idx]=snapshot;
+  else list.push({...snapshot,id:'pending-'+Math.random().toString(36).slice(2)});
+  state.settings={...state.settings,customBoxes:list};
+  d.close();render();toast('화면에 즉시 반영 · 서버 저장 중');
+  void queueFastAppearanceSave('customBoxSave',{id:snapshot.id||'',value:remove?{remove:true}:{box:snapshot}},res=>{
+   state.settings={...state.settings,customBoxes:res.boxes};
+   contentVersion=res.contentVersion||contentVersion;
+   if(wasNew&&!remove)render();
+  });
  }
  d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);refreshCustomPreview();d.showModal();
 }
