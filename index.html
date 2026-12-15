@@ -3884,7 +3884,7 @@ function organizeMbtiReading(root){
 
 
 let guideAppearanceMode=false;
-const guideAppearanceSelector='h1,h2,h3,h4,h5,h6,p,li,summary,.manual-major,.manual-chapter,.entry-title,.reading-paragraph,.hex-question,.cp-question,.ed-question,.dm-question,.tm-quote,.ch-quote,.fg-screening-check-heading,.fg-eligibility-section-title,.bw-step,.bw-step>strong,.bw-step>div,.bw-card,.bw-card>h4,.bw-card>p,.bw-supp-card,.bw-supp-card>b,.bw-supp-card>p,[role="heading"]';
+const guideAppearanceSelector='h1,h2,h3,h4,h5,h6,p,li,summary,.manual-major,.manual-chapter,.entry-title,.reading-paragraph,.hex-question,.cp-question,.ed-question,.dm-question,.tm-quote,.ch-quote,.fg-screening-check-heading,.fg-eligibility-section-title,.bw-step,.bw-step>strong,.bw-step>div,.bw-card,.bw-card>h4,.bw-card>p,.bw-supp-card,.bw-supp-card>b,.bw-supp-card>p,.chapter-label,.entry .chip,.entry .tag,[role="heading"]';
 function appearanceHash(value){
  let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36);
 }
@@ -3892,7 +3892,9 @@ function guideAppearanceText(n){return String(n.textContent||'').replace(/\s+/g,
 function guideAppearanceCandidates(root){
  const seen=new Map(),out=[];
  const excluded='.materials,.actions,.quick-edit,.counsel-edit-tools,.guide-part-edit,.session-disclosure,.counsel-purpose-note,.hexaco-case-notice,.hex-warning,.bw-alert,.mbti-profile-context,.hex-profile-context,.life-balance-context,.guide-appearance-toolbar,.guide-appearance-dialog,nav,button,svg,table,form,[hidden]';
- for(const n of root.querySelectorAll(guideAppearanceSelector)){
+ const inlineLabels=[...root.querySelectorAll('.entry span,.entry small,.manual-chapter span,.manual-major span')].filter(n=>n.children.length===0&&n.textContent.trim().length>0&&n.textContent.trim().length<=40&&/^(입막음|단시비치기|분류|목차|항목|예방|대목차)$/.test(n.textContent.trim()));
+ const candidates=[...root.querySelectorAll(guideAppearanceSelector),...inlineLabels];
+ for(const n of candidates){
   if(n.closest(excluded)||n.querySelector('img,svg,video,iframe,button,input,textarea,select')||(n.querySelector(guideAppearanceSelector)&&!n.matches('.bw-step,.bw-card,.bw-supp-card')))continue;
   const t=guideAppearanceText(n);if(!t)continue;
   const item=n.closest('.entry[id]');
@@ -3920,6 +3922,7 @@ function applyGuideAppearance(n,f,editing=false){
  };
  const p=styles[f.kind];
  if(p){set('background',p.background);set('color',p.color);set('font-size',p.size+'px');set('font-weight',p.weight);set('padding',p.padding);set('border',p.border);set('border-radius',f.kind==='plain'?'0':'7px');set('box-shadow','none');set('line-height','1.6');}
+ if(f.kind==='no-box'){set('background','transparent');set('background-image','none');set('border','0');set('border-left','0');set('box-shadow','none');set('outline','none');set('padding','0');set('border-radius','0');}
  if(f.size)set('font-size',f.size+'px');
  if(f.weight!=='default')set('font-weight',f.weight==='bold'?'800':'400');
  if(f.color)set('color',f.color);
@@ -3946,7 +3949,7 @@ function openGuideAppearance(row){
   for(const [v,t] of values){const option=el('option','',t);option.value=String(v);input.append(option)}
   input.value=String(f[key]);input.onchange=()=>{f[key]=key==='size'?Number(input.value):input.value;refresh()};box.append(input);grid.append(box);return input;
  }
- selectField('목차 스타일','kind',[['default','기존 서식'],['plain','일반 글 (박스 제거)'],['title','대목차'],['section','중목차'],['minor','소목차'],['highlight','형광펜']]);
+ selectField('목차 스타일','kind',[['default','기존 서식'],['plain','일반 글 (박스 제거)'],['no-box','박스만 제거 (글자는 유지)'],['title','대목차'],['section','중목차'],['minor','소목차'],['highlight','형광펜']]);
  selectField('글자 크기','size',[[0,'기존 크기'],...[14,16,18,19,20,21,22,24,26,28,30,32,34,36,38,40,44,48,52,56,60].map(v=>[v,v+'px'])]);
  selectField('글자 굵기','weight',[['default','기존 굵기'],['normal','보통'],['bold','굵게']]);
  selectField('정렬','align',[['default','기존 정렬'],['left','왼쪽'],['center','가운데'],['right','오른쪽']]);
@@ -3960,7 +3963,7 @@ function openGuideAppearance(row){
   box.append(row);grid.append(box)
  }
  colorField('글자색','color','#245445');colorField('배경색','background','#e2ece2');colorField('테두리색','borderColor','#c9d9cb');
- const hiddenLabel=el('label','ga-hide-option'),check=el('input');check.type='checkbox';check.checked=f.hidden;check.onchange=()=>{f.hidden=check.checked;refresh()};hiddenLabel.append(check,document.createTextNode('화면에서 숨기기 (원문 보존, 다시 표시 가능)'));dialog.append(hiddenLabel);
+ const hiddenLabel=el('label','ga-hide-option'),check=el('input');check.type='checkbox';check.checked=f.hidden;check.onchange=()=>{f.hidden=check.checked;refresh()};hiddenLabel.append(check,document.createTextNode('박스와 글자를 모두 숨기기 (언제든 복구 가능)'));dialog.append(hiddenLabel);
  const status=el('p','ga-save-status'),actions=el('div','ga-actions');dialog.append(status,actions);
  const computed=getComputedStyle(row.n);
  const initial={background:computed.backgroundColor,color:computed.color,fontSize:computed.fontSize,fontWeight:computed.fontWeight,textAlign:computed.textAlign};
