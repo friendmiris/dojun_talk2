@@ -4617,6 +4617,45 @@ function openCustomBoxEditor(existing,anchor='end',where='after',presetKind='sec
  }
  d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);refreshCustomPreview();d.showModal();
 }
+let movingCustomBoxId='';
+function startMovingCustomBox(boxId){
+ if(role!=='admin'||!manage)return;
+ movingCustomBoxId=boxId;
+ guideAppearanceMode=true;
+ render();
+ toast('이동할 곳의 「여기로 이동」을 누르세요. 다른 목차를 열어도 이동할 수 있습니다.');
+}
+function cancelMovingCustomBox(){
+ movingCustomBoxId='';
+ render();
+}
+function moveCustomBoxTo(anchor,where){
+ if(!movingCustomBoxId)return;
+ const box=(state.settings?.customBoxes||[]).find(x=>x.id===movingCustomBoxId);
+ if(!box){movingCustomBoxId='';toast('이동할 박스를 찾을 수 없습니다.');return}
+ if(box.id===anchor){toast('같은 박스 위치로는 이동할 수 없습니다.');return}
+ let dependency=anchor;
+ while(dependency&&dependency!=='end'){
+  const ancestor=(state.settings?.customBoxes||[]).find(x=>x.id===dependency);
+  if(!ancestor)break;
+  if(ancestor.anchor===box.id){toast('자기 아래에 연결된 박스로는 이동할 수 없습니다.');return}
+  dependency=ancestor.anchor;
+ }
+ const previous={...box}, updated={...box,anchor,where,page:customBoxPage()};
+ const list=(state.settings?.customBoxes||[]).map(x=>x.id===box.id?updated:x);
+ state.settings={...state.settings,customBoxes:list};
+ movingCustomBoxId='';
+ render();
+ toast('새 위치에 반영했습니다. 서버 저장 중');
+ void queueFastAppearanceSave('customBoxSave',{id:box.id,value:{box:updated}},result=>{
+  contentVersion=result.contentVersion||contentVersion;
+  toast('위치가 저장되었습니다.');
+ });
+}
+function positionInsertButton(anchor,where,label){
+ if(movingCustomBoxId)return btn('↳ 여기로 이동',()=>moveCustomBoxTo(anchor,where),'ga-insert-button');
+ return btn(label,()=>openCustomBoxEditor(null,anchor,where),'ga-insert-button');
+}
 function showCustomBoxes(root,rows,editing){
  const anchors=new Map(rows.map(r=>[r.key,r.n]));const lastAfter=new Map();
  for(const item of state.settings?.customBoxes||[]){
@@ -4630,7 +4669,13 @@ function showCustomBoxes(root,rows,editing){
    const base=item.where==='after'?lastAfter.get(item.anchor)||anchor:anchor;
    if(item.where==='before')base.before(node);else {base.after(node);lastAfter.set(item.anchor,node)}
   }else root.append(node);
-  if(editing){node.classList.add('ga-edit-target');node.title='추가한 박스 편집';node.onclick=e=>{e.stopPropagation();openCustomBoxEditor(item)}}
+  if(editing){
+   node.classList.add('ga-edit-target');node.title='추가한 요소 편집';
+   node.onclick=e=>{e.stopPropagation();openCustomBoxEditor(item)};
+   const moveLine=el('div','ga-insert-line');
+   moveLine.append(btn('↕ 위치 이동',()=>startMovingCustomBox(item.id),'ga-insert-button'));
+   node.after(moveLine);
+  }
  }
 }
 
@@ -4644,14 +4689,14 @@ function showInsertionControls(root,rows){
   if(n.closest('svg,nav,table')||n.parentElement?.closest('.ga-custom-box'))continue;
   if(n.previousElementSibling?.classList.contains('ga-insert-line'))continue;
   const line=el('div','ga-insert-line');
-  const add=btn('＋ 이 위치에 추가',()=>openCustomBoxEditor(null,row.key,'before'),'ga-insert-button');
+  const add=positionInsertButton(row.key,'before','＋ 이 위치에 추가');
   add.title='이 문장 바로 앞에 대목차·중목차·소목차·형광펜 추가';
   line.append(add);n.before(line);
  }
  // Every custom block can be followed by another, in-place.
  for(const node of root.querySelectorAll('.ga-custom-box')){
   const addLine=el('div','ga-insert-line');
-  const add=btn('＋ 이 아래에 추가',()=>openCustomBoxEditor(null,node.dataset.customBoxId,'after'),'ga-insert-button');
+  const add=positionInsertButton(node.dataset.customBoxId,'after','＋ 이 아래에 추가');
   addLine.append(add);node.after(addLine);
  }
 }
@@ -4672,7 +4717,10 @@ function placeGuideAppearanceEditor(root){
  if(role==='admin'&&manage&&view==='all'&&!$('search').value.trim()&&root.children.length){
   const toolbar=el('div','guide-appearance-toolbar');
   toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'색상 박스 또는 문단을 클릭하세요. 숨긴 문단도 이 모드에서 복구할 수 있습니다.':'카드·숫자·문구·목차의 글자와 배경, 여백까지 편집할 수 있습니다.'));
-  if(editing)toolbar.append(btn('＋ 새 박스 추가',()=>openCustomBoxEditor(),'primary'));
+  if(editing){
+   toolbar.append(btn('＋ 맨 아래에 추가',()=>movingCustomBoxId?moveCustomBoxTo('end','after'):openCustomBoxEditor(),'primary'));
+   if(movingCustomBoxId)toolbar.append(btn('이동 취소',cancelMovingCustomBox,'danger'));
+  }
   root.prepend(toolbar);
  }
 }
