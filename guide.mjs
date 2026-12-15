@@ -454,6 +454,16 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  state.settings={...state.settings,hiddenPreventionOutline:next};
  const saved=await update(row,state);
  return res.json({ok:true,hiddenPreventionOutline:next,contentVersion:saved.version});
+}else if(a==='bodyBlockMoveSave'){
+ const page=required(v.page,260),move=v.move;
+ const validKey=k=>typeof k==='string'&&/^(?:ga:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}|custom:[a-f0-9-]{36})$/.test(k);
+ if(!/^[\w|:-]+$/.test(page)||!state.categories.some(c=>c.id===page.split('|')[0])||!move||!validKey(move.from)||!validKey(move.to)||move.from===move.to||!['before','after'].includes(move.where))fail('본문 이동 위치를 확인하세요.');
+ const all={...(state.settings?.bodyBlockMoves||{})},list=Array.isArray(all[page])?all[page].slice():[];
+ if(list.length>=2000)fail('이 페이지의 이동 저장 한도에 도달했습니다.');
+ list.push({from:move.from,to:move.to,where:move.where});
+ all[page]=list;state.settings={...state.settings,bodyBlockMoves:all};
+ const saved=await update(row,state);
+ return res.json({ok:true,moves:list,contentVersion:saved.version});
 }else if(a==='universalOutlineOrderSave'){
  const categoryId=required(v.categoryId,100),order=v.order;
  if(!state.categories.some(c=>c.id===categoryId))fail('대분류를 찾을 수 없습니다.',404);
