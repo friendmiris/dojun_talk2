@@ -3135,7 +3135,10 @@ $('adminTargetMiddle').onchange=()=>{
  const selected=$('adminTargetMiddle').value;
  const categoryId=workspaceCategoryId();
  if(!selected||!categoryId)return;
- if(selected.startsWith('topic:')){
+ if(selected.startsWith('bible:')){
+  const sectionKey=selected.slice(6);
+  bibleJump(categoryId,'bible-section-'+sectionKey);
+ }else if(selected.startsWith('topic:')){
   guideSetTopic(categoryId,selected.slice(6));
  }else if(selected.startsWith('chapter:')){
   const middle=(state.subs||[]).find(x=>x.id===selected.slice(8)&&x.cat===categoryId);
@@ -3153,14 +3156,20 @@ $('adminAddMinor').onclick=()=>{
  if(!categoryId)return;
  const selected=$('adminTargetMiddle')?.value||'';
  let target=null,topicKey='';
- if(selected.startsWith('topic:')){
+ if(selected.startsWith('bible:')){
+  const key=selected.slice(6),section=bibleSections.find(section=>section[0]===key);
+  if(section){
+   const itemId=(section[2]||[]).concat(section[3]||[]).find(id=>state.items.some(item=>item.id===id));
+   const item=state.items.find(x=>x.id===itemId);
+   if(item)target=(state.subs||[]).find(ch=>ch.id===item.sub&&ch.cat===categoryId);
+  }
+  if(!target){toast('이 목차는 전용 교안입니다. 본문 서식 편집에서 내용을 추가하거나 중목차를 새로 만드세요.');return}
+ }else if(selected.startsWith('topic:')){
   topicKey=selected.slice(6);
   const matches=proposalDestinations(categoryId).filter(x=>x.cat===categoryId&&x.key===topicKey);
   target=matches[0]?state.subs.find(ch=>ch.id===matches[0].id):null;
   if(!target){
-   // A display-only topic is not a persisted middle chapter.
-   // Require its parent to exist instead of silently attaching content elsewhere.
-   toast('선택한 중목차에는 저장할 본문 그룹이 없습니다. 먼저 「＋ 중목차」로 만들어 주세요.');
+   toast('이 목차는 전용 교안입니다. 본문 편집을 사용하거나 새 중목차를 만들어 주세요.');
    return;
   }
  }else if(selected.startsWith('chapter:')){
@@ -4707,30 +4716,38 @@ render=function(){
    // Show the same visible middle menu headings as the left sidebar, not raw
    // historical storage group names such as "관계 및 환경".
    const kind=guideKind(selectedCategory);
-   const topics=guideTopicList(selectedCategory);
+   const topics=kind==='bible'?[]:guideTopicList(selectedCategory);
    const storedChapters=(state.subs||[]).filter(ch=>ch.cat===selectedCategory);
    const hasTopicChapter=key=>proposalDestinations(selectedCategory)
      .some(x=>x.cat===selectedCategory&&x.key===key);
-   if(topics.length){
-    const topicGroup=el('optgroup');
-    topicGroup.label='왼쪽 화면의 중목차';
+   const topicGroup=el('optgroup');
+   topicGroup.label='왼쪽 화면의 중목차';
+   if(kind==='bible'){
+    for(const [key,defaultLabel] of bibleSections){
+     if(guideMenuHidden(selectedCategory,'bible',key))continue;
+     const option=el('option','',bibleSectionLabel(key,defaultLabel));
+     option.value='bible:'+key;
+     topicGroup.append(option);
+    }
+   }else{
     for(const topic of topics){
-     const option=el('option','',topic.label+(hasTopicChapter(topic.key)?'':' (본문 그룹 없음)'));
+     const option=el('option','',topic.label);
      option.value='topic:'+topic.key;
      topicGroup.append(option);
     }
-    middleSelector.append(topicGroup);
    }
+   if(topicGroup.children.length)middleSelector.append(topicGroup);
    const customGroup=el('optgroup');
    customGroup.label='직접 추가한 중목차';
    for(const chapter of storedChapters){
     if(topics.some(t=>t.test.test(chapter.name||'')))continue;
-    if(/^(?:관계\s*및\s*환경|공통|테스트\s*중|인식\s*및\s*관심사\s*파악)$/.test(chapter.name.trim()))continue;
+    if(kind==='bible'&&bibleSections.some(section=>section[2].concat(section[3]).some(id=>state.items.some(item=>item.id===id&&item.sub===chapter.id))))continue;
+    if(/^(?:관계\s*및\s*환경|공통|테스트\s*중|인식\s*및\s*관심사\s*파악|프로그램\s*안내|일정\s*조율|거절\s*및\s*보류)$/.test(chapter.name.trim()))continue;
     const option=el('option','',chapter.name);option.value='chapter:'+chapter.id;
     customGroup.append(option);
    }
    if(customGroup.children.length)middleSelector.append(customGroup);
-   const desired=guideTopicKey?'topic:'+guideTopicKey:sub?'chapter:'+sub:middleSelected;
+   const desired=kind==='bible'&&guideTopicKey==='bible'?(middleSelected.startsWith('bible:')?middleSelected:'bible:choice'):guideTopicKey?'topic:'+guideTopicKey:sub?'chapter:'+sub:middleSelected;
    middleSelector.value=[...middleSelector.options].some(x=>x.value===desired)?desired:
     [...middleSelector.options].some(x=>x.value===middleSelected)?middleSelected:middleSelector.options[0]?.value||'';
    middleSelector.disabled=!middleSelector.options.length;
