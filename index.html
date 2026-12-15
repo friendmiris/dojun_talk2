@@ -5383,8 +5383,8 @@ render=function(){
   }
  }
  insertPreventionOutline(root);
- relocatePreventionSidebarBoxes(root);
  placeGuideAppearanceEditor(root);
+ relocatePreventionSidebarBoxes(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
  extendWorkspaceOutline();enableUniversalOutlineDrag();enableSidebarQuickInsert();syncWorkspaceOutline();
 };
