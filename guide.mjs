@@ -368,8 +368,42 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
  let admin=s.role==='admin',userId='user:'+s.user,account=await get(userId);
  if(!account||(account.payload.rev||0)!==(s.rev||0))fail('계정 정보가 변경되었습니다. 다시 로그인하세요.',401);
  async function userRow(){return account}
- if(a==='qaList'){const page=Math.max(0,Math.min(1000,Math.floor(Number(b.page)||0)));const all=admin&&b.all===true;let rows=await db('GET','?id=like.qa:*'+(all?'':'&payload->>owner=eq.'+encodeURIComponent(s.user))+'&select=id,payload&order=payload->>created.desc&limit=51&offset='+(page*50));return res.json({questions:rows.slice(0,50).map(x=>({...x.payload,id:x.id})),more:rows.length>50})}
- if(a==='qaCreate'){let title=required(b.title,160),question=required(b.question,4000);await db('POST','',{id:'qa:'+randomUUID(),payload:{owner:s.user,title,question,answer:'',created:Date.now(),answeredAt:null}});return res.json({ok:true})}
+ function qaPublic(row,unlocked=false){
+  const {lockHash,lockSalt,lockFailures,lockUntil,...p}=row.payload;
+  const locked=!!lockHash&&!admin&&!unlocked;
+  return {...p,id:row.id,locked,protected:!!lockHash,...(locked?{question:'',answer:'',hasAnswer:!!p.answer}:{hasAnswer:!!p.answer})};
+ }
+ if(a==='qaList'){
+  const page=Math.max(0,Math.min(1000,Math.floor(Number(b.page)||0))),all=admin&&b.all===true;
+  const rows=await db('GET','?id=like.qa:*'+(all?'':'&payload->>owner=eq.'+encodeURIComponent(s.user))+'&select=id,payload&order=payload->>created.desc&limit=51&offset='+(page*50));
+  return res.json({questions:rows.slice(0,50).map(x=>qaPublic(x)),more:rows.length>50});
+ }
+ if(a==='qaCreate'){
+  const title=required(b.title,160),question=required(b.question,4000),password=String(b.password||'');
+  if(password&&(password.length<4||password.length>128))fail('질문 비밀번호는 4~128자로 입력하세요.');
+  const lockSalt=password?randomBytes(16).toString('hex'):'';
+  await db('POST','',{id:'qa:'+randomUUID(),payload:{owner:s.user,title,question,answer:'',created:Date.now(),answeredAt:null,...(password?{lockSalt,lockHash:hash(password,lockSalt)}:{})}});
+  return res.json({ok:true});
+ }
+ if(a==='qaUnlock'||a==='qaLockSave'){
+  const id=required(b.id,100);if(!/^qa:[a-f0-9-]{36}$/.test(id))fail('질문을 확인하세요.');
+  const target=await get(id);if(!target||(!admin&&target.payload.owner!==s.user))fail('질문이 없습니다.',404);
+  const p=target.payload;
+  if(a==='qaUnlock'&&admin)return res.json({question:qaPublic(target,true)});
+  if(p.lockHash){
+   if(Number(p.lockUntil||0)>Date.now())fail('잠시 후 다시 시도하세요.',429);
+   const password=String(a==='qaUnlock'?b.password||'':b.currentPassword||'');
+   if(password.length>128||!eq(hash(password,p.lockSalt),p.lockHash)){
+    const failures=Number(p.lockFailures||0)+1;await update(target,{...p,lockFailures:failures>=5?0:failures,lockUntil:failures>=5?Date.now()+300000:0});fail('질문 비밀번호가 맞지 않습니다.',403);
+   }
+  }
+  if(a==='qaUnlock'){if(p.lockFailures||p.lockUntil)await update(target,{...p,lockFailures:0,lockUntil:0});return res.json({question:qaPublic(target,true)})}
+  const password=String(b.password||'');
+  if(password&&(password.length<4||password.length>128))fail('질문 비밀번호는 4~128자로 입력하세요.');
+  const lockSalt=password?randomBytes(16).toString('hex'):'';
+  await update(target,{...p,lockSalt,lockHash:password?hash(password,lockSalt):'',lockFailures:0,lockUntil:0});
+  return res.json({ok:true});
+ }
  if(a==='qaAnswer'){if(!admin)fail('관리자만 답변할 수 있습니다.',403);let id=required(b.id,100);if(!/^qa:[a-f0-9-]{36}$/.test(id))fail('질문을 확인하세요.');let target=await get(id);if(!target)fail('질문이 없습니다.',404);await update(target,{...target.payload,answer:required(b.answer,6000),answeredAt:Date.now()});return res.json({ok:true})}
  if(['previewPage','previewInfo','previewSave','previewFinish'].includes(a)){
  const id=required(b.id,100);if(!/^[a-f0-9-]{36}$/.test(id))fail('첨부자료를 확인하세요.');
@@ -389,7 +423,7 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
 if(a==='researchSearch'||a==='researchSummary'){await userRow();let result=await (a==='researchSearch'?researchSearch(b):researchSummary(b));return res.json(result)}if(a==='scrapList'||a==='scrapSave'||a==='scrapDelete'){let u=await userRow(),scraps=Array.isArray(u.payload.scraps)?u.payload.scraps:[];if(a==='scrapList')return res.json({scraps});if(a==='scrapDelete'){scraps=scraps.filter(x=>x.link!==b.link)}else{let v=b.value||{},link=required(v.link,2000);let url;try{url=new URL(link)}catch{fail('자료 주소를 확인하세요.')}if(!['http:','https:'].includes(url.protocol)||url.username||url.password)fail('자료 주소를 확인하세요.');let old=scraps.find(x=>x.link===link);let summary=null;if(v.analysis&&typeof v.analysis==='object'){let t=v.analysis;let list=(x,n)=>Array.isArray(x)?x.slice(0,n).map(y=>String(y).slice(0,1500)):[];summary={summary:String(t.summary||'').slice(0,6000),points:list(t.points,7),details:list(t.details,6),applications:list(t.applications,3),limits:String(t.limits||'').slice(0,1500),basis:String(t.basis||'').slice(0,300)}}let x={link,title:required(v.title,500),kind:['news','youtube','blog'].includes(v.kind)?v.kind:'news',source:String(v.source||'').slice(0,200),date:String(v.date||'').slice(0,100),summary:String(v.summary||'').slice(0,6000),analysis:summary||old?.analysis||null,savedAt:old?.savedAt||Date.now()};scraps=[x,...scraps.filter(y=>y.link!==link)];if(scraps.length>200)fail('스크랩은 최대 200개입니다. 기존 자료를 삭제해 주세요.')}await update(u,{...u.payload,scraps});return res.json({scraps})}if(a==='resetPassword'){if(!admin)fail('관리자만 가능합니다.',403);let u=required(b.user,40).toLowerCase(),p=String(b.password||'');if(u==='admin'||p.length<8||p.length>128)fail('개인 비밀번호는 8~128자입니다.');let target=await get('user:'+u);if(!target)fail('등록된 계정이 없습니다.',404);let salt=randomBytes(16).toString('hex');await update(target,{...target.payload,salt,hash:hash(p,salt),rev:(target.payload.rev||0)+1});return res.json({ok:true})}
 let light=a==='read'||(!admin&&['star','fileStar'].includes(a))||a==='attachmentOpen';let row=light?await rpc('fg_read_light',{p_owner:s.user,p_admin:admin}):await content();if(!row||a==='read'&&(!row.payload?.guideMigrations?.includes('2026-12-08-first-meeting-photo-scripts-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-mbti-unified-detailed-v2')||!row.payload?.guideMigrations?.includes('2026-12-08-user-parsing-notes-verbatim-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-mbti-remove-closing-questions-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-main-category-order-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-prevention-empty-chapters-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-prevention-dedupe-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-sagunja-heading-parentheses-cleanup-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-sagunja-caveat-cleanup-v1')||!row.payload?.guideMigrations?.includes('2026-12-13-information-assessment-and-consultation-points-v1')))row=await content();let state=row.payload;state.attachments??=[];if(!admin&&['read','star','fileStar','attachmentOpen','attachmentView'].includes(a))state=readerVisibleState(state);
 // Keep the previous successful administrator edit outside the shared/public content.
-const undoActions=new Set(['reorder','itemSave','itemDelete','categorySave','categoryDelete','subSave','subDelete','review','proposalEdit','proposalDelete','guideMenuLabelSave','guideMenuHide','customBoxSave','preventionOutlineVisibility','bodyBlockMoveSave','universalOutlineOrderSave','universalCategoryOrderSave','preventionOutlineOrderSave','guideAppearanceSave','counselGuideSave','settings']);
+const undoActions=new Set(['reorder','itemSave','itemDelete','categorySave','categoryDelete','subSave','subDelete','review','proposalEdit','proposalDelete','guideMenuLabelSave','guideMenuHide','customBoxSave','preventionOutlineVisibility','bodyBlockMoveSave','universalOutlineOrderSave','universalCategoryOrderSave','preventionOutlineOrderSave','guideAppearanceSave','counselGuideSave','materialCardSave','settings']);
 const undoKey='undo-edit:'+s.user;
 const previousEdit=admin&&undoActions.has(a)?structuredClone({settings:state.settings,categories:state.categories,subs:state.subs,items:state.items,proposals:state.proposals,counselGuideEdits:state.counselGuideEdits}):null;
 async function saveEditedContent(row,payload){
@@ -547,6 +581,16 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  state.settings={...state.settings,preventionOutlineLabels:labels};
  const saved=await saveEditedContent(row,state);
  return res.json({ok:true,labels,contentVersion:saved.version});
+}else if(a==='materialCardSave'){
+ const key=required(id,220);
+ if(!/^(?:chapter|item|library):[\w가-힣 .()-]+$/.test(key))fail('자료실을 확인하세요.');
+ const [kind,...rest]=key.split(':'),target=rest.join(':');
+ if(kind==='chapter'&&!state.subs.some(x=>x.id===target)||kind==='item'&&!state.items.some(x=>x.id===target)||kind==='library'&&!libraryCategories.includes(target))fail('자료실이 없습니다.',404);
+ const cards={...(state.settings?.materialCards||{})};
+ if(v.reset===true)delete cards[key];
+ else {if(typeof v.hidden!=='boolean')fail('표시 설정을 확인하세요.');cards[key]={title:str(v.title||'',200),description:str(v.description||'',500),hidden:v.hidden}}
+ state.settings={...state.settings,materialCards:cards};
+ const saved=await saveEditedContent(row,state);return res.json({ok:true,contentVersion:saved.version});
 }else if(a==='guideAppearanceSave'){
  const key=required(id,180);
  if(!/^ga:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}$/.test(key))fail('편집할 문단을 확인하세요.');
