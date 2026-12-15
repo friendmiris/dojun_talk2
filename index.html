@@ -3059,7 +3059,51 @@ function openBlocks(obj){blocks=structuredClone(obj.blocks||[{type:'text',text:o
 function insertBlock(type,index){blocks.splice(index,0,type==='text'?{type,text:'',size:19,align:'left',color:'#24243a'}:type==='image'?{type,src:'',caption:'',width:100,align:'center'}:{type,title:'그래프',rows:[{label:'항목 1',value:50},{label:'항목 2',value:80}],width:100,align:'center'});drawBlocks()}
 function controls(parent,items){let n=el('div','insert-bar');for(let [name,type] of [['＋ 글','text'],['＋ 사진','image'],['＋ 그래프','chart']])n.append(btn(name,()=>insertBlock(type,items)));parent.append(n)}
 function drawBlocks(){let root=$('blockEditor');root.replaceChildren();controls(root,0);blocks.forEach((b,i)=>{let box=el('div','block-item'),tools=el('div','block-tools');let handle=el('span','','⠿ '+(i+1)+' · '+({text:'글',image:'사진',chart:'그래프'}[b.type]));handle.draggable=true;handle.ondragstart=e=>{dragIndex=i;e.dataTransfer.setData('text/plain',String(i))};box.ondragover=e=>e.preventDefault();box.ondrop=e=>{e.preventDefault();if(dragIndex>=0&&dragIndex!==i){let moved=blocks.splice(dragIndex,1)[0];blocks.splice(i,0,moved);drawBlocks()}dragIndex=-1};tools.append(handle);for(let [label,offset] of [['↑',-1],['↓',1]])tools.append(btn(label,()=>{let j=i+offset;if(j>=0&&j<blocks.length){[blocks[i],blocks[j]]=[blocks[j],blocks[i]];drawBlocks()}}));tools.append(btn('삭제',()=>{blocks.splice(i,1);drawBlocks()},'danger'));function input(type,value,fn){let n=el('input');n.type=type;n.value=value??'';n.oninput=()=>fn(n.value);return n}function select(values,value,fn){let n=el('select');for(let [v,t] of values){let o=el('option','',t);o.value=v;n.append(o)}n.value=value;n.onchange=()=>{fn(n.value);drawBlocks()};return n}tools.append(select([['left','왼쪽'],['center','가운데'],['right','오른쪽']],b.align||'left',v=>b.align=v));box.append(tools);if(b.type==='text'){let styleSelect=select([['auto','자동 구분'],['title','대목차'],['section','중목차'],['minor','소목차'],['highlight','형광펜'],['normal','일반 본문']],b.style||'auto',v=>b.style=v);styleSelect.classList.add('style-picker');tools.append(styleSelect,select([14,16,19,22,26,32,36].map(n=>[n,n+'px']),b.size||19,v=>b.size=+v),btn(b.bold?'굵게 ✓':'굵게',()=>{b.bold=!b.bold;drawBlocks()}),input('color',b.color||'#24243a',v=>b.color=v));let help=el('div','inline-help','글 중 일부만 강조: **굵게** 또는 ==형광펜== 처럼 입력하세요.');box.append(help);let t=el('textarea');t.value=b.text||'';t.placeholder='내용을 입력하세요';t.oninput=()=>b.text=t.value;box.append(t)}else{tools.append(select([25,50,75,100].map(n=>[n,n+'%']),b.width||100,v=>b.width=+v));if(b.type==='image'){let file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.onchange=async()=>{let f=file.files[0];if(!f)return;try{let bitmap=await createImageBitmap(f),canvas=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);let ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let quality=.85,src=canvas.toDataURL('image/jpeg',quality);while(src.length>200000&&quality>.2){quality-=.1;src=canvas.toDataURL('image/jpeg',quality)}if(src.length>220000)throw Error('사진 용량이 큽니다.');b.src=src;delete b.assetId;drawBlocks()}catch(e){toast(e.message)}};let caption=input('text',b.caption,v=>b.caption=v);caption.placeholder='사진 설명';box.append(file,caption)}else{let title=input('text',b.title,v=>b.title=v);title.placeholder='그래프 제목';box.append(title);b.rows.forEach((r,j)=>{let row=el('div','block-tools');let label=input('text',r.label,v=>r.label=v),val=input('number',r.value,v=>r.value=Math.max(0,+v||0));val.min=0;row.append(label,val,btn('−',()=>{b.rows.splice(j,1);drawBlocks()}));box.append(row)});box.append(btn('＋ 데이터',()=>{b.rows.push({label:'항목 '+(b.rows.length+1),value:0});drawBlocks()}),btn('그래프 미리보기',()=>drawBlocks()))}if(b.type!=='image'||b.src||b.assetId){let preview=el('div','block-preview');preview.append(richContent({blocks:[b]}));box.append(preview)}}root.append(box);controls(root,i+1)})}
-$('add').onclick=()=>openEditor(role==='admin'&&manage?'itemSave':'propose');$('addCat').onclick=()=>openEditor('categorySave');$('settings').onclick=$('brandEdit').onclick=()=>{if(role==='admin'&&manage)openEditor('settings')};$('cancel').onclick=()=>$('editor').close();$('editForm').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;try{if(editAction==='counselGuideSave'){if(role!=='admin'||!manage||!counselDraft)throw Error('관리자 모드에서 다시 열어 주세요.');const draft=counselDraft;const edits=draft.rows.filter(x=>x.input.value!==x.old).map(x=>({path:x.path,base:x.base,text:x.input.value}));if(edits.length){const result=await api('counselGuideSave',{id:draft.key,value:{expected:draft.expected,edits}});state.counselGuideEdits={...(state.counselGuideEdits||{}),[draft.key]:result.edits};contentVersion=result.contentVersion||contentVersion;render()}$('editor').close();counselDraft=null;toast(edits.length?'교안 수정 내용을 저장했습니다.':'변경된 내용이 없습니다.');return}let value={...editExtra,...Object.fromEntries(new FormData(e.target))};if(['itemSave','propose'].includes(editAction)){if(editAction==='propose'||!editId){const destination=proposalDestinations(value.cat).find(x=>x.id===value.sub);if(!destination)throw Error('대분류와 세부분류를 선택하세요.');value.cat=destination.cat}value.blocks=structuredClone(blocks);value.text=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n').slice(0,12000);if(!blocks.length)throw Error('내용을 추가하세요.')}let r=await api(editAction,{id:editId,value});if(editAction==='itemSave'){await load()}else if(r.state){state=r.state;render()}else await load();$('editor').close();toast(editAction==='propose'?'승인 요청을 보냈습니다.':'저장했습니다.')}catch(e){$('editError').textContent=e.message}finally{$('submit').disabled=false}};$('importSourceImages').onclick=()=>$('sourceImageFile').click();
+$('add').onclick=()=>openEditor(role==='admin'&&manage?'itemSave':'propose');function workspaceCategoryId(){
+ const selector=$('adminTargetCategory');
+ return selector?.value||cat||state.categories?.[0]?.id||'';
+}
+function workspaceNavigate(){
+ const categoryId=workspaceCategoryId();
+ if(!categoryId){toast('먼저 대분류를 추가하세요.');return null}
+ if(cat!==categoryId||view!=='all'||sub||guideTopicKey){
+  cat=categoryId;sub='';guideTopicKey='';guideFocus='';view='all';$('search').value='';render();
+ }
+ return categoryId;
+}
+function workspaceOpenDesign(kind){
+ if(role!=='admin'||!manage)return;
+ if(!workspaceNavigate())return;
+ guideAppearanceMode=true;
+ render();
+ openCustomBoxEditor(null,'end','after',kind);
+}
+function workspaceChoosePosition(){
+ if(role!=='admin'||!manage)return;
+ if(!workspaceNavigate())return;
+ guideAppearanceMode=true;render();
+ $('entries').scrollIntoView({block:'start',behavior:'smooth'});
+ toast('본문에서 「＋ 이 위치에 추가」를 눌러 원하는 위치에 목차·박스·형광펜을 넣으세요.');
+}
+$('adminTargetCategory').onchange=()=>{
+ const id=$('adminTargetCategory').value;
+ if(id){cat=id;sub='';guideTopicKey='';guideFocus='';view='all';$('search').value='';render()}
+};
+$('adminAddMiddle').onclick=()=>{
+ const id=workspaceNavigate();
+ if(id)openEditor('subSave',{cat:id});
+};
+$('adminAddMinor').onclick=()=>{
+ const id=workspaceNavigate();
+ if(!id)return;
+ const chapters=(state.subs||[]).filter(x=>x.cat===id);
+ if(!chapters.length){toast('중목차를 먼저 추가하세요.');openEditor('subSave',{cat:id});return}
+ openEditor('itemSave',{cat:id,sub:chapters[0].id,name:'',text:''});
+};
+$('adminAddBox').onclick=()=>workspaceOpenDesign('box');
+$('adminAddHighlight').onclick=()=>workspaceOpenDesign('highlight');
+$('adminPositionEdit').onclick=workspaceChoosePosition;
+$('addCat').onclick=()=>openEditor('categorySave');$('settings').onclick=$('brandEdit').onclick=()=>{if(role==='admin'&&manage)openEditor('settings')};$('cancel').onclick=()=>$('editor').close();$('editForm').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;try{if(editAction==='counselGuideSave'){if(role!=='admin'||!manage||!counselDraft)throw Error('관리자 모드에서 다시 열어 주세요.');const draft=counselDraft;const edits=draft.rows.filter(x=>x.input.value!==x.old).map(x=>({path:x.path,base:x.base,text:x.input.value}));if(edits.length){const result=await api('counselGuideSave',{id:draft.key,value:{expected:draft.expected,edits}});state.counselGuideEdits={...(state.counselGuideEdits||{}),[draft.key]:result.edits};contentVersion=result.contentVersion||contentVersion;render()}$('editor').close();counselDraft=null;toast(edits.length?'교안 수정 내용을 저장했습니다.':'변경된 내용이 없습니다.');return}let value={...editExtra,...Object.fromEntries(new FormData(e.target))};if(['itemSave','propose'].includes(editAction)){if(editAction==='propose'||!editId){const destination=proposalDestinations(value.cat).find(x=>x.id===value.sub);if(!destination)throw Error('대분류와 세부분류를 선택하세요.');value.cat=destination.cat}value.blocks=structuredClone(blocks);value.text=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n').slice(0,12000);if(!blocks.length)throw Error('내용을 추가하세요.')}let r=await api(editAction,{id:editId,value});if(editAction==='itemSave'){await load()}else if(r.state){state=r.state;render()}else await load();$('editor').close();toast(editAction==='propose'?'승인 요청을 보냈습니다.':'저장했습니다.')}catch(e){$('editError').textContent=e.message}finally{$('submit').disabled=false}};$('importSourceImages').onclick=()=>$('sourceImageFile').click();
 $('sourceImageFile').onchange=async()=>{
  const input=$('sourceImageFile'),file=input.files[0],button=$('importSourceImages');
  if(!file)return;
@@ -4569,6 +4613,17 @@ function emphasizeEligibilityHeadings(root){
 
 render=function(){
  renderBeforeCounselCleanup();
+ const targetSelector=$('adminTargetCategory');
+ if(targetSelector&&role==='admin'&&manage){
+  const selected=targetSelector.value;
+  targetSelector.replaceChildren();
+  for(const category of state.categories||[]){
+   const option=el('option','',category.name);
+   option.value=category.id;targetSelector.append(option);
+  }
+  targetSelector.value=cat&&state.categories.some(x=>x.id===cat)?cat:selected&&state.categories.some(x=>x.id===selected)?selected:state.categories[0]?.id||'';
+ }
+
  const root=$('entries');
  if(view==='all'&&['brain','four'].includes(guideTopicKey))integrateCounselTopics(root);
  cleanCounselPresentation(root);cleanCounselPresentation($('side'));cleanCounselPresentation($('heading'));
