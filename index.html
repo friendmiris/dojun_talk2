@@ -4522,7 +4522,8 @@ function openGuideAppearance(row){
   Object.assign(preview.style,initial);applyGuideAppearance(preview,f,true);
  }
  const save=btn('저장',()=>submit(false),'primary'),reset=btn('원래 서식으로 복구',()=>submit(true)),cancel=btn('취소',()=>dialog.close());
- actions.append(reset,cancel,save);
+ const deleteButton=btn('삭제',()=>{if(confirm('이 문단을 삭제할까요? 원래 서식으로 복구하면 다시 표시할 수 있습니다.')){f.hidden=true;submit(false)}},'danger');deleteButton.style.cssText='background:#fff1f0;color:#a33b32;border-color:#e5b0aa';
+ actions.append(deleteButton,reset,cancel,save);
  const insertButtons=el('div','ga-actions');insertButtons.append(btn('위에 박스 추가',()=>{dialog.close();openCustomBoxEditor(null,row.key,'before')}),btn('아래에 박스 추가',()=>{dialog.close();openCustomBoxEditor(null,row.key,'after')}));dialog.append(insertButtons);
  function submit(resetAll){
   if(role!=='admin'||!manage)return;
@@ -4724,6 +4725,32 @@ function showInsertionControls(root,rows){
 }
 
 // Replay saved drag operations on the original rendered blocks, before inserting editing controls.
+// Continuous edge scrolling during native drag, for both the sidebar and body.
+let guideDragScroll=null,guideDragFrame=0;
+function stopGuideDragScroll(){guideDragScroll=null;if(guideDragFrame)cancelAnimationFrame(guideDragFrame);guideDragFrame=0}
+function startGuideDragScroll(region,event){
+ stopGuideDragScroll();guideDragScroll={region,x:event.clientX,y:event.clientY,last:performance.now()};
+ const tick=()=>{
+  const d=guideDragScroll;if(!d){guideDragFrame=0;return}
+  const target=d.region==='side'?$('side'):document.scrollingElement;
+  if(target){
+   const rect=d.region==='side'?target.getBoundingClientRect():{top:0,bottom:window.innerHeight,left:0,right:window.innerWidth};
+   const top=Math.max(0,rect.top,d.region==='body'?(document.querySelector('#app header')?.getBoundingClientRect().bottom||0):0),bottom=Math.min(window.innerHeight,rect.bottom);
+   const edge=Math.min(110,Math.max(35,(bottom-top)/4));
+   if(d.x>=rect.left-12&&d.x<=rect.right+12&&d.y>=top-20&&d.y<=bottom+20){
+    const up=Math.max(0,Math.min(1,(top+edge-d.y)/edge)),down=Math.max(0,Math.min(1,(d.y-(bottom-edge))/edge));
+    const step=Math.round((down*down-up*up)*26);
+    if(step){if(d.region==='body')window.scrollBy(0,step);else target.scrollTop+=step}
+   }
+  }
+  guideDragFrame=requestAnimationFrame(tick);
+ };guideDragFrame=requestAnimationFrame(tick);
+}
+document.addEventListener('dragover',e=>{if(guideDragScroll){guideDragScroll.x=e.clientX;guideDragScroll.y=e.clientY;guideDragScroll.last=performance.now();e.preventDefault()}},true);
+document.addEventListener('drop',stopGuideDragScroll,true);
+document.addEventListener('dragend',stopGuideDragScroll,true);
+document.addEventListener('dragleave',e=>{if(guideDragScroll&&!e.relatedTarget&&(e.clientX<=0||e.clientX>=window.innerWidth||e.clientY<0||e.clientY>window.innerHeight))stopGuideDragScroll()},true);
+window.addEventListener('blur',stopGuideDragScroll);
 function bodyDragRows(root,rows){
  const eligible=n=>n.isConnected&&root.contains(n)&&!n.matches('span,small,summary,button')&&!n.closest('summary,nav,table,svg,form,.materials,.actions,.quick-edit,.guide-appearance-toolbar')&&n.parentElement&&!n.hidden;
  const map=new Map();
@@ -4758,7 +4785,7 @@ function replayBodyBlockMoves(root,rows,editing){
   node.draggable=true;
   node.addEventListener('dragstart',e=>{
    if(e.target!==node&&e.target!==handle)return;
-   e.stopPropagation();dragging=key;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',key);node.classList.add('ga-body-dragging');
+   e.stopPropagation();dragging=key;startGuideDragScroll('body',e);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',key);node.classList.add('ga-body-dragging');
   });
   node.addEventListener('dragend',e=>{e.stopPropagation();clear()});
   node.addEventListener('dragover',e=>{
@@ -4799,7 +4826,7 @@ function placeGuideAppearanceEditor(root){
  if(editing)showInsertionControls(root,appearanceRows);
  if(role==='admin'&&manage&&view==='all'&&!$('search').value.trim()&&root.children.length){
   const toolbar=el('div','guide-appearance-toolbar');
-  toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'추가하려면 ＋, 모든 문단·박스는 왼쪽 ⠿ 손잡이를 드래그, 서식 변경은 해당 문단을 클릭하세요. 숨긴 문단도 복구할 수 있습니다.':'본문 직접 편집과 같은 기능입니다. 글씨·색상 변경은 편집을 켜고 해당 문단을 클릭하세요.'));
+  toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'추가하려면 ＋, 모든 문단·박스는 왼쪽 ⠿ 손잡이를 드래그 (화면 위아래에서 자동 스크롤), 서식 변경은 해당 문단을 클릭하세요. 숨긴 문단도 복구할 수 있습니다.':'본문 직접 편집과 같은 기능입니다. 글씨·색상 변경은 편집을 켜고 해당 문단을 클릭하세요.'));
   if(editing){
    toolbar.append(btn('＋ 맨 아래에 추가',()=>movingCustomBoxId?moveCustomBoxTo('end','after'):openCustomBoxEditor(),'primary'));
    if(movingCustomBoxId)toolbar.append(btn('이동 취소',cancelMovingCustomBox,'danger'));
@@ -5105,7 +5132,7 @@ function enableUniversalOutlineDrag(){
    handle.classList.add('universal-drag-handle');
    handle.title='위·아래 가장자리에 놓으면 같은 단계, 가운데에 놓으면 하위 목차로 이동';
    handle.addEventListener('dragstart',event=>{
-    universalDragSource=row.dataset.outlineKey;
+    universalDragSource=row.dataset.outlineKey;startGuideDragScroll('side',event);
     event.dataTransfer.effectAllowed='move';
     event.dataTransfer.setData('text/plain',universalDragSource);
     row.classList.add('universal-dragging');
@@ -5161,7 +5188,7 @@ function enableUniversalOutlineDrag(){
   major.draggable=true;major.classList.add('universal-drag-handle');
   major.dataset.categoryDragId=category.id;
   major.addEventListener('dragstart',event=>{
-   universalDragSource='category:'+category.id;
+   universalDragSource='category:'+category.id;startGuideDragScroll('side',event);
    event.dataTransfer.effectAllowed='move';
    event.dataTransfer.setData('text/plain',universalDragSource);
   });
