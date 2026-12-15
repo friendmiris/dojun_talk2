@@ -4788,6 +4788,28 @@ render=function(){
  }
  cleanCounselPresentation(root);cleanRepeatedCounselCaveats(root);pruneEmptyGuideDecorations(root);
  emphasizeEligibilityHeadings(root);
+ if(view==='all'&&cat&&isAdminOnlyPrevention((state.categories||[]).find(c=>c.id===cat))&&!$('search').value.trim()&&sub){
+  // Keep the middle-chapter heading once. Remove the duplicated category banner,
+  // duplicate page header and duplicate entry summary for the same chapter.
+  $('heading').hidden=true;
+  for(const major of root.querySelectorAll(':scope > .manual-major'))major.remove();
+  for(const chapter of root.querySelectorAll(':scope > .manual-chapter')){
+   const chapterName=chapter.textContent.trim().replace(/\\s+/g,'');
+   let next=chapter.nextElementSibling;
+   while(next&&!next.matches('.manual-chapter,.manual-major')){
+    if(next.matches('details.entry')){
+     const summary=next.querySelector(':scope > summary');
+     const entryTitle=summary?.querySelector('.entry-title')?.textContent.trim().replace(/\\s+/g,'')||'';
+     if(summary&&entryTitle===chapterName){
+      summary.hidden=true;
+      summary.style.display='none';
+      next.open=true;
+     }
+    }
+    next=next.nextElementSibling;
+   }
+  }
+ }
  insertPreventionOutline(root);
  placeGuideAppearanceEditor(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
