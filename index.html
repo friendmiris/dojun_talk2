@@ -4725,7 +4725,7 @@ render=function(){
    customGroup.label='직접 추가한 중목차';
    for(const chapter of storedChapters){
     if(topics.some(t=>t.test.test(chapter.name||'')))continue;
-    if(/^(?:관계\\s*및\\s*환경|공통|테스트\\s*중|인식\\s*및\\s*관심사\\s*파악)$/.test(chapter.name.trim()))continue;
+    if(/^(?:관계\s*및\s*환경|공통|테스트\s*중|인식\s*및\s*관심사\s*파악)$/.test(chapter.name.trim()))continue;
     const option=el('option','',chapter.name);option.value='chapter:'+chapter.id;
     customGroup.append(option);
    }
