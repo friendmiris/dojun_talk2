@@ -454,6 +454,20 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  state.settings={...state.settings,hiddenPreventionOutline:next};
  const saved=await update(row,state);
  return res.json({ok:true,hiddenPreventionOutline:next,contentVersion:saved.version});
+}else if(a==='universalOutlineOrderSave'){
+ const categoryId=required(v.categoryId,100),order=v.order;
+ if(!state.categories.some(c=>c.id===categoryId))fail('대분류를 찾을 수 없습니다.',404);
+ if(!Array.isArray(order)||order.length>2000||order.some(k=>typeof k!=='string'||k.length>220||!/^(?:topic|chapter|item|meeting|bible|point|prevention|custom):[\w:.-]+$/.test(k))||new Set(order).size!==order.length)fail('목차 순서를 확인하세요.');
+ const original=state.settings?.universalOutlineOrder||{};
+ state.settings={...state.settings,universalOutlineOrder:{...original,[categoryId]:order}};
+ const saved=await update(row,state);
+ return res.json({ok:true,order,contentVersion:saved.version});
+}else if(a==='universalCategoryOrderSave'){
+ const order=v.order;
+ if(!Array.isArray(order)||order.length!==state.categories.length||new Set(order).size!==order.length||state.categories.some(c=>!order.includes(c.id)))fail('대분류 순서를 확인하세요.');
+ state.categories.sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id));
+ const saved=await update(row,state);
+ return res.json({ok:true,contentVersion:saved.version});
 }else if(a==='preventionOutlineOrderSave'){
  const order=v.order;
  const allowed=['dan','ip','dan:teacher','dan:premium','dan:empathy','dan:maker','ip:reason','ip:doctor','ip:rule','ip:situation','ip:words'];
