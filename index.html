@@ -3132,9 +3132,13 @@ $('adminTargetCategory').onchange=()=>{
  if(id){cat=id;sub='';guideTopicKey='';guideFocus='';view='all';$('search').value='';render()}
 };
 $('adminTargetMiddle').onchange=()=>{
- const id=$('adminTargetMiddle').value;
- if(id){
-  const middle=(state.subs||[]).find(x=>x.id===id);
+ const selected=$('adminTargetMiddle').value;
+ const categoryId=workspaceCategoryId();
+ if(!selected||!categoryId)return;
+ if(selected.startsWith('topic:')){
+  guideSetTopic(categoryId,selected.slice(6));
+ }else if(selected.startsWith('chapter:')){
+  const middle=(state.subs||[]).find(x=>x.id===selected.slice(8)&&x.cat===categoryId);
   if(middle){
    cat=middle.cat;sub=middle.id;guideTopicKey='';guideFocus='';selectedEntry='';view='all';$('search').value='';expanded=true;render();
   }
@@ -3145,16 +3149,27 @@ $('adminAddMiddle').onclick=()=>{
  if(id)openEditor('subSave',{cat:id});
 };
 $('adminAddMinor').onclick=()=>{
- const id=workspaceCategoryId();
- if(!id)return;
- const chapters=(state.subs||[]).filter(x=>x.cat===id);
- if(!chapters.length){toast('중목차를 먼저 추가하세요.');openEditor('subSave',{cat:id});return}
- const requested=$('adminTargetMiddle')?.value;
- const target=chapters.find(ch=>ch.id===requested)||chapters.find(ch=>ch.id===sub)||chapters[0];
- // Keep the new child attached to the selected middle chapter.
- cat=id;sub=target.id;guideTopicKey='';guideFocus='';selectedEntry='';view='all';$('search').value='';expanded=true;
+ const categoryId=workspaceCategoryId();
+ if(!categoryId)return;
+ const selected=$('adminTargetMiddle')?.value||'';
+ let target=null,topicKey='';
+ if(selected.startsWith('topic:')){
+  topicKey=selected.slice(6);
+  const matches=proposalDestinations(categoryId).filter(x=>x.cat===categoryId&&x.key===topicKey);
+  target=matches[0]?state.subs.find(ch=>ch.id===matches[0].id):null;
+  if(!target){
+   // A display-only topic is not a persisted middle chapter.
+   // Require its parent to exist instead of silently attaching content elsewhere.
+   toast('선택한 중목차에는 저장할 본문 그룹이 없습니다. 먼저 「＋ 중목차」로 만들어 주세요.');
+   return;
+  }
+ }else if(selected.startsWith('chapter:')){
+  target=(state.subs||[]).find(ch=>ch.id===selected.slice(8)&&ch.cat===categoryId);
+ }
+ if(!target){toast('소목차를 넣을 중목차를 먼저 선택하세요.');return}
+ cat=categoryId;sub=target.id;guideTopicKey='';guideFocus='';selectedEntry='';view='all';$('search').value='';expanded=true;
  render();
- openEditor('itemSave',{cat:id,sub:target.id,name:'',text:''});
+ openEditor('itemSave',{cat:categoryId,sub:target.id,name:'',text:''});
 };
 $('adminAddBox').onclick=()=>workspaceOpenDesign('box');
 $('adminAddHighlight').onclick=()=>workspaceOpenDesign('highlight');
@@ -4687,12 +4702,38 @@ render=function(){
   const middleSelector=$('adminTargetMiddle');
   if(middleSelector){
    const middleSelected=middleSelector.value;
+   const selectedCategory=targetSelector.value;
    middleSelector.replaceChildren();
-   for(const chapter of (state.subs||[]).filter(x=>x.cat===targetSelector.value)){
-    const option=el('option','',chapter.name);option.value=chapter.id;middleSelector.append(option);
+   // Show the same visible middle menu headings as the left sidebar, not raw
+   // historical storage group names such as "관계 및 환경".
+   const kind=guideKind(selectedCategory);
+   const topics=guideTopicList(selectedCategory);
+   const storedChapters=(state.subs||[]).filter(ch=>ch.cat===selectedCategory);
+   const hasTopicChapter=key=>proposalDestinations(selectedCategory)
+     .some(x=>x.cat===selectedCategory&&x.key===key);
+   if(topics.length){
+    const topicGroup=el('optgroup');
+    topicGroup.label='왼쪽 화면의 중목차';
+    for(const topic of topics){
+     const option=el('option','',topic.label+(hasTopicChapter(topic.key)?'':' (본문 그룹 없음)'));
+     option.value='topic:'+topic.key;
+     topicGroup.append(option);
+    }
+    middleSelector.append(topicGroup);
    }
-   middleSelector.value=(state.subs||[]).some(x=>x.id===sub&&x.cat===targetSelector.value)?sub:
-    (state.subs||[]).some(x=>x.id===middleSelected&&x.cat===targetSelector.value)?middleSelected:middleSelector.options[0]?.value||'';
+   const customGroup=el('optgroup');
+   customGroup.label='직접 추가한 중목차';
+   for(const chapter of storedChapters){
+    if(topics.some(t=>t.test.test(chapter.name||'')))continue;
+    if(/^(?:관계\\s*및\\s*환경|공통|테스트\\s*중|인식\\s*및\\s*관심사\\s*파악)$/.test(chapter.name.trim()))continue;
+    const option=el('option','',chapter.name);option.value='chapter:'+chapter.id;
+    customGroup.append(option);
+   }
+   if(customGroup.children.length)middleSelector.append(customGroup);
+   const desired=guideTopicKey?'topic:'+guideTopicKey:sub?'chapter:'+sub:middleSelected;
+   middleSelector.value=[...middleSelector.options].some(x=>x.value===desired)?desired:
+    [...middleSelector.options].some(x=>x.value===middleSelected)?middleSelected:middleSelector.options[0]?.value||'';
+   middleSelector.disabled=!middleSelector.options.length;
   }
  }
 
