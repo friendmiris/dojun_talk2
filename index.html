@@ -3132,14 +3132,47 @@ function workspaceNavigate(){
 }
 function workspaceOpenDesign(kind){
  if(role!=='admin'||!manage)return;
- if(!workspaceNavigate())return;
+ const categoryId=workspaceCategoryId();
+ if(!categoryId){toast('대분류를 먼저 선택하세요.');return}
+ const chosen=$('adminTargetMiddle')?.value||workspaceSelectedByCategory.get(categoryId)||'';
+ const link=workspaceNavButtons().find(button=>button.dataset.workspaceKey===chosen);
+ if(chosen&&!link){toast('현재 화면에 있는 목차를 선택해 주세요.');return}
+ if(link)link.click();
+ else if(cat!==categoryId||view!=='all'){
+  cat=categoryId;sub='';guideTopicKey='';guideFocus='';view='all';$('search').value='';render();
+ }
  guideAppearanceMode=true;
  render();
- openCustomBoxEditor(null,'end','after',kind);
+ // Link each new visual element to the exact real heading that was selected.
+ // For prevention this uses stable IDs already attached to the reading headings.
+ let anchor='end';
+ if(chosen.startsWith('prevention:')){
+  const [,groupKey,partKey='']=chosen.split(':');
+  anchor=preventionOutlineAnchor(groupKey,partKey);
+ }else if(chosen.startsWith('item:')){
+  anchor='entry-'+chosen.slice(5);
+ }else if(chosen.startsWith('chapter:')){
+  const chapter=(state.subs||[]).find(x=>x.id===chosen.slice(8));
+  const heading=[...$('entries').querySelectorAll('.manual-chapter')].find(n=>n.textContent.trim()===chapter?.name);
+  if(heading){
+   // Historical chapter headings need an appearance-key anchor, resolved below.
+   anchor='end';
+   heading.scrollIntoView({block:'center',behavior:'smooth'});
+  }
+ }else if(chosen.startsWith('bible:')){
+  anchor='bible-section-'+chosen.slice(6);
+ }
+ const target=anchor!=='end'?document.getElementById(anchor):null;
+ if(anchor!=='end'&&!target){toast('선택한 목차의 본문 제목이 보이지 않습니다. 「원하는 위치에 추가」를 이용해 주세요.');return}
+ if(target)target.scrollIntoView({block:'center',behavior:'smooth'});
+ openCustomBoxEditor(null,anchor,'after',kind);
 }
 function workspaceChoosePosition(){
  if(role!=='admin'||!manage)return;
- if(!workspaceNavigate())return;
+ const categoryId=workspaceCategoryId(),chosen=$('adminTargetMiddle')?.value||'';
+ const button=workspaceNavButtons().find(b=>b.dataset.workspaceKey===chosen);
+ if(button)button.click();
+ else if(!workspaceNavigate())return;
  guideAppearanceMode=true;render();
  $('entries').scrollIntoView({block:'start',behavior:'smooth'});
  toast('본문에서 「＋ 이 위치에 추가」를 눌러 원하는 위치에 목차·박스·형광펜을 넣으세요.');
@@ -4592,7 +4625,7 @@ function showCustomBoxes(root,rows,editing){
   node.dataset.customBoxId=item.id;
 
   node.style.setProperty('background',item.background,'important');node.style.setProperty('color',item.color,'important');node.style.setProperty('font-size',item.size+'px','important');node.style.setProperty('border-radius',item.radius+'px','important');node.style.setProperty('padding',item.padding+'px','important');
-  const anchor=anchors.get(item.anchor)||root.querySelector('[data-custom-box-id="'+item.anchor+'"]');
+  const anchor=anchors.get(item.anchor)||document.getElementById(item.anchor)||[...root.querySelectorAll('[data-custom-box-id]')].find(n=>n.dataset.customBoxId===item.anchor);
   if(anchor?.isConnected){
    const base=item.where==='after'?lastAfter.get(item.anchor)||anchor:anchor;
    if(item.where==='before')base.before(node);else {base.after(node);lastAfter.set(item.anchor,node)}
