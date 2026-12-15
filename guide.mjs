@@ -442,6 +442,15 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(boxes.length>300)fail('박스 개수가 너무 많습니다.');
  state.settings={...state.settings,customBoxes:boxes};
  const saved=await update(row,state);return res.json({ok:true,boxes,contentVersion:saved.version});
+}else if(a==='preventionOutlineVisibility'){
+ const key=required(id,60);
+ if(!/^(?:dan|ip)(?::(?:teacher|premium|empathy|maker|reason|doctor|rule|situation|words))?$/.test(key)||typeof v.hidden!=='boolean')fail('예방 목차 설정을 확인하세요.');
+ const previous=Array.isArray(state.settings?.hiddenPreventionOutline)?state.settings.hiddenPreventionOutline:[];
+ const next=previous.filter(x=>x!==key);
+ if(v.hidden)next.push(key);
+ state.settings={...state.settings,hiddenPreventionOutline:next};
+ const saved=await update(row,state);
+ return res.json({ok:true,hiddenPreventionOutline:next,contentVersion:saved.version});
 }else if(a==='preventionOutlineLabelSave'){
  const key=required(id,60);
  if(!/^(?:dan|ip)(?::(?:teacher|premium|empathy|maker|reason|doctor|rule|situation|words))?$/.test(key))fail('목차 항목을 확인하세요.');
