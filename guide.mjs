@@ -381,15 +381,17 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
  let admin=s.role==='admin',userId='user:'+s.user,account=await get(userId);
  if(!account||(account.payload.rev||0)!==(s.rev||0))fail('계정 정보가 변경되었습니다. 다시 로그인하세요.',401);
  async function userRow(){return account}
+ const qaAdmin=admin&&b.adminMode===true;
  function qaPublic(row,unlocked=false){
   const {lockHash,lockSalt,lockFailures,lockUntil,...p}=row.payload;
-  const locked=!!lockHash&&!admin&&!unlocked;
-  return {...p,id:row.id,locked,protected:!!lockHash,...(locked?{question:'',answer:'',hasAnswer:!!p.answer}:{hasAnswer:!!p.answer})};
+  const locked=!!lockHash&&!qaAdmin&&!unlocked;
+  return {...p,id:row.id,locked,protected:!!lockHash,...(locked?{title:'비공개 질문',question:'',answer:'',hasAnswer:!!p.answer}:{hasAnswer:!!p.answer})};
  }
  if(a==='qaList'){
-  const page=Math.max(0,Math.min(1000,Math.floor(Number(b.page)||0))),all=admin&&b.all===true;
+  const page=Math.max(0,Math.min(1000,Math.floor(Number(b.page)||0))),all=qaAdmin&&b.all===true;
   const rows=await db('GET','?id=like.qa:*'+(all?'':'&payload->>owner=eq.'+encodeURIComponent(s.user))+'&select=id,payload&order=payload->>created.desc&limit=51&offset='+(page*50));
-  return res.json({questions:rows.slice(0,50).map(x=>qaPublic(x)),more:rows.length>50});
+  const visible=rows.filter(x=>x.payload&&(all||x.payload.owner===s.user));
+  return res.json({questions:visible.slice(0,50).map(x=>qaPublic(x)),more:rows.length>50});
  }
  if(a==='qaCreate'){
   const title=required(b.title,160),question=required(b.question,4000),password=String(b.password||'');
@@ -400,9 +402,10 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
  }
  if(a==='qaUnlock'||a==='qaLockSave'){
   const id=required(b.id,100);if(!/^qa:[a-f0-9-]{36}$/.test(id))fail('질문을 확인하세요.');
-  const target=await get(id);if(!target||(!admin&&target.payload.owner!==s.user))fail('질문이 없습니다.',404);
+  const target=await get(id);if(!target||(!qaAdmin&&target.payload.owner!==s.user))fail('질문이 없습니다.',404);
   const p=target.payload;
-  if(a==='qaUnlock'&&admin)return res.json({question:qaPublic(target,true)});
+  if(a==='qaUnlock'&&qaAdmin)return res.json({question:qaPublic(target,true)});
+  if(a==='qaLockSave'&&p.owner!==s.user)fail('작성자만 잠금 설정을 변경할 수 있습니다.',403);
   if(p.lockHash){
    if(Number(p.lockUntil||0)>Date.now())fail('잠시 후 다시 시도하세요.',429);
    const password=String(a==='qaUnlock'?b.password||'':b.currentPassword||'');
@@ -417,7 +420,7 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
   await update(target,{...p,lockSalt,lockHash:password?hash(password,lockSalt):'',lockFailures:0,lockUntil:0});
   return res.json({ok:true});
  }
- if(a==='qaAnswer'){if(!admin)fail('관리자만 답변할 수 있습니다.',403);let id=required(b.id,100);if(!/^qa:[a-f0-9-]{36}$/.test(id))fail('질문을 확인하세요.');let target=await get(id);if(!target)fail('질문이 없습니다.',404);await update(target,{...target.payload,answer:required(b.answer,6000),answeredAt:Date.now()});return res.json({ok:true})}
+ if(a==='qaAnswer'){if(!qaAdmin)fail('관리자 모드에서만 답변할 수 있습니다.',403);let id=required(b.id,100);if(!/^qa:[a-f0-9-]{36}$/.test(id))fail('질문을 확인하세요.');let target=await get(id);if(!target)fail('질문이 없습니다.',404);await update(target,{...target.payload,answer:required(b.answer,6000),answeredAt:Date.now()});return res.json({ok:true})}
  if(['previewPage','previewInfo','previewSave','previewFinish'].includes(a)){
  const id=required(b.id,100);if(!/^[a-f0-9-]{36}$/.test(id))fail('첨부자료를 확인하세요.');
  const row=await rpc('fg_read_light',{p_owner:s.user,p_admin:false});const f=(admin?row?.payload:row?.payload&&readerVisibleState(row.payload))?.attachments?.find(x=>x.id===id);if(!f)fail('첨부자료가 없습니다.',404);
