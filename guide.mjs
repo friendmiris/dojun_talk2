@@ -375,6 +375,12 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
  cookie(res,{role:'admin',user,rev:row.payload.rev||0});
  return res.json({role:'admin',user});
 }if(a==='account'){if(!s)fail('먼저 입장하세요.',401);let user=required(b.user,40).toLowerCase();if(!/^[a-z0-9가-힣._-]{2,40}$/.test(user)||user==='admin')fail('아이디는 2~40자 한글, 영문, 숫자로 입력하세요.');let p=String(b.password||'');if(p.length<8||p.length>128)fail('개인 비밀번호는 8자 이상입니다.');let id='user:'+user,row=await get(id);if(b.register){if(row)fail('이미 사용 중인 아이디입니다.',409);let salt=randomBytes(16).toString('hex');await db('POST','',{id,payload:{salt,hash:hash(p,salt),stars:[]}})}else if(!row||!eq(hash(p,row.payload.salt),row.payload.hash))fail('아이디 또는 비밀번호가 맞지 않습니다.',401);cookie(res,{role:'user',user,rev:row?.payload?.rev||0});return res.json({role:'user',user})}
+ if(a==='publicBrand'){
+  const row=await get('content');
+  const settings=row?.payload?.settings||{};
+  const photo=typeof settings.brandPhoto==='string'&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(settings.brandPhoto)?settings.brandPhoto:'';
+  return res.json({brandPhoto:photo,brand:typeof settings.brand==='string'?settings.brand:'FIELD GUIDE'});
+ }
  if(a==='status')return res.json({role:s?.role||'none',user:s?.user||''});
  if(!s||!['user','admin'].includes(s.role))fail('개인 계정으로 로그인하세요.',401);
  if(req.headers['x-fg-account']&&req.headers['x-fg-account']!==encodeURIComponent(s.user))fail('로그인 계정이 변경되었습니다. 새로고침해 주세요.',401);
