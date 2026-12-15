@@ -592,6 +592,9 @@
 #brainwaveGuide .bw-live-diagram.ga-edit-target{outline:3px dashed #68a383;cursor:pointer}
 #brainwaveGuide .bw-live-diagram.ga-edit-target:hover{background:#f1faf4!important}
 @media(max-width:650px){#brainwaveGuide .bw-edit-bars{padding:16px 12px}#brainwaveGuide .bw-edit-bar-title{font-size:18px}}
+
+#app #entries .ga-custom-box{display:block;border-left:5px solid #5b9874;margin:13px 0 18px;line-height:1.7;font-weight:750;white-space:pre-wrap;overflow-wrap:anywhere}
+.guide-appearance-dialog .ga-field textarea,.guide-appearance-dialog .ga-field input{width:100%;font:inherit;border:1px solid #b8cfc0;border-radius:7px;padding:10px;min-height:42px}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -3907,7 +3910,7 @@ function guideAppearanceCandidates(root){
 function applyGuideAppearance(n,f,editing=false){
  if(!f)return;
  const set=(k,v)=>n.style.setProperty(k,v,'important');
- if(typeof f.text==='string'&&!n.matches('.bw-step,.bw-card,.bw-supp-card')&&!n.querySelector('a,button,input,select,img,svg'))n.textContent=f.text;
+ if(typeof f.text==='string'&&f.text.trim()!==''&&!n.matches('.bw-step,.bw-card,.bw-supp-card')&&!n.querySelector('a,button,input,select,img,svg'))n.textContent=f.text;
  const styles={
  plain:{background:'transparent',color:'#243c31',size:19,weight:'400',padding:'0',border:'0'},
  title:{background:'#245445',color:'#ffffff',size:29,weight:'800',padding:'13px 16px',border:'0'},
@@ -3967,6 +3970,7 @@ function openGuideAppearance(row){
  }
  const save=btn('저장',()=>submit(false),'primary'),reset=btn('원래 서식으로 복구',()=>submit(true)),cancel=btn('취소',()=>dialog.close());
  actions.append(reset,cancel,save);
+ const insertButtons=el('div','ga-actions');insertButtons.append(btn('위에 박스 추가',()=>{dialog.close();openCustomBoxEditor(null,row.key,'before')}),btn('아래에 박스 추가',()=>{dialog.close();openCustomBoxEditor(null,row.key,'after')}));dialog.append(insertButtons);
  async function submit(resetAll){
   if(role!=='admin'||!manage)return;
   save.disabled=reset.disabled=true;status.textContent='저장 중…';
@@ -3978,19 +3982,65 @@ function openGuideAppearance(row){
  }
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);refresh();dialog.showModal();
 }
+
+function customBoxPage(){return [cat||'all',sub||'',guideTopicKey||'',guideFocus||''].join('|')}
+function openCustomBoxEditor(existing,anchor='end',where='after'){
+ if(role!=='admin'||!manage||!guideAppearanceMode)return;
+ document.getElementById('customBoxDialog')?.remove();
+ const item=existing?{...existing}:{id:'',anchor,page:customBoxPage(),where,text:'',background:'#e8f1e9',color:'#245445',size:22,radius:8,padding:16};
+ const d=el('dialog','guide-appearance-dialog');d.id='customBoxDialog';d.append(el('h3','',existing?'박스 수정':'새 박스 추가'));
+ const grid=el('div','ga-field-grid');d.append(grid);
+ function f(label,key,type){
+  const l=el('label','ga-field');l.append(el('span','',label));const i=type==='textarea'?el('textarea'):el('input');if(type!=='textarea')i.type=type;
+  i.value=item[key];if(type==='textarea'){i.rows=3;i.maxLength=3000}
+  i.oninput=()=>item[key]=type==='number'?Number(i.value):i.value;l.append(i);grid.append(l);
+ }
+ f('박스 문장','text','textarea');f('배경색','background','color');f('글자색','color','color');f('글자 크기 (14~60)','size','number');f('모서리 (0~60)','radius','number');f('여백 (0~80)','padding','number');
+ const status=el('p','ga-save-status'),actions=el('div','ga-actions');d.append(status,actions);
+ const save=btn('저장',()=>submit(false),'primary');actions.append(btn('취소',()=>d.close()),save);
+ if(existing)actions.prepend(btn('삭제',()=>{if(confirm('박스를 삭제할까요?'))submit(true)},'danger'));
+ async function submit(remove){
+  if(!remove&&!item.text.trim()){status.textContent='박스 문장을 입력하세요.';return}
+  save.disabled=true;status.textContent='저장 중…';
+  try{
+   const res=await api('customBoxSave',{id:item.id||'',value:remove?{remove:true}:{box:item}});
+   state.settings={...state.settings,customBoxes:res.boxes};contentVersion=res.contentVersion||contentVersion;
+   d.close();render();toast(remove?'박스를 삭제했습니다.':'박스를 저장했습니다.');
+  }catch(e){status.textContent=e.message;save.disabled=false}
+ }
+ d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+}
+function showCustomBoxes(root,rows,editing){
+ const anchors=new Map(rows.map(r=>[r.key,r.n]));const lastAfter=new Map();
+ for(const item of state.settings?.customBoxes||[]){
+  if(item.page!==customBoxPage())continue;
+  const node=el('div','ga-custom-box',item.text);
+  node.style.setProperty('background',item.background,'important');node.style.setProperty('color',item.color,'important');node.style.setProperty('font-size',item.size+'px','important');node.style.setProperty('border-radius',item.radius+'px','important');node.style.setProperty('padding',item.padding+'px','important');
+  const anchor=anchors.get(item.anchor);
+  if(anchor?.isConnected){
+   const base=item.where==='after'?lastAfter.get(item.anchor)||anchor:anchor;
+   if(item.where==='before')base.before(node);else {base.after(node);lastAfter.set(item.anchor,node)}
+  }else root.append(node);
+  if(editing){node.classList.add('ga-edit-target');node.title='추가한 박스 편집';node.onclick=e=>{e.stopPropagation();openCustomBoxEditor(item)}}
+ }
+}
+
 function placeGuideAppearanceEditor(root){
  if(role!=='admin'||!manage)guideAppearanceMode=false;
  const editing=role==='admin'&&manage&&guideAppearanceMode&&view==='all'&&!$('search').value.trim();
- for(const row of guideAppearanceCandidates(root)){
+ const appearanceRows=guideAppearanceCandidates(root);
+ for(const row of appearanceRows){
   applyGuideAppearance(row.n,state.settings?.guideAppearance?.[row.key],editing);
   if(editing){
    row.n.classList.add('ga-edit-target');row.n.title='클릭하여 글자 및 디자인 편집';
    row.n.addEventListener('click',e=>{if(e.target.closest('a,button,input,select'))return;if(e.target!==row.n&&e.target.closest('.ga-edit-target'))return;e.preventDefault();e.stopPropagation();openGuideAppearance(row)},true);
   }
  }
+ showCustomBoxes(root,appearanceRows,editing);
  if(role==='admin'&&manage&&view==='all'&&!$('search').value.trim()&&root.children.length){
   const toolbar=el('div','guide-appearance-toolbar');
   toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'색상 박스 또는 문단을 클릭하세요. 숨긴 문단도 이 모드에서 복구할 수 있습니다.':'카드·숫자·문구·목차의 글자와 배경, 여백까지 편집할 수 있습니다.'));
+  if(editing)toolbar.append(btn('＋ 새 박스 추가',()=>openCustomBoxEditor(),'primary'));
   root.prepend(toolbar);
  }
 }
