@@ -3794,7 +3794,7 @@ function organizeMbtiReading(root){
 
 
 let guideAppearanceMode=false;
-const guideAppearanceSelector='h1,h2,h3,h4,h5,h6,p,li,summary,.manual-major,.manual-chapter,.entry-title,.reading-paragraph,.hex-question,.cp-question,.ed-question,.dm-question,.tm-quote,.ch-quote,.fg-screening-check-heading,.fg-eligibility-section-title,[role="heading"]';
+const guideAppearanceSelector='h1,h2,h3,h4,h5,h6,p,li,summary,.manual-major,.manual-chapter,.entry-title,.reading-paragraph,.hex-question,.cp-question,.ed-question,.dm-question,.tm-quote,.ch-quote,.fg-screening-check-heading,.fg-eligibility-section-title,.bw-step,.bw-step>strong,.bw-step>div,.bw-card,.bw-card>h4,.bw-card>p,.bw-supp-card,.bw-supp-card>b,.bw-supp-card>p,[role="heading"]';
 function appearanceHash(value){
  let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36);
 }
@@ -3803,7 +3803,7 @@ function guideAppearanceCandidates(root){
  const seen=new Map(),out=[];
  const excluded='.materials,.actions,.quick-edit,.counsel-edit-tools,.guide-part-edit,.session-disclosure,.counsel-purpose-note,.hexaco-case-notice,.hex-warning,.bw-alert,.mbti-profile-context,.hex-profile-context,.life-balance-context,.guide-appearance-toolbar,.guide-appearance-dialog,nav,button,svg,table,form,[hidden]';
  for(const n of root.querySelectorAll(guideAppearanceSelector)){
-  if(n.closest(excluded)||n.querySelector('img,svg,video,iframe,button,input,textarea,select')||n.querySelector(guideAppearanceSelector))continue;
+  if(n.closest(excluded)||n.querySelector('img,svg,video,iframe,button,input,textarea,select')||(n.querySelector(guideAppearanceSelector)&&!n.matches('.bw-step,.bw-card,.bw-supp-card')))continue;
   const t=guideAppearanceText(n);if(!t)continue;
   const item=n.closest('.entry[id]');
   const stable=item?.id||n.closest('section[id],article[id],details[id]')?.id||('page:'+cat+':'+(guideTopicKey||sub||'all'));
@@ -3813,13 +3813,14 @@ function guideAppearanceCandidates(root){
   // Safety and attribution notices remain readable; the editor changes ordinary instructional text.
   // Every visible instructional heading and paragraph is style-editable, including
   // checkmark headings generated at render time. Persisted styles use stable text keys.
-  out.push({n,key,t});
+  out.push({n,key,t,isCard:n.matches('.bw-step,.bw-card,.bw-supp-card'),canEditText:!n.children.length||n.matches('.bw-step>strong,.bw-step>div,.bw-card>h4,.bw-card>p,.bw-supp-card>b,.bw-supp-card>p')});
  }
  return out;
 }
 function applyGuideAppearance(n,f,editing=false){
  if(!f)return;
  const set=(k,v)=>n.style.setProperty(k,v,'important');
+ if(typeof f.text==='string'&&!n.matches('.bw-step,.bw-card,.bw-supp-card')&&!n.querySelector('a,button,input,select,img,svg'))n.textContent=f.text;
  const styles={
  plain:{background:'transparent',color:'#243c31',size:19,weight:'400',padding:'0',border:'0'},
  title:{background:'#245445',color:'#ffffff',size:29,weight:'800',padding:'13px 16px',border:'0'},
@@ -3833,18 +3834,23 @@ function applyGuideAppearance(n,f,editing=false){
  if(f.weight!=='default')set('font-weight',f.weight==='bold'?'800':'400');
  if(f.color)set('color',f.color);
  if(f.background)set('background',f.background);
+ if(f.radius>0)set('border-radius',f.radius+'px');
+ if(f.space>0)set('padding',f.space+'px');
+ if(f.borderColor)set('border-color',f.borderColor);
  if(f.align!=='default')set('text-align',f.align);
  if(f.hidden){if(editing)n.classList.add('ga-hidden-preview');else set('display','none')}
 }
 function openGuideAppearance(row){
  if(role!=='admin'||!manage||!guideAppearanceMode)return;
  document.getElementById('guideAppearanceDialog')?.remove();
- const original={kind:'default',weight:'default',size:0,align:'default',background:'',color:'',hidden:false};
+ const original={kind:'default',weight:'default',size:0,align:'default',background:'',color:'',hidden:false,radius:0,space:0,borderColor:'',text:''};
  const f={...original,...state.settings?.guideAppearance?.[row.key]};
  const dialog=el('dialog','guide-appearance-dialog');dialog.id='guideAppearanceDialog';
  dialog.append(el('h3','','선택한 문단 서식 편집'));
  const preview=el('div','ga-preview',row.t);dialog.append(preview);
  const grid=el('div','ga-field-grid');dialog.append(grid);
+ if(row.canEditText){const editLabel=el('label','ga-field');editLabel.append(el('span','','표시할 글자'));const textArea=el('textarea');textArea.rows=3;textArea.maxLength=5000;textArea.value=typeof f.text==='string'&&f.text!==''?f.text:row.t;textArea.oninput=()=>{f.text=textArea.value;refresh()};editLabel.append(textArea);grid.append(editLabel)}
+ if(row.isCard){dialog.querySelector('h3').textContent='선택한 카드 디자인 편집'}
  function selectField(label,key,values){
   const box=el('label','ga-field');box.append(el('span','',label));const input=el('select');
   for(const [v,t] of values){const option=el('option','',t);option.value=String(v);input.append(option)}
@@ -3854,6 +3860,8 @@ function openGuideAppearance(row){
  selectField('글자 크기','size',[[0,'기존 크기'],...[14,16,18,19,20,21,22,24,26,28,30,32,34,36,38,40,44,48,52,56,60].map(v=>[v,v+'px'])]);
  selectField('글자 굵기','weight',[['default','기존 굵기'],['normal','보통'],['bold','굵게']]);
  selectField('정렬','align',[['default','기존 정렬'],['left','왼쪽'],['center','가운데'],['right','오른쪽']]);
+ selectField('모서리 둥글기','radius',[[0,'기존 크기'],...[0,4,8,12,16,20,28,36].filter(v=>v>0).map(v=>[v,v+'px'])]);
+ selectField('안쪽 여백','space',[[0,'기존 여백'],...[8,12,16,20,24,28,32,40].map(v=>[v,v+'px'])]);
  function colorField(label,key,defaultColor){
   const box=el('label','ga-field');box.append(el('span','',label));const row=el('div','ga-color-row'),input=el('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(f[key])?f[key]:defaultColor;
   input.oninput=()=>{f[key]=input.value;refresh()};
@@ -3861,14 +3869,14 @@ function openGuideAppearance(row){
   if(key==='background')row.append(btn('배경 없음',()=>{f[key]='transparent';refresh()}));
   box.append(row);grid.append(box)
  }
- colorField('글자색','color','#245445');colorField('배경색','background','#e2ece2');
+ colorField('글자색','color','#245445');colorField('배경색','background','#e2ece2');colorField('테두리색','borderColor','#c9d9cb');
  const hiddenLabel=el('label','ga-hide-option'),check=el('input');check.type='checkbox';check.checked=f.hidden;check.onchange=()=>{f.hidden=check.checked;refresh()};hiddenLabel.append(check,document.createTextNode('화면에서 숨기기 (원문 보존, 다시 표시 가능)'));dialog.append(hiddenLabel);
  const status=el('p','ga-save-status'),actions=el('div','ga-actions');dialog.append(status,actions);
  const computed=getComputedStyle(row.n);
  const initial={background:computed.backgroundColor,color:computed.color,fontSize:computed.fontSize,fontWeight:computed.fontWeight,textAlign:computed.textAlign};
  function refresh(){
   preview.removeAttribute('style');preview.classList.remove('ga-hidden-preview');
-  Object.assign(preview.style,initial);applyGuideAppearance(preview,f,true);
+  Object.assign(preview.style,initial);if(row.canEditText)preview.textContent=f.text||row.t;applyGuideAppearance(preview,f,true);
  }
  const save=btn('저장',()=>submit(false),'primary'),reset=btn('원래 서식으로 복구',()=>submit(true)),cancel=btn('취소',()=>dialog.close());
  actions.append(reset,cancel,save);
@@ -3889,13 +3897,13 @@ function placeGuideAppearanceEditor(root){
  for(const row of guideAppearanceCandidates(root)){
   applyGuideAppearance(row.n,state.settings?.guideAppearance?.[row.key],editing);
   if(editing){
-   row.n.classList.add('ga-edit-target');row.n.title='클릭하여 서식 편집';
-   row.n.addEventListener('click',e=>{if(e.target.closest('a,button,input,select'))return;e.preventDefault();e.stopPropagation();openGuideAppearance(row)},true);
+   row.n.classList.add('ga-edit-target');row.n.title='클릭하여 글자 및 디자인 편집';
+   row.n.addEventListener('click',e=>{if(e.target.closest('a,button,input,select'))return;if(e.target!==row.n&&e.target.closest('.ga-edit-target'))return;e.preventDefault();e.stopPropagation();openGuideAppearance(row)},true);
   }
  }
  if(role==='admin'&&manage&&view==='all'&&!$('search').value.trim()&&root.children.length){
   const toolbar=el('div','guide-appearance-toolbar');
-  toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'색상 박스 또는 문단을 클릭하세요. 숨긴 문단도 이 모드에서 복구할 수 있습니다.':'목차·글자 크기·굵기·배경색을 직접 바꿀 수 있습니다.'));
+  toolbar.append(btn(editing?'✓ 서식 편집 종료':'✎ 화면 서식 편집',()=>{guideAppearanceMode=!guideAppearanceMode;render()},'primary'),el('span','',editing?'색상 박스 또는 문단을 클릭하세요. 숨긴 문단도 이 모드에서 복구할 수 있습니다.':'카드·숫자·문구·목차의 글자와 배경, 여백까지 편집할 수 있습니다.'));
   root.prepend(toolbar);
  }
 }
