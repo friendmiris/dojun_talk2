@@ -454,6 +454,13 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  state.settings={...state.settings,hiddenPreventionOutline:next};
  const saved=await update(row,state);
  return res.json({ok:true,hiddenPreventionOutline:next,contentVersion:saved.version});
+}else if(a==='preventionOutlineOrderSave'){
+ const order=v.order;
+ const allowed=['dan','ip','dan:teacher','dan:premium','dan:empathy','dan:maker','ip:reason','ip:doctor','ip:rule','ip:situation','ip:words'];
+ if(!Array.isArray(order)||order.length!==allowed.length||new Set(order).size!==allowed.length||order.some(key=>!allowed.includes(key)))fail('목차 순서를 확인하세요.');
+ state.settings={...state.settings,preventionOutlineOrder:order};
+ const saved=await update(row,state);
+ return res.json({ok:true,order,contentVersion:saved.version});
 }else if(a==='preventionOutlineLabelSave'){
  const key=required(id,60);
  if(!/^(?:dan|ip)(?::(?:teacher|premium|empathy|maker|reason|doctor|rule|situation|words))?$/.test(key))fail('목차 항목을 확인하세요.');
