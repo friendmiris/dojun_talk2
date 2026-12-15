@@ -433,6 +433,15 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(boxes.length>300)fail('박스 개수가 너무 많습니다.');
  state.settings={...state.settings,customBoxes:boxes};
  const saved=await update(row,state);return res.json({ok:true,boxes,contentVersion:saved.version});
+}else if(a==='preventionOutlineLabelSave'){
+ const key=required(id,60);
+ if(!/^(?:dan|ip)(?::(?:teacher|premium|empathy|maker|reason|doctor|rule|situation|words))?$/.test(key))fail('목차 항목을 확인하세요.');
+ const label=required(v.label,80).trim();
+ const labels={...(state.settings?.preventionOutlineLabels||{})};
+ labels[key]=label;
+ state.settings={...state.settings,preventionOutlineLabels:labels};
+ const saved=await update(row,state);
+ return res.json({ok:true,labels,contentVersion:saved.version});
 }else if(a==='guideAppearanceSave'){
  const key=required(id,180);
  if(!/^ga:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}$/.test(key))fail('편집할 문단을 확인하세요.');
