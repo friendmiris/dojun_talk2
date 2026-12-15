@@ -5177,6 +5177,25 @@ function openSidebarInsertMenu(trigger,navigation,key){
  };
  setTimeout(()=>document.addEventListener('pointerdown',dismiss,true),0);
 }
+function relocatePreventionSidebarBoxes(root){
+ const boxes=(state.settings?.customBoxes||[]).filter(b=>b.page===customBoxPage()&&String(b.anchor||'').startsWith('fg-prevention-'));
+ for(const box of boxes){
+  const target=document.getElementById(box.anchor);
+  const node=[...root.querySelectorAll('[data-custom-box-id]')].find(n=>n.dataset.customBoxId===box.id);
+  if(!target||!node||!root.contains(target)||target.contains(node))continue;
+  if(box.where==='before')target.before(node);
+  else{
+   let previous=target;
+   for(const sibling of boxes){
+    if(sibling.id===box.id)break;
+    if(sibling.anchor!==box.anchor||sibling.where!=='after')continue;
+    const siblingNode=[...root.querySelectorAll('[data-custom-box-id]')].find(n=>n.dataset.customBoxId===sibling.id);
+    if(siblingNode&&siblingNode.parentElement===target.parentElement)previous=siblingNode;
+   }
+   previous.after(node);
+  }
+ }
+}
 function enableSidebarQuickInsert(){
  if(role!=='admin'||!manage||view!=='all'||!cat)return;
  const side=$('side'),holder=side.querySelector('.universal-outline-list');
@@ -5364,6 +5383,7 @@ render=function(){
   }
  }
  insertPreventionOutline(root);
+ relocatePreventionSidebarBoxes(root);
  placeGuideAppearanceEditor(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
  extendWorkspaceOutline();enableUniversalOutlineDrag();enableSidebarQuickInsert();syncWorkspaceOutline();
