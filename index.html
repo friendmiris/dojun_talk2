@@ -2808,7 +2808,7 @@ function renderChapterOverview(root,category,edit){
  if(guideFocus&&!guideTopicKey){const node=focusGuideNode();if(node)root.append(node)}
  if(edit)root.append(el('p','fg-home-small','기존 멘트와 첨부자료는 그대로 유지됩니다. 관리자 편집으로 내용을 수정할 수 있어요.'));
 }
-function render(){resetInlineMaterials();$('heading').hidden=false;$('count').hidden=false;let admin=role==='admin',edit=admin&&manage,q=$('search').value.trim().toLowerCase();if(!guideCategoryVisible(cat)){cat='';sub='';guideTopicKey='';guideFocus='';selectedEntry='';view='home'}if(view==='all'&&!q&&cat&&!sub&&!guideTopicKey&&guideKind(cat)==='bible'&&!guideMenuHidden(cat,'topic','bible')){guideTopicKey='bible';guideFocus='choice';expanded=true}$('brand').textContent=state.settings.brand;$('brandEdit').hidden=!edit;document.title=state.settings.brand||'FIELD GUIDE';$('heroTitle').textContent=state.settings.title;$('heroSubtitle').textContent=state.settings.subtitle;$('userStatus').textContent=admin?'관리자 계정':user.startsWith('device_')?'내 스크랩 자동 저장 중':user+' 님';$('adminLoginNav').hidden=admin;$('adminMode').hidden=!admin;$('adminMode').textContent=manage?'관리자 모드 종료':'관리자 모드';$('adminPanel').hidden=!edit;document.body.classList.toggle('editing',edit);$('expand').textContent=expanded?'모두 접기':'모두 펼치기';$('reviewBtn').textContent='승인 대기 '+state.proposals.filter(p=>p.status==='pending').length+'건';$('tabs').replaceChildren();visibleGuideCategories().forEach((c,i)=>{let wrap=el('div'),b=el('button','tab '+(view==='all'&&cat===c.id&&!q?'active':''));b.style.setProperty('--color',c.color);b.style.width='100%';b.append(el('strong','',/파악|만남/.test(c.name)?'파악용 멘트':/상담/.test(c.name)?'상담용 멘트':/따기/.test(c.name)?'따기용 멘트':/예방/.test(c.name)?'예방용 멘트':c.name));b.onclick=()=>{cat=c.id;sub='';selectedEntry='';guideFocus='';view='all';$('search').value='';guideTopicKey='';expanded=true;render()};wrap.append(b);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));wrap.append(a)}$('tabs').append(wrap)});let researchCard=el('button','tab research-tab '+(view==='research'?'active':''));researchCard.type='button';researchCard.append(el('strong','','AI 자료 검색'));researchCard.onclick=()=>{view='research';render()};$('tabs').append(researchCard);$('researchPanel').hidden=view!=='research';document.querySelector('#app .layout').classList.toggle('research-mode',view==='research');$('side').replaceChildren(el('h3','','FIELD GUIDE / 전체 목차'));const navigate=(c,s='',id='')=>{cat=c;sub=s;selectedEntry=id;guideFocus='';view='all';guideTopicKey='';$('search').value='';expanded=true;render();$('side').classList.remove('open');if(id)requestAnimationFrame(()=>document.getElementById('entry-'+id)?.scrollIntoView({block:'start',behavior:'instant'}));else scrollTopGuide();};$('side').append(btn('⌂ 사용 방법 · 홈',()=>{view='home';cat='';sub='';selectedEntry='';guideFocus='';guideTopicKey='';$('search').value='';render();$('side').classList.remove('open');scrollTopGuide()},'toc-major '+(view==='home'||(view==='all'&&!cat&&!q)?'active':'')));visibleGuideCategories().forEach((c,i)=>{let major=btn((isAdminOnlyPrevention(c)?'04. 예방':String(i+1).padStart(2,'0')+'  '+(guideKind(c.id)==='counsel'?'상담용 멘트':c.name)),()=>navigate(c.id),'toc-major '+(cat===c.id?'active':''));$('side').append(major);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));$('side').append(a)}if(cat!==c.id)return;
+function render(){resetInlineMaterials();$('heading').hidden=false;$('count').hidden=false;let admin=role==='admin',edit=admin&&manage,q=$('search').value.trim().toLowerCase();if(!guideCategoryVisible(cat)){cat='';sub='';guideTopicKey='';guideFocus='';selectedEntry='';view='home'}if(view==='all'&&!q&&cat&&!sub&&!guideTopicKey&&guideKind(cat)==='bible'&&!guideMenuHidden(cat,'topic','bible')){guideTopicKey='bible';guideFocus='choice';expanded=true}$('brand').textContent=state.settings.brand;$('brandEdit').hidden=!edit;document.title=state.settings.brand||'FIELD GUIDE';$('heroTitle').textContent=state.settings.title;$('heroSubtitle').textContent=state.settings.subtitle;$('userStatus').textContent=admin?'관리자 계정':user.startsWith('device_')?'내 스크랩 자동 저장 중':user+' 님';$('adminLoginNav').hidden=admin;$('adminMode').hidden=!admin;$('adminMode').textContent=manage?'관리자 모드 종료':'관리자 모드';$('adminPanel').hidden=!edit;document.body.classList.toggle('editing',edit);$('expand').textContent=expanded?'모두 접기':'모두 펼치기';$('reviewBtn').textContent='승인 대기 '+state.proposals.filter(p=>p.status==='pending').length+'건';$('tabs').replaceChildren();visibleGuideCategories().forEach((c,i)=>{let wrap=el('div'),b=el('button','tab '+(view==='all'&&cat===c.id&&!q?'active':''));b.style.setProperty('--color',c.color);b.style.width='100%';b.append(el('strong','',/파악|만남/.test(c.name)?'파악용 멘트':/상담/.test(c.name)?'상담용 멘트':/따기/.test(c.name)?'따기용 멘트':/예방/.test(c.name)?'예방용 멘트':c.name));b.onclick=()=>{cat=c.id;sub='';selectedEntry='';guideFocus='';view='all';$('search').value='';guideTopicKey='';expanded=true;render()};wrap.append(b);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));wrap.append(a)}$('tabs').append(wrap)});let researchCard=el('button','tab research-tab '+(view==='research'?'active':''));researchCard.type='button';researchCard.append(el('strong','','AI 자료 검색'));researchCard.onclick=()=>{view='research';render()};$('tabs').append(researchCard);$('researchPanel').hidden=view!=='research';document.querySelector('#app .layout').classList.toggle('research-mode',view==='research');$('side').replaceChildren(el('h3','','FIELD GUIDE / 전체 목차'));const navigate=(c,s='',id='')=>{cat=c;sub=s;selectedEntry=id;guideFocus='';view='all';guideTopicKey='';$('search').value='';expanded=true;render();$('side').classList.remove('open');if(id)requestAnimationFrame(()=>document.getElementById('entry-'+id)?.scrollIntoView({block:'start',behavior:'instant'}));else scrollTopGuide();};$('side').append(btn('⌂ 사용 방법 · 홈',()=>{view='home';cat='';sub='';selectedEntry='';guideFocus='';guideTopicKey='';$('search').value='';render();$('side').classList.remove('open');scrollTopGuide()},'toc-major '+(view==='home'||(view==='all'&&!cat&&!q)?'active':'')));visibleGuideCategories().forEach((c,i)=>{let major=btn((isAdminOnlyPrevention(c)?'04. 예방':String(i+1).padStart(2,'0')+'  '+(guideKind(c.id)==='counsel'?'상담용 멘트':c.name)),()=>navigate(c.id),'toc-major '+(cat===c.id?'active':''));major.dataset.outlineCategoryId=c.id;$('side').append(major);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));$('side').append(a)}if(cat!==c.id)return;
 if(isAdminOnlyPrevention(c)){appendPreventionOutlineNav(c.id);return;}
 
 const menuTopics=guideKind(c.id)==='parse'?[...guideTopicList(c.id)].sort((a,b)=>['first','meeting','counsel-points','mbti-parse','prospect'].indexOf(a.key)-['first','meeting','counsel-points','mbti-parse','prospect'].indexOf(b.key)):guideTopicList(c.id);
@@ -4814,7 +4814,8 @@ function extendWorkspaceOutline(){
   const anchorButton=current.get(anchorKey);const depth=anchorButton?Math.min(5,Number(anchorButton.dataset.workspaceDepth||0)+1):box.kind==='title'?0:box.kind==='section'?1:2;
   const button=markWorkspaceNav(btn(label,()=>workspaceOpenBox(box),'toc-item workspace-added-heading workspace-kind-'+(box.kind||'section')), 'custom:'+box.id,depth);
   // Preserve the saved custom formatting in the navigation as well as the body.
-  if(box.kind!=='plain'){
+  if(box.kind==='highlight')applyOutlineKind(button,'highlight',box.background==='#ffe08a',true);
+  else if(box.kind!=='plain'){
    if(/^#[0-9a-f]{6}$/i.test(box.background||''))button.style.setProperty('background',box.background,'important');
    if(/^#[0-9a-f]{6}$/i.test(box.color||''))button.style.setProperty('color',box.color,'important');
    button.style.setProperty('font-weight','800','important');
@@ -5203,6 +5204,83 @@ function relocatePreventionSidebarBoxes(root){
   }
  }
 }
+function outlineStyleKey(categoryId,key){return 'ga:'+appearanceHash('outline:'+categoryId)+':'+appearanceHash(key)+':0'}
+function applyOutlineKind(node,kind,strong=false,sidebar=true){
+ if(!node||kind==='default')return;
+ const styles=sidebar?{
+  title:['#315c4d','#ffffff','800','1px solid #86aa94'],
+  section:['#31594a','#e9f2e9','800','1px solid #698e7b'],
+  minor:['transparent','#e4f1e6','700','0'],
+  plain:['transparent','#e4f1e6','500','0'],
+  highlight:[strong?'#ffe08a':'linear-gradient(transparent 43%,rgba(232,183,65,.27) 43%,rgba(232,183,65,.27) 94%,transparent 94%)',strong?'#332e1c':'#ffe49b','800','0']
+ }:{
+  title:['#245445','#ffffff','800','0'],section:['#e2ece2','#245445','800','0'],
+  minor:['transparent','#315b45','700','0'],plain:['transparent','#243c31','500','0'],
+  highlight:[strong?'#ffe08a':'linear-gradient(transparent 43%,#ffe6a0 43%,#ffe6a0 94%,transparent 94%)','#74551b','800','0']
+ };
+ const style=styles[kind];if(!style)return;
+ for(const [prop,value] of [['background',style[0]],['color',style[1]],['font-weight',style[2]],['border',style[3]],['box-shadow','none']])node.style.setProperty(prop,value,'important');
+}
+function applyOutlineBodyStyle(key,label,format){
+ const root=$('entries'),targets=[];
+ const id=key.slice(key.indexOf(':')+1);
+ if(['item:','meeting:','point:','bible:'].some(p=>key.startsWith(p))){
+  const node=document.getElementById('entry-'+id)||document.getElementById('bible-section-'+id);
+  if(node&&root.contains(node)){const heading=node.querySelector(':scope > summary .entry-title,:scope > h2,:scope > h3,:scope > h4');if(heading)targets.push(heading)}
+ }
+ if(key.startsWith('prevention:')){
+  const node=document.getElementById('fg-prevention-'+id.replace(/:/g,'-'));if(node&&root.contains(node))targets.push(node.querySelector('h2,h3,h4')||node);
+ }
+ const normalize=v=>String(v||'').replace(/\s+/g,'').trim();
+ for(const n of root.querySelectorAll('.fg-parse-secondary-button,.fg-parse-primary-button,.fg-parse-link,.bible-major-card,.bible-overview-minor,.fg-chip,.manual-major,.manual-chapter,.fg-prevention-overview-major,.fg-prevention-overview-section,.fg-prevention-overview-minor')){
+  const own=n.cloneNode(true);own.querySelectorAll('small').forEach(x=>x.remove());if(normalize(own.textContent)===normalize(label))targets.push(n);
+ }
+ for(const n of new Set(targets))applyOutlineKind(n,format.kind,format.background==='#ffe08a',false);
+}
+function openOutlineStylePicker(nav,categoryId,key){
+ if(role!=='admin'||!manage)return;
+ document.getElementById('outlineStyleDialog')?.remove();
+ const custom=key.startsWith('custom:')?(state.settings?.customBoxes||[]).find(x=>x.id===key.slice(7)):null;
+ const id=outlineStyleKey(categoryId,key),previous=state.settings?.guideAppearance?.[id];
+ const d=el('dialog','guide-appearance-dialog');d.id='outlineStyleDialog';
+ d.append(el('h3','','목차 서식 변경'),el('p','',nav.textContent.trim()));
+ const choices=el('div','ga-field-grid');
+ const types=[['title','대목차 · 진한 네모박스',false],['section','중목차 · 연한 네모박스',false],['minor','소목차',false],['highlight','형광펜 · 은은하게',false],['highlight','형광펜 · 진하게',true],['plain','일반 글씨',false]];
+ function save(kind,strong){
+  if(custom){
+   if(custom.id.startsWith('pending-')){toast('저장 중인 목차입니다.');return}
+   const palettes={title:['#245445','#ffffff'],section:['#e2ece2','#245445'],minor:['#f0f4ee','#315b45'],highlight:[strong?'#ffe08a':'#fff0a8','#332e1c'],plain:['#ffffff','#243c31']};
+   const [background,color]=palettes[kind];const box={...custom,kind,background,color};
+   state.settings={...state.settings,customBoxes:state.settings.customBoxes.map(x=>x.id===box.id?box:x)};
+   d.close();render();void queueFastAppearanceSave('customBoxSave',{id:box.id,value:{box}},res=>{contentVersion=res.contentVersion||contentVersion;toast('목차와 본문 서식을 저장했습니다.')});
+  }else{
+   const format={kind,weight:'default',hidden:false,size:0,align:'default',background:strong?'#ffe08a':'',color:'',radius:0,space:0,borderColor:'',borderWidth:0,text:''};
+   const appearance={...(state.settings?.guideAppearance||{})};if(kind==='default')delete appearance[id];else appearance[id]=format;
+   state.settings={...state.settings,guideAppearance:appearance};d.close();render();
+   void queueFastAppearanceSave('guideAppearanceSave',{id,value:kind==='default'?{reset:true}:{format}},res=>{contentVersion=res.contentVersion||contentVersion;toast('목차 서식을 저장했습니다.')});
+  }
+ }
+ for(const [kind,title,strong] of types){const choice=btn(title,()=>save(kind,strong));choice.style.padding='12px';choice.style.textAlign='left';applyOutlineKind(choice,kind,strong,false);choices.append(choice)}
+ d.append(choices);
+ const actions=el('div','ga-actions');actions.append(btn('본문 보기',()=>{d.close();nav.click()},'primary'));
+ if(custom)actions.append(btn('상세 편집',()=>{d.close();openCustomBoxEditor(custom)}));else if(previous)actions.append(btn('기존 서식 복구',()=>save('default',false)));
+ actions.append(btn('취소',()=>d.close()));d.append(actions);
+ d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+}
+function enableOutlineStyleEditing(root){
+ const side=$('side');
+ const controls=[...side.querySelectorAll('button[data-workspace-key]')].map(nav=>({nav,key:nav.dataset.workspaceKey,categoryId:cat}));
+ for(const nav of side.querySelectorAll('button[data-outline-category-id]'))controls.push({nav,key:'category:'+nav.dataset.outlineCategoryId,categoryId:nav.dataset.outlineCategoryId});
+ for(const {nav,key,categoryId} of controls){
+  if(!key||!categoryId)continue;
+  const format=state.settings?.guideAppearance?.[outlineStyleKey(categoryId,key)];
+  if(format){applyOutlineKind(nav,format.kind,format.background==='#ffe08a');if(categoryId===cat)applyOutlineBodyStyle(key,nav.textContent,format)}
+  if(role==='admin'&&manage){
+   nav.title='클릭: 목차 서식 변경 · 드래그: 위치 이동';
+   nav.addEventListener('click',event=>{if(!event.isTrusted)return;event.preventDefault();event.stopImmediatePropagation();openOutlineStylePicker(nav,categoryId,key)},true);
+  }
+ }
+}
 function enableSidebarQuickInsert(){
  if(role!=='admin'||!manage||view!=='all'||!cat)return;
  const side=$('side'),holder=side.querySelector('.universal-outline-list');
@@ -5393,7 +5471,7 @@ render=function(){
  placeGuideAppearanceEditor(root);
  relocatePreventionSidebarBoxes(root);
  if(view==='all'&&guideTopicKey==='bible')for(const [key] of bibleSections){if(guideMenuHidden(cat,'bible',key)){const section=root.querySelector('#bible-section-'+key);if(section)section.hidden=true}}
- extendWorkspaceOutline();enableUniversalOutlineDrag();enableSidebarQuickInsert();syncWorkspaceOutline();
+ extendWorkspaceOutline();enableUniversalOutlineDrag();enableSidebarQuickInsert();enableOutlineStyleEditing(root);syncWorkspaceOutline();
 };
 
 $('gateForm').hidden=true;$('accountForm').hidden=true;$('adminForm').hidden=true;$('loginDesc').textContent='로그인 상태를 확인하고 있습니다…';try{let r=await api('status');if(['user','admin'].includes(r.role))await load();else loginStage('gate')}catch(e){loginStage('gate');$('loginError').textContent=e.message}finally{loginReady=true}
