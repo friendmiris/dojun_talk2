@@ -2690,11 +2690,11 @@ function appendMeetingChildren(root,categoryId){
  let numberedStarted=false;
  for(const group of groups){
   if(guideMenuHidden(categoryId,'meeting',group.ids[0]))continue;
-  if(!numberedStarted){numberedStarted=true;wrap.prepend(el('div','fg-meeting-group-divider','주결경 스고이신'))}
+  if(!numberedStarted){numberedStarted=true;wrap.prepend(markWorkspaceNav(btn('주결경 스고이신',()=>guideSetTopic(categoryId,'meeting'),'toc-item fg-meeting-group-divider'),'topic:meeting-group',1))}
   const label=guideMenuDisplayName(categoryId,'meeting',group.ids[0],String(group.name||'').replace(/^\s*🌸\s*/u,'').trim());
   const b=btn(label,()=>{guideSetTopic(categoryId,'meeting');requestAnimationFrame(()=>document.getElementById('entry-'+group.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'toc-item fg-meeting-child'+(group.featured?' fg-meeting-featured':''));
   b.title=label;b.dataset.entryId=group.ids[0];b.dataset.meetingIds=JSON.stringify(group.ids);
-  appendManagedMenu(wrap,b,categoryId,'meeting',group.ids[0],label);
+  appendManagedMenu(wrap,b,categoryId,'meeting',group.ids[0],label);b.dataset.workspaceDepth='2';
  }
  root.append(wrap);
 }
@@ -4800,16 +4800,17 @@ function extendWorkspaceOutline(){
  // plain text and highlights remain formatting, not navigation.
  for(const box of state.settings?.customBoxes||[]){
   const [categoryId,chapterId='',topic='']=String(box.page||'').split('|');
-  if(categoryId!==cat||!['title','section','minor'].includes(box.kind||'section')||current.has('custom:'+box.id))continue;
+  if(categoryId!==cat||!['title','section','minor','highlight','plain'].includes(box.kind||'section')||current.has('custom:'+box.id))continue;
   const parent=chapterId?'chapter:'+chapterId:topic&&topic!=='bible'?'topic:'+topic:'';
   const customParent=current.get('custom:'+box.anchor);
-  const anchorKey=customParent?'custom:'+box.anchor:parent;
+  const entryParent=String(box.anchor||'').startsWith('entry-')?[...current.keys()].find(k=>['item:','meeting:','point:','bible:'].some(prefix=>k===prefix+box.anchor.slice(6))):'';
+  const anchorKey=customParent?'custom:'+box.anchor:entryParent||parent;
   // If a fixed parent was intentionally removed, do not expose it through a new shortcut.
   if(topic&&topic!=='bible'&&guideMenuHidden(cat,'topic',topic))continue;
   const label=String(box.text||'').trim().split(/\n/)[0];if(!label)continue;
-  const depth=box.kind==='title'?0:box.kind==='section'?1:2;
+  const anchorButton=current.get(anchorKey);const depth=anchorButton?Math.min(5,Number(anchorButton.dataset.workspaceDepth||0)+1):box.kind==='title'?0:box.kind==='section'?1:2;
   const button=markWorkspaceNav(btn(label,()=>workspaceOpenBox(box),'toc-item workspace-added-heading'), 'custom:'+box.id,depth);
-  const group=containerFor(anchorKey||'custom-root');group.append(button);current.set('custom:'+box.id,button);
+  button.dataset.explicitOutlineParent=anchorKey||'';const group=containerFor(anchorKey||'custom-root');if(role==='admin'&&manage){const row=el('div','subrow admin-chapter-row admin-virtual-row admin-with-edit');row.append(button,btn('편집',()=>openCustomBoxEditor(box),'chapter-edit-button'));group.append(row)}else group.append(button);current.set('custom:'+box.id,button);
  }
  // Saved subchapters linked to a built-in heading use the same outline on every view.
  // Iterate until nested children are attached (or their parent is absent).
@@ -4975,19 +4976,22 @@ function outlineSortRows(){
   stack.push(entry);
  }
  const byKey=new Map(entries.map(entry=>[entry.key,entry]));
+ const order=state.settings?.universalOutlineOrder?.[cat]||[];
+ const depthOverrides=new Map();for(const token of order){const m=token.match(/^custom:layout:(\d):(.+)$/);if(m)depthOverrides.set(m[2],Number(m[1]))}
+ const savedStack=[];for(const key of order){const item=byKey.get(key);if(!item||!depthOverrides.has(key))continue;const depth=depthOverrides.get(key);while(savedStack.length&&savedStack.at(-1).depth>=depth)savedStack.pop();item.parent=savedStack.at(-1)?.key||'';item.depth=depth;savedStack.push(item)}
+ for(const entry of entries){if(!depthOverrides.has(entry.key)&&entry.button.dataset.explicitOutlineParent!==undefined)entry.parent=entry.button.dataset.explicitOutlineParent;}
  const roots=[];
  for(const entry of entries){
   const parent=byKey.get(entry.parent);
   if(parent&&parent!==entry)parent.children.push(entry);
   else roots.push(entry);
  }
- const order=state.settings?.universalOutlineOrder?.[cat]||[];
  const rank=new Map(order.map((key,index)=>[key,index]));
- function flatten(nodes,output){
+ function flatten(nodes,output,depth=0,visited=new Set()){
   nodes.sort((a,b)=>(rank.get(a.key)??Number.MAX_SAFE_INTEGER)-(rank.get(b.key)??Number.MAX_SAFE_INTEGER)||a.originalIndex-b.originalIndex);
-  for(const item of nodes){output.push(item);flatten(item.children,output)}
+  for(const item of nodes){if(visited.has(item.key))continue;visited.add(item.key);item.depth=depth;output.push(item);flatten(item.children,output,depth+1,visited)}
  }
- const arranged=[];flatten(roots,arranged);
+ const arranged=[];flatten(roots,arranged);for(const entry of entries)if(!arranged.includes(entry)){entry.parent='';flatten([entry],arranged,0,new Set(arranged.map(x=>x.key)))}
  const holder=el('div','universal-outline-list');
  holder.dataset.categoryId=cat;
  for(const entry of arranged){
@@ -5026,7 +5030,7 @@ function enableUniversalOutlineDrag(){
    if(!handle)continue;
    handle.draggable=true;
    handle.classList.add('universal-drag-handle');
-   handle.title='마우스로 잡고 다른 목차 위치로 이동';
+   handle.title='위·아래 가장자리에 놓으면 같은 단계, 가운데에 놓으면 하위 목차로 이동';
    handle.addEventListener('dragstart',event=>{
     universalDragSource=row.dataset.outlineKey;
     event.dataTransfer.effectAllowed='move';
@@ -5055,31 +5059,24 @@ function enableUniversalOutlineDrag(){
     // Dragging a middle heading must also carry all of its descendants.
     const sourceDepth=Number(source.dataset.outlineDepth);
     const targetDepth=Number(row.dataset.outlineDepth);
-    if(sourceDepth!==targetDepth||source.dataset.outlineParent!==row.dataset.outlineParent){
-     universalDragSource='';
-     toast('같은 단계의 목차끼리 이동할 수 있습니다. 하위 목차는 함께 따라갑니다.');
-     return;
-    }
+    const rect=row.getBoundingClientRect();const ratio=(event.clientY-rect.top)/Math.max(1,rect.height);const inside=ratio>=.3&&ratio<=.7;const before=ratio<.3;const newDepth=inside?targetDepth+1:targetDepth;
     const moving=[source];
     for(let i=sourceIndex+1;i<nodes.length;i++){
      if(Number(nodes[i].dataset.outlineDepth)<=sourceDepth)break;
      moving.push(nodes[i]);
     }
     if(moving.includes(row))return;
+    if(newDepth+Math.max(...moving.map(n=>Number(n.dataset.outlineDepth)-sourceDepth))>5){toast('목차는 최대 6단계까지 이동할 수 있습니다.');return}
     const fragment=document.createDocumentFragment();
-    for(const child of moving)fragment.append(child);
-    if(sourceIndex<targetIndex){
-     let end=targetIndex;
-     while(end+1<nodes.length&&Number(nodes[end+1].dataset.outlineDepth)>targetDepth)end++;
-     nodes[end].after(fragment);
-    }else row.before(fragment);
+    for(const child of moving){const depth=Number(child.dataset.outlineDepth)-sourceDepth+newDepth;child.dataset.outlineDepth=String(depth);child.style.setProperty('--outline-indent',depth*10+'px');fragment.append(child)}
+    if(inside||before){if(inside)row.after(fragment);else row.before(fragment)}else{let end=targetIndex;while(end+1<nodes.length&&Number(nodes[end+1].dataset.outlineDepth)>targetDepth&&!moving.includes(nodes[end+1]))end++;nodes[end].after(fragment)}
     universalDragSource='';
     const previous=(state.settings?.universalOutlineOrder?.[cat]||[]).slice();
-    const next=[...holder.querySelectorAll(':scope > .universal-outline-entry')].map(n=>n.dataset.outlineKey);
+    const orderedRows=[...holder.querySelectorAll(':scope > .universal-outline-entry')];const next=[...orderedRows.map(n=>n.dataset.outlineKey),...orderedRows.map(n=>'custom:layout:'+n.dataset.outlineDepth+':'+n.dataset.outlineKey)];
     const categoryId=cat;
     state.settings={...state.settings,universalOutlineOrder:{...(state.settings?.universalOutlineOrder||{}),[categoryId]:next}};
     toast('목차 이동 적용 · 자동 저장 중');
-    void saveUniversalOutline(categoryId,next,previous);
+    render();void saveUniversalOutline(categoryId,next,previous);
    });
   }
  }
