@@ -2301,7 +2301,7 @@ function insertPreventionOutline(root){
  if(view!=='all'||!cat||!isAdminOnlyPrevention((state.categories||[]).find(c=>c.id===cat))||$('search').value.trim())return;
  // Attach navigation IDs to headings containing the actual saved content.
  // Never append an extra outline at the end of a chapter.
- const normalize=text=>String(text||'').replace(/\\s+/g,'').replace(/[·･ㆍ._:：~—–\\-]/g,'').toLowerCase();
+ const normalize=text=>String(text||'').replace(/\s+/g,'').replace(/[·･ㆍ._:：~—–\\-]/g,'').toLowerCase();
  const patterns={
   teacher:/교사|상담가.*먼저|먼저.*치기/,
   premium:/명품|짝퉁/,
@@ -2311,7 +2311,7 @@ function insertPreventionOutline(root){
   doctor:/의사.*환자|환자.*의사/,
   rule:/rule|규칙/,
   situation:/상황적/,
-  words:/^(?:3[.)．]?\\s*)?말(?:\\s|$|하기|로|씀)/
+  words:/^(?:3[.)．]?\s*)?말(?:\s|$|하기|로|씀)/
  };
  for(const group of preventionOutlineGroups){
   const chapter=preventionChapter(cat,group);
