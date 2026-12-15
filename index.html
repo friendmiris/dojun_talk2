@@ -2088,9 +2088,9 @@ function renderWelcomeScreen(root){
  const welcome=el('section','fg-welcome');
  const cards=el('div','fg-home-grid');
  for(const [label,description,pattern] of [
- ['파악','첫 만남 · 상황 · 반응별 파악 멘트','파악|만남'],
- ['상담용 멘트','성격검사 · 상담 흐름 · 상담 기법','상담'],
- ['따기','성경 관련 밭갈이 멘트','따기']]){
+ ['01. 파악','첫 만남 · 상황 · 반응별 파악 멘트','파악|만남'],
+ ['02. 상담용 멘트','성격검사 · 상담 흐름 · 상담 기법','상담'],
+ ['03. 따기','성경 관련 밭갈이 멘트','따기']]){
   const target=state.categories.find(c=>new RegExp(pattern).test(c.name));
   if(target)cards.append(homeCategory(label,description,()=>{cat=target.id;sub='';view='all';guideFocus='';render()}));
  }
