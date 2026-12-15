@@ -428,6 +428,7 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
   await update(target,{...p,lockSalt,lockHash:password?hash(password,lockSalt):'',lockFailures:0,lockUntil:0});
   return res.json({ok:true});
  }
+ if(a==='qaDelete'){if(!qaAdmin)fail('관리자 모드에서만 질문을 삭제할 수 있습니다.',403);const id=required(b.id,100);if(!/^qa:[a-f0-9-]{36}$/.test(id))fail('질문을 확인하세요.');const deleted=await db('DELETE',filter(id));if(!deleted.length)fail('이미 삭제되었거나 질문이 없습니다.',404);return res.json({ok:true});}
  if(a==='qaAnswer'){if(!qaAdmin)fail('관리자 모드에서만 답변할 수 있습니다.',403);let id=required(b.id,100);if(!/^qa:[a-f0-9-]{36}$/.test(id))fail('질문을 확인하세요.');let target=await get(id);if(!target)fail('질문이 없습니다.',404);await update(target,{...target.payload,answer:required(b.answer,6000),answeredAt:Date.now()});return res.json({ok:true})}
  if(['previewPage','previewInfo','previewSave','previewFinish'].includes(a)){
  const id=required(b.id,100);if(!/^[a-f0-9-]{36}$/.test(id))fail('첨부자료를 확인하세요.');
