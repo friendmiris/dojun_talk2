@@ -581,6 +581,17 @@
  #app #entries .entry h3.fg-screening-check-heading,
  #app #entries .entry p.fg-screening-check-heading {font-size:28px!important;min-height:64px!important;padding:17px 18px!important}
 }
+
+#brainwaveGuide .bw-live-diagram{padding:18px!important;background:#fff!important}
+#brainwaveGuide .bw-edit-bars{background:#f8faf5;padding:24px 22px;border-radius:9px}
+#brainwaveGuide .bw-edit-bar-row+.bw-edit-bar-row{margin-top:23px}
+#brainwaveGuide .bw-edit-bar-title{display:block;font-size:20px;color:#24543f;font-weight:850;margin-bottom:12px;line-height:1.5}
+#brainwaveGuide .bw-edit-bar-track{height:22px;border-radius:99px;overflow:hidden}
+#brainwaveGuide .bw-edit-bar-fill{height:100%;border-radius:99px;transition:width .15s}
+#brainwaveGuide .bw-live-diagram .bw-edit-caption{font-size:16px!important;line-height:1.7!important;text-align:center!important;margin:14px 0 2px!important;color:#536457!important}
+#brainwaveGuide .bw-live-diagram.ga-edit-target{outline:3px dashed #68a383;cursor:pointer}
+#brainwaveGuide .bw-live-diagram.ga-edit-target:hover{background:#f1faf4!important}
+@media(max-width:650px){#brainwaveGuide .bw-edit-bars{padding:16px 12px}#brainwaveGuide .bw-edit-bar-title{font-size:18px}}
 </style><style>.mbti-type-menu{margin:12px 0 22px;padding:18px;border:1px solid #d5ded3;background:#f7faf5;border-radius:14px}.mbti-menu-title{font-size:22px;color:#153d34}.mbti-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mbti-type-btn{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #c9d7c9;border-radius:9px;background:#fff;color:#153d34;font-size:19px;font-weight:800;padding:10px 4px;white-space:normal;cursor:pointer}.mbti-type-btn small{font-size:16px;font-weight:750;color:#263f35;line-height:1.5;text-align:center}.mbti-type-btn[data-group="NT"]{background:#f0ebf7}.mbti-type-btn[data-group="NF"]{background:#eaf4e7}.mbti-type-btn[data-group="ST"]{background:#edf3f7}.mbti-type-btn[data-group="SF"]{background:#fbf1e4}.mbti-type-btn:hover,.mbti-type-btn:focus-visible{outline:2px solid #537963;outline-offset:2px}@media(max-width:600px){.mbti-type-menu{padding:12px}.mbti-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mbti-type-btn{font-size:18px;min-height:77px;padding:9px 7px}.mbti-type-btn small{font-size:13px;font-weight:750;line-height:1.4}}
 /* Counseling Library 2026 */
 .library-head{background:#f3f8f2;border:1px solid #d5e5d8;border-radius:14px;padding:20px;margin:0 0 18px}.library-head h3{font-size:26px;font-weight:900;color:#24533d;margin:0 0 8px}.library-head p{line-height:1.8;font-size:15px;color:#586e60;margin:4px 0}.library-find{display:block;width:100%;font-size:17px;padding:13px;border:1px solid #b5d0bc;border-radius:10px;margin:12px 0 18px}.library-upload-alert{background:#faf5e6;border-left:4px solid #bd9c59;padding:14px 18px;font-size:14px;line-height:1.85;margin:14px 0}.library-needed{border:1px solid #e4d9bc;border-radius:11px;padding:15px;margin:10px 0 19px}.library-needed summary{cursor:pointer;font-weight:850;color:#61512f}.library-needed li{line-height:1.75;word-break:break-all}.materials:has(.library-resource) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materials:has(.library-resource)>.chapter-label,.materials:has(.library-resource)>input,.materials:has(.library-resource)>button{grid-column:1/-1}.library-resource{border:1px solid #d7e4d9!important;border-radius:13px!important;background:white!important;padding:16px!important;min-width:0;display:flex;flex-direction:column;gap:9px}.library-resource strong{font-size:18px;color:#22533c;overflow-wrap:anywhere;line-height:1.5}.library-resource .library-thumb{width:100%;max-height:230px;object-fit:contain;object-position:top;border:1px solid #dfe9df;background:#f7faf6;border-radius:8px;cursor:pointer}.library-resource .actions{display:flex;flex-wrap:wrap;gap:6px}.library-resource .muted{font-size:13px}.library-hint{font-size:13px;line-height:1.7;color:#657366}.library-sheet{max-height:57vh;overflow:auto}.library-sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.library-sheet td,.library-sheet th{border:1px solid #d1e1d4;padding:7px 10px;max-width:320px;white-space:pre-wrap;word-break:break-word}.library-sheet th{background:#e9f2e8}.library-sheet .actions{margin-bottom:11px}@media(max-width:780px){.materials:has(.library-resource){grid-template-columns:1fr}}
@@ -1426,6 +1437,82 @@ function counselingProcessNodeOriginal(){
 
 function brainwaveGuideVisible(q=''){return view==='all'&&!sub&&(!cat||cat===teacherMissionCategory())&&(!q||'뇌파 상담 EEG 검사 세팅 브레인 테스트 집중력 검사 리듬 좌뇌 우뇌'.includes(q))}
 
+
+function brainwaveEditableComparison(){
+ const key='ga:'+appearanceHash('brainwave-comparison')+':'+appearanceHash('longterm-sprint-bars')+':0';
+ const defaults={topTitle:'평소 활용 · 지구력 비유',bottomTitle:'과제 수행 · 스프린트 비유',topPercent:82,bottomPercent:56,topColor:'#5f9275',bottomColor:'#b7a064',trackColor:'#dceade',caption:'점수 데이터가 아니라 개념을 설명하기 위한 도식입니다.'};
+ let saved={};
+ try{saved=JSON.parse(state.settings?.guideAppearance?.[key]?.text||'{}')}catch(e){}
+ const cfg={...defaults,...saved};
+ const figure=el('figure','bw-supp-diagram bw-live-diagram');
+ const panel=el('div','bw-edit-bars');
+ function bar(title,value,color){
+  const row=el('div','bw-edit-bar-row');
+  row.append(el('strong','bw-edit-bar-title',title));
+  const track=el('div','bw-edit-bar-track');
+  track.style.background=cfg.trackColor;
+  const fill=el('div','bw-edit-bar-fill');
+  fill.style.background=color;
+  fill.style.width=Math.max(0,Math.min(100,Number(value)||0))+'%';
+  track.append(fill);row.append(track);return row;
+ }
+ panel.append(bar(cfg.topTitle,cfg.topPercent,cfg.topColor),bar(cfg.bottomTitle,cfg.bottomPercent,cfg.bottomColor));
+ figure.append(panel,el('figcaption','bw-edit-caption',cfg.caption));
+ const editing=role==='admin'&&manage&&guideAppearanceMode&&view==='all'&&!$('search').value.trim();
+ if(editing){
+  figure.classList.add('ga-edit-target');
+  figure.title='클릭하여 그래프와 문구 편집';
+  figure.tabIndex=0;
+  figure.setAttribute('role','button');
+  figure.addEventListener('click',()=>openBrainwaveComparisonEditor(key,cfg,defaults));
+  figure.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBrainwaveComparisonEditor(key,cfg,defaults)}});
+ }
+ return figure;
+}
+function openBrainwaveComparisonEditor(key,config,defaults){
+ if(role!=='admin'||!manage||!guideAppearanceMode)return;
+ document.getElementById('brainwaveComparisonDialog')?.remove();
+ const draft={...config};
+ const dialog=el('dialog','guide-appearance-dialog');
+ dialog.id='brainwaveComparisonDialog';
+ dialog.append(el('h3','','막대 그래프 · 설명 문구 편집'),el('p','','막대 길이는 설명용 비율이며 검사 결과가 아닙니다.'));
+ const grid=el('div','ga-field-grid');dialog.append(grid);
+ function field(label,key,type){
+  const wrap=el('label','ga-field');wrap.append(el('span','',label));
+  const input=el('input');input.type=type;input.value=draft[key];
+  if(type==='number'){input.min=0;input.max=100;input.step=1;}
+  input.oninput=()=>{draft[key]=type==='number'?Math.max(0,Math.min(100,Number(input.value)||0)):input.value};
+  wrap.append(input);grid.append(wrap);
+ }
+ field('첫 번째 그래프 제목','topTitle','text');
+ field('첫 번째 막대 길이 (0~100%)','topPercent','number');
+ field('첫 번째 막대 색상','topColor','color');
+ field('두 번째 그래프 제목','bottomTitle','text');
+ field('두 번째 막대 길이 (0~100%)','bottomPercent','number');
+ field('두 번째 막대 색상','bottomColor','color');
+ field('막대 배경색','trackColor','color');
+ const captionLabel=el('label','ga-field');captionLabel.append(el('span','','그래프 아래 안내 문구'));
+ const captionField=el('textarea');captionField.rows=3;captionField.value=draft.caption;
+ captionField.oninput=()=>{draft.caption=captionField.value};captionLabel.append(captionField);grid.append(captionLabel);
+ const status=el('p','ga-save-status'),actions=el('div','ga-actions');dialog.append(status,actions);
+ const cancel=btn('취소',()=>dialog.close()),reset=btn('기본값으로 복구',()=>save(true)),saveButton=btn('저장',()=>save(false),'primary');
+ actions.append(reset,cancel,saveButton);
+ async function save(restore){
+  const value=restore?defaults:draft;
+  if(!value.topTitle.trim()||!value.bottomTitle.trim()){status.textContent='그래프 제목을 입력해 주세요.';return}
+  reset.disabled=saveButton.disabled=true;status.textContent='저장 중…';
+  try{
+   const format={kind:'default',weight:'default',size:0,align:'default',background:'',color:'',hidden:false,radius:0,space:0,borderColor:'',text:JSON.stringify(value)};
+   const result=await api('guideAppearanceSave',{id:key,value:{format}});
+   state.settings={...state.settings,guideAppearance:result.appearance};
+   contentVersion=result.contentVersion||contentVersion;
+   dialog.close();render();toast(restore?'그래프 기본값으로 복구했습니다.':'그래프를 저장했습니다.');
+  }catch(e){status.textContent=e.message;reset.disabled=saveButton.disabled=false}
+ }
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);dialog.showModal();
+}
+
 function brainwaveHwpSupplement(kind){
  const box=el('section','bw-supp');
  const title=text=>box.append(el('h4','bw-supp-title',text));
@@ -1439,7 +1526,7 @@ function brainwaveHwpSupplement(kind){
   title('두뇌활용지표와 Brain Test의 차이');
   rich('HWP에서는 <mark>두뇌활용지표를 일상적인 두뇌 기능의 활용 효율</mark>, <mark>Brain Test를 특정 과제 수행 중 나온 점수</mark>로 구분합니다.');
   cards([['두뇌활용지표 · 지구력에 비유','평소 상태·오래 달리기와 같이 지속적인 기능을 살펴보는 개념으로 설명합니다.'],['Brain Test · 단거리 달리기에 비유','스프린트처럼 짧은 시간 집중해 문제를 해결하는 과제 점수로 설명합니다.']]);
-  const fig=el('figure','bw-supp-diagram');fig.innerHTML='<svg viewBox="0 0 690 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="장기적인 지구력과 단기 스프린트 점수 비유"><rect width="690" height="190" rx="11" fill="#f8faf5"/><g font-family="sans-serif"><text x="24" y="35" font-size="19" font-weight="800" fill="#2a5742">평소 활용 · 지구력 비유</text><text x="24" y="125" font-size="19" font-weight="800" fill="#2a5742">과제 수행 · 스프린트 비유</text></g><rect x="24" y="49" width="635" height="23" rx="11" fill="#dceade"/><rect x="24" y="49" width="522" height="23" rx="11" fill="#5f9275"/><rect x="24" y="139" width="635" height="23" rx="11" fill="#dceade"/><rect x="24" y="139" width="353" height="23" rx="11" fill="#b7a064"/></svg><figcaption>점수 데이터가 아니라 개념을 설명하기 위한 도식입니다.</figcaption>';box.append(fig);
+  box.append(brainwaveEditableComparison());
   head('두 결과에 차이가 있을 때 교안의 해설');
   cards([['두뇌활용 높음 · 테스트 낮음','인지적 과부하, 정서적 불안, 문제 해결 방식과 과제 형식의 불일치를 가능한 설명으로 제시합니다.'],['테스트 높음 · 두뇌활용 낮음','짧은 과제의 성과와 일상적 효율의 차이, 상황 적응 및 스트레스 민감성을 가능한 설명으로 제시합니다.']]);
   hint('<strong>정확한 해석:</strong> 위 내용은 HWP의 교육용 가설입니다. 해당 두 점수만으로 개인의 인지능력·스트레스·원인을 확정할 수 없어요. 기기별 검사 타당도와 측정 환경 확인이 필요합니다.');
