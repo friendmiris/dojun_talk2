@@ -2076,7 +2076,9 @@ function homeCategory(caption,description,click){
  const b=el('button','fg-home-card');b.type='button';b.append(el('strong','',caption),el('small','',description));b.onclick=click;return b;
 }
 function isAdminOnlyPrevention(category){return category&&(category.id==='dec26-prevention'||/예방/.test(category.name||''))}
-function preventionModeVisible(){return role==='admin'&&manage===true}
+
+function preventionModeVisible(){return true}
+
 function guideCategoryVisible(id){if(id==='dec26-prevention-archive')return false;return preventionModeVisible()||!isAdminOnlyPrevention((state.categories||[]).find(c=>c.id===id))}
 function visibleGuideCategories(){return (state.categories||[]).filter(category=>guideCategoryVisible(category.id))}
 function guideItemVisible(item){return guideCategoryVisible(item.cat)&&guideCategoryVisible((state.subs||[]).find(x=>x.id===item.sub)?.cat)}
@@ -2092,8 +2094,26 @@ function renderWelcomeScreen(root){
   const target=state.categories.find(c=>new RegExp(pattern).test(c.name));
   if(target)cards.append(homeCategory(label,description,()=>{cat=target.id;sub='';view='all';guideFocus='';render()}));
  }
- if(preventionModeVisible()){const prevention=(state.categories||[]).find(isAdminOnlyPrevention);if(prevention)cards.append(homeCategory('예방멘트 · 관리자 전용','관리자만 열람할 수 있는 예방 멘트 자료',()=>{cat=prevention.id;sub='';view='all';guideFocus='';guideTopicKey='';render()}))}
- cards.append(homeCategory('상담 첨부자료','검사지 · 결과지 · PDF / HWP / 엑셀',()=>openFeature('library')));
+ if(preventionModeVisible())
+{
+  const prevention = (state.categories || [])
+    .find(isAdminOnlyPrevention);
+
+  if (prevention) {
+    cards.append(homeCategory(
+      '04. 예방',
+      '단 · 입 예방 멘트 자료',
+      () => {
+        cat = prevention.id;
+        sub = '';
+        view = 'all';
+        guideFocus = '';
+        guideTopicKey = '';
+        render();
+      }
+    ));
+  }
+}
  cards.append(homeCategory('AI 자료 검색','주제 입력 → 뉴스 · 블로그 · 유튜브 자료 검색',()=>{view='research';render()}));
  cards.append(homeCategory('자료 추가 제안','나무위키처럼 자료를 제안하면 관리자가 검토 후 승인',()=>openEditor('propose')));
  cards.append(homeCategory('Q&A','질문을 등록하고 관리자의 답변 확인',()=>openFeature('qa')));
