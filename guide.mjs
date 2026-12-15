@@ -388,6 +388,59 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
  if(a==='guideImage'){if(!admin){const source=await rpc('fg_read_light',{p_owner:s.user,p_admin:false});if(!source||!readerVisibleState(source.payload).items.some(x=>x.id===b.id))fail('교안이 없습니다.',404);}let index=Number(b.index),version=Number(b.version);if(!Number.isSafeInteger(index)||index<0||index>=40||!Number.isSafeInteger(version))fail('그림을 확인하세요.');let src=await rpc('fg_read_image',{p_item:required(b.id,100),p_index:index,p_version:version});if(!src)fail('교안이 변경되었습니다. 새로고침해 주세요.',404);return res.json({src})}
 if(a==='researchSearch'||a==='researchSummary'){await userRow();let result=await (a==='researchSearch'?researchSearch(b):researchSummary(b));return res.json(result)}if(a==='scrapList'||a==='scrapSave'||a==='scrapDelete'){let u=await userRow(),scraps=Array.isArray(u.payload.scraps)?u.payload.scraps:[];if(a==='scrapList')return res.json({scraps});if(a==='scrapDelete'){scraps=scraps.filter(x=>x.link!==b.link)}else{let v=b.value||{},link=required(v.link,2000);let url;try{url=new URL(link)}catch{fail('자료 주소를 확인하세요.')}if(!['http:','https:'].includes(url.protocol)||url.username||url.password)fail('자료 주소를 확인하세요.');let old=scraps.find(x=>x.link===link);let summary=null;if(v.analysis&&typeof v.analysis==='object'){let t=v.analysis;let list=(x,n)=>Array.isArray(x)?x.slice(0,n).map(y=>String(y).slice(0,1500)):[];summary={summary:String(t.summary||'').slice(0,6000),points:list(t.points,7),details:list(t.details,6),applications:list(t.applications,3),limits:String(t.limits||'').slice(0,1500),basis:String(t.basis||'').slice(0,300)}}let x={link,title:required(v.title,500),kind:['news','youtube','blog'].includes(v.kind)?v.kind:'news',source:String(v.source||'').slice(0,200),date:String(v.date||'').slice(0,100),summary:String(v.summary||'').slice(0,6000),analysis:summary||old?.analysis||null,savedAt:old?.savedAt||Date.now()};scraps=[x,...scraps.filter(y=>y.link!==link)];if(scraps.length>200)fail('스크랩은 최대 200개입니다. 기존 자료를 삭제해 주세요.')}await update(u,{...u.payload,scraps});return res.json({scraps})}if(a==='resetPassword'){if(!admin)fail('관리자만 가능합니다.',403);let u=required(b.user,40).toLowerCase(),p=String(b.password||'');if(u==='admin'||p.length<8||p.length>128)fail('개인 비밀번호는 8~128자입니다.');let target=await get('user:'+u);if(!target)fail('등록된 계정이 없습니다.',404);let salt=randomBytes(16).toString('hex');await update(target,{...target.payload,salt,hash:hash(p,salt),rev:(target.payload.rev||0)+1});return res.json({ok:true})}
 let light=a==='read'||(!admin&&['star','fileStar'].includes(a))||a==='attachmentOpen';let row=light?await rpc('fg_read_light',{p_owner:s.user,p_admin:admin}):await content();if(!row||a==='read'&&(!row.payload?.guideMigrations?.includes('2026-12-08-first-meeting-photo-scripts-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-mbti-unified-detailed-v2')||!row.payload?.guideMigrations?.includes('2026-12-08-user-parsing-notes-verbatim-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-mbti-remove-closing-questions-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-main-category-order-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-prevention-empty-chapters-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-prevention-dedupe-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-sagunja-heading-parentheses-cleanup-v1')||!row.payload?.guideMigrations?.includes('2026-12-08-sagunja-caveat-cleanup-v1')||!row.payload?.guideMigrations?.includes('2026-12-13-information-assessment-and-consultation-points-v1')))row=await content();let state=row.payload;state.attachments??=[];if(!admin&&['read','star','fileStar','attachmentOpen','attachmentView'].includes(a))state=readerVisibleState(state);
+// Keep the previous successful administrator edit outside the shared/public content.
+const undoActions=new Set(['reorder','itemSave','itemDelete','categorySave','categoryDelete','subSave','subDelete','review','proposalEdit','proposalDelete','guideMenuLabelSave','guideMenuHide','customBoxSave','preventionOutlineVisibility','bodyBlockMoveSave','universalOutlineOrderSave','universalCategoryOrderSave','preventionOutlineOrderSave','guideAppearanceSave','counselGuideSave','settings']);
+const undoKey='undo-edit:'+s.user;
+const previousEdit=admin&&undoActions.has(a)?structuredClone({settings:state.settings,categories:state.categories,subs:state.subs,items:state.items,proposals:state.proposals,counselGuideEdits:state.counselGuideEdits}):null;
+async function saveEditedContent(row,payload){
+ if(previousEdit){
+  const patch={};
+  for(const k of Object.keys(previousEdit)){
+   const before=previousEdit[k],after=payload[k];
+   if(JSON.stringify(before)===JSON.stringify(after))continue;
+   if(Array.isArray(before)&&Array.isArray(after)&&before.every(x=>x&&typeof x.id==='string')&&after.every(x=>x&&typeof x.id==='string')){
+    const afterMap=new Map(after.map(x=>[x.id,x]));
+    patch[k]={list:true,order:before.map(x=>x.id),changed:before.filter(x=>JSON.stringify(x)!==JSON.stringify(afterMap.get(x.id)))};
+   }else patch[k]={value:before===undefined?null:before,absent:before===undefined};
+  }
+  if(Object.keys(patch).length){
+   const history={version:row.version+1,patch,action:a};
+   const old=await get(undoKey);
+   if(old)await update(old,history);else await db('POST','',{id:undoKey,payload:history});
+  }
+ }
+ return update(row,payload);
+}
+if(a==='undoLastEdit'){
+ if(!admin)fail('관리자만 가능합니다.',403);
+ const record=await get(undoKey),history=record?.payload;
+ if(!history?.patch)fail('되돌릴 수정 내역이 없습니다.',404);
+ if(history.version!==row.version)fail('다른 변경이 있어 안전하게 되돌릴 수 없습니다.',409);
+ for(const [key,part] of Object.entries(history.patch)){
+  if(!['settings','categories','subs','items','proposals','counselGuideEdits'].includes(key))continue;
+  if(part.list){const map=new Map((state[key]||[]).map(x=>[x.id,x]));for(const x of part.changed)map.set(x.id,x);state[key]=part.order.map(id=>map.get(id)).filter(Boolean)}
+  else if(part.absent)delete state[key];else state[key]=part.value;
+ }
+ const saved=await update(row,state);
+ return res.json({ok:true,state,contentVersion:saved.version});
+}
+if(a==='proposalEdit'||a==='proposalDelete'){
+ const p=(state.proposals||[]).find(x=>x.id===b.id);
+ if(!p||(!admin&&p.owner!==s.user))fail('제안을 찾을 수 없습니다.',404);
+ const published=state.items.find(x=>x.id===p.id);
+ if(a==='proposalDelete'){
+  if(published&&state.attachments.some(f=>f.itemId===p.id))fail('연결된 첨부자료를 먼저 정리해 주세요.');
+  state.proposals=state.proposals.filter(x=>x.id!==p.id);
+  if(published)state.items=state.items.filter(x=>x.id!==p.id);
+ }else{
+  const visible=admin?state:readerVisibleState(state);
+  const revised=item(b.value||{},visible,p.id);
+  Object.assign(p,revised,{status:admin&&published?'approved':'pending'});
+  if(admin&&published)Object.assign(published,revised);
+ }
+ const saved=await saveEditedContent(row,state);
+ return res.json({ok:true,contentVersion:saved.version});
+}
 if(a==='importSourceImages'){
  if(!admin)fail('관리자만 가능합니다.',403);
  const entries=b.items;if(!Array.isArray(entries)||entries.length<1||entries.length>20)fail('그림 등록 파일을 확인하세요.');
@@ -401,26 +454,26 @@ if(a==='importSourceImages'){
   if(next.length>40||next.filter(x=>x.type==='image').reduce((sum,x)=>sum+(x.src||'').length,0)>600000)fail('한 교안의 그림 용량 한도를 초과했습니다.');
   target.blocks=next;count+=incoming.length;
  }
- await update(row,state);return res.json({ok:true,count});
+ await saveEditedContent(row,state);return res.json({ok:true,count});
 }
 if(a==='attachmentStart'){if(!admin)fail('관리자만 가능합니다.',403);let v=b.value||{},name=required(v.name,240),ext=name.split('.').pop().toLowerCase(),size=Number(v.size);if(!['pdf','ppt','pptx','hwp','hwpx','xlsx','xls'].includes(ext)||!Number.isSafeInteger(size)||size<1||size>52428800)fail('PDF/PPT/PPTX/HWP/HWPX/XLSX/XLS 파일은 최대 50MB입니다.');if(v.libraryCategory?!libraryCategories.includes(v.libraryCategory):v.subId?!state.subs.some(x=>x.id===v.subId):!state.items.some(x=>x.id===v.itemId))fail('목차 또는 교안을 먼저 저장하세요.');await ensureBucket();let id=randomUUID(),path=id+'.'+ext;let pending={id,path,name,size,...(v.libraryCategory?{libraryCategory:v.libraryCategory}:v.subId?{subId:v.subId}:{itemId:v.itemId}),password:str(v.password||'',300),status:'pending'};let signed=await storage('POST','/object/upload/sign/'+bucket+'/'+path,{});let url=signedUrl(signed.url||signed.signedURL||signed.signedUrl);await db('POST','',{id:'attachment:'+id,payload:pending});return res.json({id,url})}
-if(a==='attachmentFinish'){if(!admin)fail('관리자만 가능합니다.',403);let pending=await get('attachment:'+required(b.id,100));if(!pending)fail('첨부자료가 없습니다.',404);let f=pending.payload;await storage('GET','/object/info/'+bucket+'/'+f.path);for(let attempt=0;attempt<3;attempt++){if(f.libraryCategory?!libraryCategories.includes(f.libraryCategory):f.subId?!state.subs.some(x=>x.id===f.subId):!state.items.some(x=>x.id===f.itemId))fail('목차 또는 교안이 삭제되었습니다.');let existing=state.attachments.find(x=>x.id===f.id);if(existing)return res.json({ok:true,attachment:existing,attachments:state.attachments,contentVersion:row.version});state.attachments.push({...f,status:'ready'});try{const saved=await update(row,state);return res.json({ok:true,attachment:{...f,status:'ready'},attachments:saved.payload.attachments,contentVersion:saved.version})}catch(e){if(e.status!==409||attempt===2)throw e;row=await get('content');state=row.payload;state.attachments??=[]}}}
+if(a==='attachmentFinish'){if(!admin)fail('관리자만 가능합니다.',403);let pending=await get('attachment:'+required(b.id,100));if(!pending)fail('첨부자료가 없습니다.',404);let f=pending.payload;await storage('GET','/object/info/'+bucket+'/'+f.path);for(let attempt=0;attempt<3;attempt++){if(f.libraryCategory?!libraryCategories.includes(f.libraryCategory):f.subId?!state.subs.some(x=>x.id===f.subId):!state.items.some(x=>x.id===f.itemId))fail('목차 또는 교안이 삭제되었습니다.');let existing=state.attachments.find(x=>x.id===f.id);if(existing)return res.json({ok:true,attachment:existing,attachments:state.attachments,contentVersion:row.version});state.attachments.push({...f,status:'ready'});try{const saved=await saveEditedContent(row,state);return res.json({ok:true,attachment:{...f,status:'ready'},attachments:saved.payload.attachments,contentVersion:saved.version})}catch(e){if(e.status!==409||attempt===2)throw e;row=await get('content');state=row.payload;state.attachments??=[]}}}
 if(a==='attachmentView'){let f=state.attachments.find(x=>x.id===b.id);if(!f)fail('첨부자료가 없습니다.',404);let ext=f.name.split('.').pop().toLowerCase();if(!['pdf','xlsx','xls'].includes(ext))fail('이 형식은 페이지 미리보기를 사용해 주세요.');let j=await storage('POST','/object/sign/'+bucket+'/'+f.path,{expiresIn:90});return res.json({url:signedUrl(j.signedURL||j.signedUrl),ext});}
 if(a==='attachmentOpen'){let f=state.attachments.find(x=>x.id===b.id);if(!f)fail('첨부자료가 없습니다.',404);if(!b.download)fail('원본 대신 페이지 미리보기를 이용해 주세요.',403);
  let reservation=await rpc('fg_download_reserve',{p_size:Number(f.size),p_limit:2000000000});if(!reservation?.allowed)fail('이번 달 원본 다운로드 한도에 도달했습니다. 미리보기는 이용하실 수 있으며 원본 파일은 중앙에 문의해 주세요.',429);
  let j=await storage('POST','/object/sign/'+bucket+'/'+f.path,{expiresIn:60});let url=signedUrl(j.signedURL||j.signedUrl)+'&download='+encodeURIComponent(f.name);return res.json({url})}
-if(a==='attachmentDelete'){if(!admin)fail('관리자만 가능합니다.',403);let f=state.attachments.find(x=>x.id===b.id);if(!f)fail('첨부자료가 없습니다.',404);state.attachments=state.attachments.filter(x=>x.id!==f.id);await update(row,state);await storage('DELETE','/object/'+bucket+'/'+f.path);await db('DELETE','?id=like.'+encodeURIComponent('preview:'+f.id+':*'));await db('DELETE',filter('preview:'+f.id));return res.json({ok:true,state})}
-if(a==='attachmentEdit'){if(!admin)fail('관리자만 가능합니다.',403);let f=state.attachments.find(x=>x.id===b.id);if(!f)fail('첨부자료가 없습니다.',404);f.password=str(b.password||'',300);await update(row,state);return res.json({ok:true,state})}
-if(a==='importManual'){if(!admin)fail('관리자만 가능합니다.',403);for(let [i,name] of ['파악용 멘트','상담용 멘트','따기용 멘트'].entries()){let c=state.categories.find(x=>x.id==='c'+i);if(c)c.name=name;else state.categories.push({...initial.categories[i],name})}for(let x of manual.subs)if(!state.subs.some(y=>y.id===x.id))state.subs.push(x);for(let x of manual.items)if(!state.items.some(y=>y.id===x.id))state.items.push(x);await update(row,state);return res.json({ok:true,state})}
+if(a==='attachmentDelete'){if(!admin)fail('관리자만 가능합니다.',403);let f=state.attachments.find(x=>x.id===b.id);if(!f)fail('첨부자료가 없습니다.',404);state.attachments=state.attachments.filter(x=>x.id!==f.id);await saveEditedContent(row,state);await storage('DELETE','/object/'+bucket+'/'+f.path);await db('DELETE','?id=like.'+encodeURIComponent('preview:'+f.id+':*'));await db('DELETE',filter('preview:'+f.id));return res.json({ok:true,state})}
+if(a==='attachmentEdit'){if(!admin)fail('관리자만 가능합니다.',403);let f=state.attachments.find(x=>x.id===b.id);if(!f)fail('첨부자료가 없습니다.',404);f.password=str(b.password||'',300);await saveEditedContent(row,state);return res.json({ok:true,state})}
+if(a==='importManual'){if(!admin)fail('관리자만 가능합니다.',403);for(let [i,name] of ['파악용 멘트','상담용 멘트','따기용 멘트'].entries()){let c=state.categories.find(x=>x.id==='c'+i);if(c)c.name=name;else state.categories.push({...initial.categories[i],name})}for(let x of manual.subs)if(!state.subs.some(y=>y.id===x.id))state.subs.push(x);for(let x of manual.items)if(!state.items.some(y=>y.id===x.id))state.items.push(x);await saveEditedContent(row,state);return res.json({ok:true,state})}
 if(a==='fileStar'){let u=await userRow(),id=required(b.id,100);if(b.on&&!state.attachments.some(f=>f.id===id))fail('삭제된 파일입니다.',404);let ids=new Set(u.payload.fileStars||[]);b.on?ids.add(id):ids.delete(id);await update(u,{...u.payload,fileStars:[...ids]});return res.json({fileStars:[...ids]})}
-if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version,fileStars:u.payload.fileStars||[],state:{...state,proposals:admin?state.proposals:state.proposals.filter(p=>p.owner===s.user)},stars:u.payload.stars||[],role:s.role,user:s.user})}if(a==='star'){let u=await userRow(),id=required(b.id,100);if(!state.items.some(x=>x.id===id))fail('삭제된 멘트입니다.');let stars=new Set(u.payload.stars);b.on?stars.add(id):stars.delete(id);await update(u,{...u.payload,stars:[...stars]});return res.json({stars:[...stars]})}if(a==='propose'){state.proposals.push({...item(b.value,admin?state:readerVisibleState(state)),owner:s.user,status:'pending',created:Date.now()})}else{if(!admin)fail('관리자만 수정할 수 있습니다.',403);let v=b.value||{},id=b.id;if(a==='reorder'){let kind=b.kind;if(!['categories','subs','items'].includes(kind)||![-1,1].includes(b.direction))fail('순서 변경을 확인하세요.');let list=state[kind],i=list.findIndex(x=>x.id===id);if(i<0)fail('항목이 없습니다.',404);let same=x=>kind==='categories'||(kind==='subs'?x.cat===list[i].cat:x.sub===list[i].sub);let j=i+b.direction;while(j>=0&&j<list.length&&!same(list[j]))j+=b.direction;if(j>=0&&j<list.length)[list[i],list[j]]=[list[j],list[i]];}else if(a==='itemSave'){if(!id&&v.workspaceParent){const parent=required(v.workspaceParent,200),categoryId=required(v.cat,100),label=required(v.workspaceLabel,100);if(!/^(?:topic|bible|item|meeting|point|prevention|custom):[\w:.-]+$/.test(parent)||!state.categories.some(x=>x.id===categoryId))fail('상위 목차를 확인하세요.');let target=state.subs.find(x=>x.cat===categoryId&&x.workspaceParent===parent);if(!target){target={id:randomUUID(),cat:categoryId,name:label,workspaceParent:parent};state.subs.push(target)}v={...v,sub:target.id};}let x=item(v,state,id||undefined);if(id&&!state.items.some(y=>y.id===id))fail('존재하지 않는 항목');let idx=state.items.findIndex(y=>y.id===x.id);idx<0?state.items.push(x):state.items.splice(idx,1,x)}else if(a==='itemDelete'){if(state.attachments.some(f=>f.itemId===id))fail('첨부자료를 먼저 삭제하세요.');state.items=state.items.filter(x=>x.id!==id)}else if(a==='categorySave'){let x={id:id||randomUUID(),name:required(v.name,100),desc:str(v.desc||'',200),color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:'#6157df'};let i=state.categories.findIndex(y=>y.id===id);i<0?state.categories.push(x):state.categories.splice(i,1,x)}else if(a==='categoryDelete'){if(state.attachments.some(f=>state.subs.some(x=>x.id===f.subId&&x.cat===id)||state.items.some(x=>x.id===f.itemId&&x.cat===id)))fail('하위 첨부자료를 먼저 삭제하세요.');state.categories=state.categories.filter(x=>x.id!==id);state.subs=state.subs.filter(x=>x.cat!==id);state.items=state.items.filter(x=>x.cat!==id);state.proposals=state.proposals.filter(x=>x.cat!==id)}else if(a==='subSave'){let cat=required(v.cat,100);if(!state.categories.some(x=>x.id===cat))fail('대분류가 없습니다.');let old=state.subs.find(y=>y.id===id);let x={id:id||randomUUID(),cat,name:required(v.name,100),...(old?.workspaceParent?{workspaceParent:old.workspaceParent}:{}),...(old?.workspaceCustom||(!id&&v.workspaceCustom===true)?{workspaceCustom:true}:{})};if(state.categories.some(c=>c.id===cat&&(c.id==='dec26-prevention'||c.name==='예방멘트'))&&state.subs.some(y=>y.cat===cat&&y.id!==id&&preventionChapterKey(y.name)===preventionChapterKey(x.name)))fail('이미 같은 이름의 목차가 있습니다. 기존 목차를 선택해 주세요.');let i=state.subs.findIndex(y=>y.id===id);if(i>=0&&state.subs[i].cat!==cat)fail('기존 세부분류의 대분류는 변경할 수 없습니다.');i<0?state.subs.push(x):state.subs.splice(i,1,x)}else if(a==='subDelete'){if(state.attachments.some(f=>f.subId===id||state.items.some(x=>x.id===f.itemId&&x.sub===id)))fail('하위 첨부자료를 먼저 삭제하세요.');state.subs=state.subs.filter(x=>x.id!==id);state.items=state.items.filter(x=>x.sub!==id);state.proposals=state.proposals.filter(x=>x.sub!==id)}else if(a==='review'){let p=state.proposals.find(x=>x.id===id&&x.status==='pending');if(!p)fail('이미 처리된 제안입니다.');if(b.approve){state.items.push(item(p,state,p.id));p.status='approved'}else p.status='rejected'}else if(a==='guideMenuLabelSave'){
+if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version,fileStars:u.payload.fileStars||[],state:{...state,proposals:admin?state.proposals:state.proposals.filter(p=>p.owner===s.user)},stars:u.payload.stars||[],role:s.role,user:s.user})}if(a==='star'){let u=await userRow(),id=required(b.id,100);if(!state.items.some(x=>x.id===id))fail('삭제된 멘트입니다.');let stars=new Set(u.payload.stars);b.on?stars.add(id):stars.delete(id);await update(u,{...u.payload,stars:[...stars]});return res.json({stars:[...stars]})}if(a==='propose'){state.proposals.push({...item(b.value,admin?state:readerVisibleState(state)),owner:s.user,status:'pending',created:Date.now()})}else{if(!admin)fail('관리자만 수정할 수 있습니다.',403);let v=b.value||{},id=b.id;if(a==='reorder'){let kind=b.kind;if(!['categories','subs','items'].includes(kind)||![-1,1].includes(b.direction))fail('순서 변경을 확인하세요.');let list=state[kind],i=list.findIndex(x=>x.id===id);if(i<0)fail('항목이 없습니다.',404);let same=x=>kind==='categories'||(kind==='subs'?x.cat===list[i].cat:x.sub===list[i].sub);let j=i+b.direction;while(j>=0&&j<list.length&&!same(list[j]))j+=b.direction;if(j>=0&&j<list.length)[list[i],list[j]]=[list[j],list[i]];}else if(a==='itemSave'){if(!id&&v.workspaceParent){const parent=required(v.workspaceParent,200),categoryId=required(v.cat,100),label=required(v.workspaceLabel,100);if(!/^(?:topic|bible|item|meeting|point|prevention|custom):[\w:.-]+$/.test(parent)||!state.categories.some(x=>x.id===categoryId))fail('상위 목차를 확인하세요.');let target=state.subs.find(x=>x.cat===categoryId&&x.workspaceParent===parent);if(!target){target={id:randomUUID(),cat:categoryId,name:label,workspaceParent:parent};state.subs.push(target)}v={...v,sub:target.id};}let x=item(v,state,id||undefined);if(id&&!state.items.some(y=>y.id===id))fail('존재하지 않는 항목');let idx=state.items.findIndex(y=>y.id===x.id);idx<0?state.items.push(x):state.items.splice(idx,1,x);const approved=state.proposals.find(p=>p.id===x.id&&p.status==='approved');if(approved)Object.assign(approved,x)}else if(a==='itemDelete'){if(state.attachments.some(f=>f.itemId===id))fail('첨부자료를 먼저 삭제하세요.');state.items=state.items.filter(x=>x.id!==id);state.proposals=state.proposals.filter(x=>x.id!==id)}else if(a==='categorySave'){let x={id:id||randomUUID(),name:required(v.name,100),desc:str(v.desc||'',200),color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:'#6157df'};let i=state.categories.findIndex(y=>y.id===id);i<0?state.categories.push(x):state.categories.splice(i,1,x)}else if(a==='categoryDelete'){if(state.attachments.some(f=>state.subs.some(x=>x.id===f.subId&&x.cat===id)||state.items.some(x=>x.id===f.itemId&&x.cat===id)))fail('하위 첨부자료를 먼저 삭제하세요.');state.categories=state.categories.filter(x=>x.id!==id);state.subs=state.subs.filter(x=>x.cat!==id);state.items=state.items.filter(x=>x.cat!==id);state.proposals=state.proposals.filter(x=>x.cat!==id)}else if(a==='subSave'){let cat=required(v.cat,100);if(!state.categories.some(x=>x.id===cat))fail('대분류가 없습니다.');let old=state.subs.find(y=>y.id===id);let x={id:id||randomUUID(),cat,name:required(v.name,100),...(old?.workspaceParent?{workspaceParent:old.workspaceParent}:{}),...(old?.workspaceCustom||(!id&&v.workspaceCustom===true)?{workspaceCustom:true}:{})};if(state.categories.some(c=>c.id===cat&&(c.id==='dec26-prevention'||c.name==='예방멘트'))&&state.subs.some(y=>y.cat===cat&&y.id!==id&&preventionChapterKey(y.name)===preventionChapterKey(x.name)))fail('이미 같은 이름의 목차가 있습니다. 기존 목차를 선택해 주세요.');let i=state.subs.findIndex(y=>y.id===id);if(i>=0&&state.subs[i].cat!==cat)fail('기존 세부분류의 대분류는 변경할 수 없습니다.');i<0?state.subs.push(x):state.subs.splice(i,1,x)}else if(a==='subDelete'){if(state.attachments.some(f=>f.subId===id||state.items.some(x=>x.id===f.itemId&&x.sub===id)))fail('하위 첨부자료를 먼저 삭제하세요.');state.subs=state.subs.filter(x=>x.id!==id);state.items=state.items.filter(x=>x.sub!==id);state.proposals=state.proposals.filter(x=>x.sub!==id)}else if(a==='review'){let p=state.proposals.find(x=>x.id===id&&x.status==='pending');if(!p)fail('이미 처리된 제안입니다.');if(b.approve){const approved=item(p,state,p.id),i=state.items.findIndex(x=>x.id===p.id);if(i<0)state.items.push(approved);else state.items[i]=approved;p.status='approved'}else p.status='rejected'}else if(a==='guideMenuLabelSave'){
  const categoryId=required(v.categoryId,100),key=required(id,300),label=required(v.label,100).trim();
  if(!state.categories.some(x=>x.id===categoryId)||!key.startsWith(categoryId+'|')||!/^(topic|meeting|bible|point)\|.+$/.test(key.slice(categoryId.length+1)))fail('목차를 확인하세요.');
  const labels={...(state.settings?.guideMenuLabels||{})};
  labels[key]=label;
  if(Object.keys(labels).length>1500)fail('목차 이름 저장 한도를 초과했습니다.');
  state.settings={...state.settings,guideMenuLabels:labels};
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,labels,contentVersion:saved.version});
 }else if(a==='guideMenuHide'){
  const categoryId=required(v.categoryId,100),key=required(id,300),label=required(v.label,200);
@@ -444,7 +497,7 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  }
  if(boxes.length>300)fail('박스 개수가 너무 많습니다.');
  state.settings={...state.settings,customBoxes:boxes};
- const saved=await update(row,state);return res.json({ok:true,boxes,contentVersion:saved.version});
+ const saved=await saveEditedContent(row,state);return res.json({ok:true,boxes,contentVersion:saved.version});
 }else if(a==='preventionOutlineVisibility'){
  const key=required(id,60);
  if(!/^(?:dan|ip)(?::(?:teacher|premium|empathy|maker|reason|doctor|rule|situation|words))?$/.test(key)||typeof v.hidden!=='boolean')fail('예방 목차 설정을 확인하세요.');
@@ -452,7 +505,7 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  const next=previous.filter(x=>x!==key);
  if(v.hidden)next.push(key);
  state.settings={...state.settings,hiddenPreventionOutline:next};
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,hiddenPreventionOutline:next,contentVersion:saved.version});
 }else if(a==='bodyBlockMoveSave'){
  const page=required(v.page,260),move=v.move;
@@ -462,7 +515,7 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(list.length>=2000)fail('이 페이지의 이동 저장 한도에 도달했습니다.');
  list.push({from:move.from,to:move.to,where:move.where});
  all[page]=list;state.settings={...state.settings,bodyBlockMoves:all};
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,moves:list,contentVersion:saved.version});
 }else if(a==='universalOutlineOrderSave'){
  const categoryId=required(v.categoryId,100),order=v.order;
@@ -470,20 +523,20 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(!Array.isArray(order)||order.length>2000||order.some(k=>typeof k!=='string'||k.length>220||!/^(?:topic|chapter|item|meeting|bible|point|prevention|custom):[\w:.-]+$/.test(k))||new Set(order).size!==order.length)fail('목차 순서를 확인하세요.');
  const original=state.settings?.universalOutlineOrder||{};
  state.settings={...state.settings,universalOutlineOrder:{...original,[categoryId]:order}};
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,order,contentVersion:saved.version});
 }else if(a==='universalCategoryOrderSave'){
  const order=v.order;
  if(!Array.isArray(order)||order.length!==state.categories.length||new Set(order).size!==order.length||state.categories.some(c=>!order.includes(c.id)))fail('대분류 순서를 확인하세요.');
  state.categories.sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id));
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,contentVersion:saved.version});
 }else if(a==='preventionOutlineOrderSave'){
  const order=v.order;
  const allowed=['dan','ip','dan:teacher','dan:premium','dan:empathy','dan:maker','ip:reason','ip:doctor','ip:rule','ip:situation','ip:words'];
  if(!Array.isArray(order)||order.length!==allowed.length||new Set(order).size!==allowed.length||order.some(key=>!allowed.includes(key)))fail('목차 순서를 확인하세요.');
  state.settings={...state.settings,preventionOutlineOrder:order};
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,order,contentVersion:saved.version});
 }else if(a==='preventionOutlineLabelSave'){
  const key=required(id,60);
@@ -492,7 +545,7 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  const labels={...(state.settings?.preventionOutlineLabels||{})};
  labels[key]=label;
  state.settings={...state.settings,preventionOutlineLabels:labels};
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,labels,contentVersion:saved.version});
 }else if(a==='guideAppearanceSave'){
  const key=required(id,180);
@@ -507,7 +560,7 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  }
  if(Object.keys(next).length>3000)fail('저장할 수 있는 서식 수를 초과했습니다.');
  state.settings={...state.settings,guideAppearance:next};
- const saved=await update(row,state);
+ const saved=await saveEditedContent(row,state);
  return res.json({ok:true,appearance:next,contentVersion:saved.version});
 }else if(a==='counselGuideSave'){
  const keys=['teacher','defense','process','brain','four','hexaco','enneagram','coreEmotion','choice','bibleTitles','diagram123','diagramMandal'];
@@ -521,6 +574,6 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  for(const e of Object.values(next))size+=e.base.length+e.text.length;
  if(size>200000)fail('교안 수정 용량을 초과했습니다.');
  state.counselGuideEdits={...(state.counselGuideEdits||{}),[id]:next};
- const saved=await update(row,state);return res.json({ok:true,edits:next,contentVersion:saved.version})
+ const saved=await saveEditedContent(row,state);return res.json({ok:true,edits:next,contentVersion:saved.version})
 }else if(a==='settings'){state.settings={...state.settings,brand:required(v.brand,60),title:required(v.title,100),subtitle:str(v.subtitle||'',200)}}else fail('지원하지 않는 작업입니다.')}
-await update(row,state);if(!admin)return res.json({ok:true});return res.json({ok:true,state})}catch(e){return res.status(e.status||500).json({error:e.status?e.message:'서버 또는 데이터베이스 연결을 확인하세요.'})}}
+await saveEditedContent(row,state);if(!admin)return res.json({ok:true});return res.json({ok:true,state})}catch(e){return res.status(e.status||500).json({error:e.status?e.message:'서버 또는 데이터베이스 연결을 확인하세요.'})}}
