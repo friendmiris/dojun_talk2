@@ -618,7 +618,7 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  if(kind==='chapter'&&!state.subs.some(x=>x.id===target)||kind==='item'&&!state.items.some(x=>x.id===target)||kind==='library'&&!libraryCategories.includes(target))fail('자료실이 없습니다.',404);
  const cards={...(state.settings?.materialCards||{})};
  if(v.reset===true)delete cards[key];
- else {if(typeof v.hidden!=='boolean')fail('표시 설정을 확인하세요.');cards[key]={title:str(v.title||'',200),description:str(v.description||'',500),hidden:v.hidden}}
+ else {if(typeof v.hidden!=='boolean')fail('표시 설정을 확인하세요.');const titleSize=Number(v.titleSize||0),descriptionSize=Number(v.descriptionSize||0);if(![titleSize,descriptionSize].every(n=>Number.isInteger(n)&&(n===0||n>=14&&n<=60)))fail('글자 크기는 14~60px로 설정하세요.');cards[key]={title:str(v.title||'',200),description:str(v.description||'',500),hidden:v.hidden,titleSize,descriptionSize}}
  state.settings={...state.settings,materialCards:cards};
  const saved=await saveEditedContent(row,state);return res.json({ok:true,contentVersion:saved.version});
 }else if(a==='guideAppearanceSave'){
