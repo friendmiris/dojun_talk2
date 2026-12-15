@@ -3929,14 +3929,16 @@ function applyGuideAppearance(n,f,editing=false){
  if(f.background)set('background',f.background);
  if(f.radius>0)set('border-radius',f.radius+'px');
  if(f.space>0)set('padding',f.space+'px');
- if(f.borderColor)set('border-color',f.borderColor);
+ if(f.borderWidth>0)set('border',f.borderWidth+'px solid '+(f.borderColor||'#c9d9cb'));
+ else if(f.borderWidth===-1)set('border','none');
+ else if(f.borderColor){set('border-style','solid');set('border-width','2px');set('border-color',f.borderColor);}
  if(f.align!=='default')set('text-align',f.align);
  if(f.hidden){if(editing)n.classList.add('ga-hidden-preview');else set('display','none')}
 }
 function openGuideAppearance(row){
  if(role!=='admin'||!manage||!guideAppearanceMode)return;
  document.getElementById('guideAppearanceDialog')?.remove();
- const original={kind:'default',weight:'default',size:0,align:'default',background:'',color:'',hidden:false,radius:0,space:0,borderColor:'',text:''};
+ const original={kind:'default',weight:'default',size:0,align:'default',background:'',color:'',hidden:false,radius:0,space:0,borderColor:'',borderWidth:0,text:''};
  const f={...original,...state.settings?.guideAppearance?.[row.key]};
  const dialog=el('dialog','guide-appearance-dialog');dialog.id='guideAppearanceDialog';
  dialog.append(el('h3','','선택한 문단 서식 편집'));
@@ -3947,7 +3949,7 @@ function openGuideAppearance(row){
  function selectField(label,key,values){
   const box=el('label','ga-field');box.append(el('span','',label));const input=el('select');
   for(const [v,t] of values){const option=el('option','',t);option.value=String(v);input.append(option)}
-  input.value=String(f[key]);input.onchange=()=>{f[key]=key==='size'?Number(input.value):input.value;refresh()};box.append(input);grid.append(box);return input;
+  input.value=String(f[key]);input.onchange=()=>{f[key]=['size','borderWidth','radius','space'].includes(key)?Number(input.value):input.value;refresh()};box.append(input);grid.append(box);return input;
  }
  selectField('목차 스타일','kind',[['default','기존 서식'],['plain','일반 글 (박스 제거)'],['no-box','박스만 제거 (글자는 유지)'],['title','대목차'],['section','중목차'],['minor','소목차'],['highlight','형광펜']]);
  selectField('글자 크기','size',[[0,'기존 크기'],...[14,16,18,19,20,21,22,24,26,28,30,32,34,36,38,40,44,48,52,56,60].map(v=>[v,v+'px'])]);
@@ -3955,10 +3957,11 @@ function openGuideAppearance(row){
  selectField('정렬','align',[['default','기존 정렬'],['left','왼쪽'],['center','가운데'],['right','오른쪽']]);
  selectField('모서리 둥글기','radius',[[0,'기존 크기'],...[0,4,8,12,16,20,28,36].filter(v=>v>0).map(v=>[v,v+'px'])]);
  selectField('안쪽 여백','space',[[0,'기존 여백'],...[8,12,16,20,24,28,32,40].map(v=>[v,v+'px'])]);
+ selectField('테두리 두께','borderWidth',[[0,'기존 테두리'],[-1,'테두리 없음'],...[1,2,3,4,5,6,8].map(v=>[v,v+'px 실선'])]);
  function colorField(label,key,defaultColor){
   const box=el('label','ga-field');box.append(el('span','',label));const row=el('div','ga-color-row'),input=el('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(f[key])?f[key]:defaultColor;
-  input.oninput=()=>{f[key]=input.value;refresh()};
-  row.append(input,btn('적용',()=>{f[key]=input.value;refresh()}),btn('기본',()=>{f[key]='';refresh()}));
+  input.oninput=()=>{f[key]=input.value;if(key==='borderColor'&&f.borderWidth<=0)f.borderWidth=2;refresh()};
+  row.append(input,btn('적용',()=>{f[key]=input.value;if(key==='borderColor'&&f.borderWidth<=0)f.borderWidth=2;refresh()}),btn('기본',()=>{f[key]='';if(key==='borderColor')f.borderWidth=0;refresh()}));
   if(key==='background')row.append(btn('배경 없음',()=>{f[key]='transparent';refresh()}));
   box.append(row);grid.append(box)
  }
@@ -3966,7 +3969,7 @@ function openGuideAppearance(row){
  const hiddenLabel=el('label','ga-hide-option'),check=el('input');check.type='checkbox';check.checked=f.hidden;check.onchange=()=>{f.hidden=check.checked;refresh()};hiddenLabel.append(check,document.createTextNode('박스와 글자를 모두 숨기기 (언제든 복구 가능)'));dialog.append(hiddenLabel);
  const status=el('p','ga-save-status'),actions=el('div','ga-actions');dialog.append(status,actions);
  const computed=getComputedStyle(row.n);
- const initial={background:computed.backgroundColor,color:computed.color,fontSize:computed.fontSize,fontWeight:computed.fontWeight,textAlign:computed.textAlign};
+ const initial={background:computed.backgroundColor,color:computed.color,fontSize:computed.fontSize,fontWeight:computed.fontWeight,textAlign:computed.textAlign,border:computed.border};
  function refresh(){
   preview.removeAttribute('style');preview.classList.remove('ga-hidden-preview');
   Object.assign(preview.style,initial);if(row.canEditText)preview.textContent=f.text||row.t;applyGuideAppearance(preview,f,true);
