@@ -2205,6 +2205,40 @@ const preventionOutlineGroups=[
   {key:'words',label:'3. 말',depth:1}
  ]}
 ];
+function preventionDisplayLabel(group,part){
+ const key=group.key+(part?':'+part.key:'');
+ return state.settings?.preventionOutlineLabels?.[key]||(part?part.label:group.nav);
+}
+async function editPreventionOutlineLabel(group,part){
+ if(role!=='admin'||!manage)return;
+ const key=group.key+(part?':'+part.key:'');
+ const current=preventionDisplayLabel(group,part);
+ const proposed=window.prompt('목차 이름 수정 (저장하면 모든 사용자에게 적용됩니다)',current);
+ if(proposed===null)return;
+ const label=proposed.trim();
+ if(!label||label.length>80){toast('목차 이름은 1~80자로 입력하세요.');return}
+ if(label===current)return;
+ // Update the view immediately, with rollback on failed save.
+ const previous={...(state.settings?.preventionOutlineLabels||{})};
+ state.settings={...state.settings,preventionOutlineLabels:{...previous,[key]:label}};
+ render();
+ try{
+  const result=await api('preventionOutlineLabelSave',{id:key,value:{label}});
+  contentVersion=result.contentVersion||contentVersion;
+  toast('목차 이름이 저장되었습니다.');
+ }catch(e){
+  state.settings={...state.settings,preventionOutlineLabels:previous};
+  render();
+  toast('저장하지 못했습니다: '+e.message);
+ }
+}
+function preventionNavEdit(group,part){
+ if(role!=='admin'||!manage)return null;
+ const button=btn('편집',()=>editPreventionOutlineLabel(group,part),'fg-prevention-rename');
+ button.title='목차 이름 수정';
+ button.style.cssText='width:auto!important;display:inline-block!important;padding:3px 8px!important;margin-left:5px!important;font-size:12px!important;color:#174638!important;background:#e4f1e9!important;vertical-align:middle!important;';
+ return button;
+}
 function preventionOutlineAnchor(group,part){return 'fg-prevention-'+group+(part?'-'+part:'')}
 function preventionChapter(catId,group){return (state.subs||[]).find(ch=>ch.cat===catId&&group.chapter.test(ch.name||''))}
 let preventionScrollFrame=0;
@@ -2283,15 +2317,19 @@ function appendPreventionOutlineNav(catId){
  for(const group of preventionOutlineGroups){
   const chapter=preventionChapter(catId,group);
   const active=!!chapter&&sub===chapter.id;
-  const heading=btn(group.nav,()=>jumpPreventionOutline(catId,group.key),'toc-item fg-prevention-nav-major'+(active?' active':''));
+  const heading=btn(preventionDisplayLabel(group),()=>jumpPreventionOutline(catId,group.key),'toc-item fg-prevention-nav-major'+(active?' active':''));
   heading.dataset.preventionAnchor=preventionOutlineAnchor(group.key);
   heading.setAttribute('aria-expanded',active?'true':'false');
   side.append(heading);
+  const majorEdit=preventionNavEdit(group);
+  if(majorEdit)side.append(majorEdit);
   const section=el('div','fg-prevention-nav-children');
   for(const part of group.sections){
-   const button=btn(part.label,()=>jumpPreventionOutline(catId,group.key,part.key),'toc-item '+(part.depth===1?'fg-prevention-nav-section':'fg-prevention-nav-minor'));
+   const button=btn(preventionDisplayLabel(group,part),()=>jumpPreventionOutline(catId,group.key,part.key),'toc-item '+(part.depth===1?'fg-prevention-nav-section':'fg-prevention-nav-minor'));
    button.dataset.preventionAnchor=preventionOutlineAnchor(group.key,part.key);
    section.append(button);
+   const partEdit=preventionNavEdit(group,part);
+   if(partEdit)section.append(partEdit);
   }
   side.append(section);
  }
@@ -2341,6 +2379,10 @@ function insertPreventionOutline(root){
    const id=preventionOutlineAnchor(group.key,part.key);
    best.node.id=id;
    best.node.style.scrollMarginTop='115px';
+   if(best.node.matches('.reading-paragraph[role="heading"]')){
+    const displayLabel=preventionDisplayLabel(group,part);
+    if(displayLabel!==part.label)best.node.textContent=displayLabel;
+   }
    assigned.add(best.node);
    lastIndex=best.index;
   }
