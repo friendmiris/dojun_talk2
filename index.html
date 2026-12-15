@@ -4749,6 +4749,8 @@ render=function(){
    const customGroup=el('optgroup');
    customGroup.label='직접 추가한 중목차';
    for(const chapter of storedChapters){
+    // Legacy recruitment/personality categories belong to parsing, not counseling.
+    if(kind==='counsel'&&/섭외자\s*유형|무기력\s*형|회피\s*형|만족\s*[성형]|세상\s*욕심/i.test(chapter.name||''))continue;
     if(topics.some(t=>t.test.test(chapter.name||'')))continue;
     if(kind==='bible'&&bibleSections.some(section=>section[2].concat(section[3]).some(id=>state.items.some(item=>item.id===id&&item.sub===chapter.id))))continue;
     if(/^(?:관계\s*및\s*환경|공통|테스트\s*중|인식\s*및\s*관심사\s*파악|프로그램\s*안내|일정\s*조율|거절\s*및\s*보류)$/.test(chapter.name.trim()))continue;
