@@ -1251,6 +1251,9 @@ body{color:var(--read-ink);background:#f6f7f3;-webkit-font-smoothing:antialiased
 
 #side .workspace-outline-children{margin:3px 0 5px 13px;padding-left:8px;border-left:1px solid #8aa99a55;display:flex;flex-direction:column;gap:3px}
 #side .workspace-added-heading{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;width:100%;padding:8px 10px}
+#app #side button.workspace-kind-highlight{background:linear-gradient(transparent 28%,#fff0a8 28%,#fff0a8 92%,transparent 92%);color:#332e1c;font-weight:800;border:0}
+#app #side button.workspace-kind-title,#app #side button.workspace-kind-section,#app #side button.workspace-kind-minor{font-weight:800}
+
 #adminTargetMiddle{max-width:360px!important;min-width:210px}
 @media(max-width:700px){#adminTargetMiddle{max-width:100%!important;min-width:0}}
 
@@ -4809,7 +4812,14 @@ function extendWorkspaceOutline(){
   if(topic&&topic!=='bible'&&guideMenuHidden(cat,'topic',topic))continue;
   const label=String(box.text||'').trim().split(/\n/)[0];if(!label)continue;
   const anchorButton=current.get(anchorKey);const depth=anchorButton?Math.min(5,Number(anchorButton.dataset.workspaceDepth||0)+1):box.kind==='title'?0:box.kind==='section'?1:2;
-  const button=markWorkspaceNav(btn(label,()=>workspaceOpenBox(box),'toc-item workspace-added-heading'), 'custom:'+box.id,depth);
+  const button=markWorkspaceNav(btn(label,()=>workspaceOpenBox(box),'toc-item workspace-added-heading workspace-kind-'+(box.kind||'section')), 'custom:'+box.id,depth);
+  // Preserve the saved custom formatting in the navigation as well as the body.
+  if(box.kind!=='plain'){
+   if(/^#[0-9a-f]{6}$/i.test(box.background||''))button.style.setProperty('background',box.background,'important');
+   if(/^#[0-9a-f]{6}$/i.test(box.color||''))button.style.setProperty('color',box.color,'important');
+   button.style.setProperty('font-weight','800','important');
+   button.style.setProperty('border-radius',Math.min(5,Math.max(0,Number(box.radius)||0))+'px','important');
+  }
   button.dataset.explicitOutlineParent=anchorKey||'';const group=containerFor(anchorKey||'custom-root');if(role==='admin'&&manage){const row=el('div','subrow admin-chapter-row admin-virtual-row admin-with-edit');row.append(button,btn('편집',()=>openCustomBoxEditor(box),'chapter-edit-button'));group.append(row)}else group.append(button);current.set('custom:'+box.id,button);
  }
  // Saved subchapters linked to a built-in heading use the same outline on every view.
