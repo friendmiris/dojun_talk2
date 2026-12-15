@@ -1523,7 +1523,9 @@ function openBrainwaveComparisonEditor(key,config,defaults){
   try{
    const format={kind:'default',weight:'default',size:0,align:'default',background:'',color:'',hidden:false,radius:0,space:0,borderColor:'',text:JSON.stringify(value)};
    const result=await api('guideAppearanceSave',{id:key,value:{format}});
-   state.settings={...state.settings,guideAppearance:result.appearance};
+   const current={...(state.settings?.guideAppearance||{})};
+   if(resetAll)delete current[id];else current[id]=format;
+   state.settings={...state.settings,guideAppearance:current};
    contentVersion=result.contentVersion||contentVersion;
    dialog.close();render();toast(restore?'그래프 기본값으로 복구했습니다.':'그래프를 저장했습니다.');
   }catch(e){status.textContent=e.message;reset.disabled=saveButton.disabled=false}
@@ -4090,14 +4092,21 @@ function openCustomBoxEditor(existing,anchor='end',where='after'){
   const wasNew=!snapshot.id;
   const list=[...(state.settings?.customBoxes||[])];
   const idx=list.findIndex(b=>b.id===snapshot.id);
+  const temporaryId=wasNew?'pending-'+Math.random().toString(36).slice(2):'';
   if(remove){
    if(idx>=0)list.splice(idx,1);
   }else if(idx>=0)list[idx]=snapshot;
-  else list.push({...snapshot,id:'pending-'+Math.random().toString(36).slice(2)});
+  else list.push({...snapshot,id:temporaryId});
   state.settings={...state.settings,customBoxes:list};
   d.close();render();toast('화면에 즉시 반영 · 서버 저장 중');
   void queueFastAppearanceSave('customBoxSave',{id:snapshot.id||'',value:remove?{remove:true}:{box:snapshot}},res=>{
-   state.settings={...state.settings,customBoxes:res.boxes};
+   const current=[...(state.settings?.customBoxes||[])];
+   if(wasNew&&!remove){
+    const inserted=(res.boxes||[]).find(b=>b.text===snapshot.text&&b.anchor===snapshot.anchor&&b.page===snapshot.page&&b.where===snapshot.where&&!current.some(x=>x.id===b.id));
+    const pos=current.findIndex(b=>b.id===temporaryId);
+    if(inserted&&pos>=0)current[pos]=inserted;
+   }
+   state.settings={...state.settings,customBoxes:current};
    contentVersion=res.contentVersion||contentVersion;
    if(wasNew&&!remove)render();
   });
