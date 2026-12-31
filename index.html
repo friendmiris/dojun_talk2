@@ -1274,7 +1274,97 @@ body{color:var(--read-ink);background:#f6f7f3;-webkit-font-smoothing:antialiased
 #app #side .sidebar-insert-menu{position:relative;z-index:10;display:flex;flex-wrap:wrap;gap:5px;padding:9px;margin:4px 0 10px;background:#e8eee5;border:1px solid #b4cdbd;border-radius:8px;box-shadow:0 4px 12px #081d1440}
 #app #side .sidebar-insert-choice{width:auto!important;display:inline-flex!important;padding:7px 9px!important;background:#fff!important;border:1px solid #d3dfd5!important;color:#214c3e!important;font-size:13px!important;line-height:1.25!important;border-radius:5px!important}
 #app #side .sidebar-insert-choice:hover{background:#fff2bb!important}
-</style><style id="prevention-middle-add-20261215">#app #side .prevention-add-middle{display:block;width:100%;margin:12px 0;padding:10px 12px;background:#326856;color:#fff;border:1px solid #a4c1ac;text-align:center;font-size:15px;font-weight:800;border-radius:7px}</style><style id="login-brand-avatar-20261215">#login #loginBrandLogo{overflow:hidden;flex-shrink:0}#login #loginBrandLogo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}</style><style>#app #side>.fg-main-fold-hidden{display:none!important}#app #side>button.toc-major[data-outline-category-id]{position:relative;padding-right:27px}#app #side>button.toc-major[data-outline-category-id]::after{content:'▸';position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:14px}#app #side>button.toc-major[data-outline-category-id][aria-expanded=true]::after{content:'▾'}#app .materials .chapter-label{letter-spacing:0}.materials:has(.library-resource)>.attachment-format-help{grid-column:1/-1}</style></head><body><div id="login" class="login"><div class="loginbox"><div class="brand"><span class="logo" id="loginBrandLogo" aria-label="홈페이지 프로필 사진">F</span><span id="loginBrandName">FIELD GUIDE</span></div><h1 id="loginTitle">현장 가이드에 오신 것을 환영합니다.</h1><p id="loginDesc">공용 비밀번호를 입력해 주세요.</p><form id="gateForm"><label>공용 비밀번호<span class="password-wrap"><input id="gatePass" type="password" required autocomplete="current-password"><button type="button" class="password-eye" data-password="gatePass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary">입장하기 →</button></form><form id="accountForm" hidden><label>개인 아이디<input id="user" required autocomplete="username" placeholder="예: 이름 또는 나만의 아이디"></label><label>개인 비밀번호<span class="password-wrap"><input id="pass" type="password" minlength="8" required autocomplete="current-password"><button type="button" class="password-eye" data-password="pass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary" value="login">개인 로그인 →</button><button type="submit" value="register">처음이라면 개인 계정 만들기</button><button type="button" id="adminEnter" class="ghost">관리자 로그인</button></form><form id="adminForm" hidden><p class="muted">관리자 전용 비밀번호를 입력하세요. 기존 회원 기록은 그대로 보존됩니다.</p><label>관리자 비밀번호<span class="password-wrap"><input id="adminPass" type="password" required><button type="button" class="password-eye" data-password="adminPass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary" value="login">관리자 입장</button><button type="button" id="adminBack">돌아가기</button></form><div class="error" id="loginError" role="alert"></div></div></div><div id="app" hidden><header><div class="bar"><div class="brand"><span class="logo" id="brandLogo" aria-label="홈페이지 프로필 사진">F</span><span id="brand" title="클릭하면 사용 방법으로 이동">FIELD GUIDE</span><button id="brandEdit" type="button" hidden title="홈페이지 이름 수정" aria-label="홈페이지 이름 수정">✎ 이름 수정</button><button id="brandPhotoEdit" type="button" hidden>사진 관리</button></div><div class="tools"><button id="mobileToc">목차</button><button id="minus">A−</button><button id="plus">A+</button><button id="favorites">☆ 내 저장</button><button id="myProposals">내 제안</button><button id="libraryNav">상담 자료실</button><button id="qaNav">Q&A</button><button id="adminLoginNav" hidden>관리자 로그인</button><button id="adminMode" hidden>관리자 모드</button><button id="logout" class="ghost">로그아웃</button></div></div></header><main><div class="hero"><div class="kicker">FIELD NOTES / CONVERSATION PLAYBOOK</div><h1 id="heroTitle"></h1><p id="heroSubtitle"></p><input id="search" class="search" placeholder="멘트, 상황, 상담도구 검색" aria-label="검색"></div><div class="sectiontop"><h2>상황별 가이드</h2><span class="status" id="userStatus"></span></div><div id="tabs" class="tabs"></div><section id="researchPanel" hidden><div class="research-head"><div class="kicker">FIELD GUIDE · NEWS · VIDEO · KNOWLEDGE</div><h2>세상의 정보를 읽고,<br>나만의 관점을 넓혀보세요.</h2><p>관심 분야를 선택하거나 키워드를 입력하세요. 최신 기사, 유튜브, 블로그를 검색하고 AI로 핵심 내용과 배경을 자세히 분석할 수 있습니다.</p></div><div class="research-library-bar"><span>저장한 기사 · 영상 · 블로그는 상단 ★ 내 저장에서 확인할 수 있습니다.</span></div><div id="researchCategories" class="research-pills"></div><form id="researchForm" class="research-form"><div class="research-filter"><div id="researchSources" class="research-pills"></div><span class="research-filter-divider"></span><div id="researchSorts" class="research-pills"></div></div><select id="researchSource" hidden aria-label="검색 유형"><option value="news">뉴스</option><option value="youtube">유튜브</option><option value="blog">블로그</option></select><select id="researchSort" hidden aria-label="검색 정렬"><option value="popular">관련도·인기순</option><option value="recent">최신순</option></select><div class="research-searchline"><input id="researchKeyword" placeholder="키워드를 입력해보세요 (예: 인간관계, 독서, 생성형 AI…)" maxlength="200" required><button class="primary" id="researchSubmit">자료 찾기</button></div><div id="researchSuggestions" class="research-pills suggestions"></div></form><div id="researchStatus" class="research-status" role="status"></div><div id="researchResults"></div></section><div class="adminpanel" id="adminPanel" hidden><h2>관리자 설정</h2><div class="admin-edit-help">
+</style><style id="prevention-middle-add-20261215">#app #side .prevention-add-middle{display:block;width:100%;margin:12px 0;padding:10px 12px;background:#326856;color:#fff;border:1px solid #a4c1ac;text-align:center;font-size:15px;font-weight:800;border-radius:7px}</style><style id="login-brand-avatar-20261215">#login #loginBrandLogo{overflow:hidden;flex-shrink:0}#login #loginBrandLogo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}</style><style>#app #side>.fg-main-fold-hidden{display:none!important}#app #side>button.toc-major[data-outline-category-id]{position:relative;padding-right:27px}#app #side>button.toc-major[data-outline-category-id]::after{content:'▸';position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:14px}#app #side>button.toc-major[data-outline-category-id][aria-expanded=true]::after{content:'▾'}#app .materials .chapter-label{letter-spacing:0}.materials:has(.library-resource)>.attachment-format-help{grid-column:1/-1}</style>
+<style id="fg-overview-redesign-20261231">
+/* Shared card design for all four category landing pages; reading pages stay unchanged. */
+#app #entries .fg-section-intro.fg-card-overview{
+ --overviewInk:#224437;--overviewDeep:#204f41;--overviewDeepEnd:#2c6a53;
+ --overviewAccent:#8fbbac;--overviewPale:#edf5f0;--overviewPaleBorder:#cadfd3;
+ background:#fff;border:1px solid #dce6de;border-radius:18px;
+ padding:clamp(18px,2.2vw,32px);margin-bottom:18px;box-shadow:0 5px 22px #203f2f08;
+}
+#app #entries .fg-card-overview .fg-overview-group{margin:0}
+#app #entries .fg-card-overview .fg-overview-group+.fg-overview-group{
+ border-top:1px solid #e2e9e2;padding-top:22px;margin-top:25px
+}
+#app #entries .fg-card-overview .fg-overview-heading{
+ display:flex!important;align-items:center;gap:9px;margin:0 0 15px!important;
+ font-size:clamp(20px,1.65vw,25px)!important;line-height:1.35!important;
+ font-weight:850;color:var(--overviewInk);letter-spacing:-.045em;
+}
+#app #entries .fg-card-overview .fg-overview-heading::before{
+ content:"";width:4px;height:22px;border-radius:4px;flex:none;background:var(--overviewAccent);
+}
+#app #entries .fg-card-overview .fg-overview-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+ margin:0!important;padding:0!important;
+}
+#app #entries .fg-card-overview .fg-overview-grid-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app #entries .fg-card-overview .fg-overview-family{display:flex;flex-direction:column;gap:7px;min-width:0;align-self:start}
+#app #entries .fg-card-overview .fg-overview-child-grid{
+ display:grid;gap:7px;padding-left:11px;margin-left:11px;border-left:2px solid #c4d9cc;min-width:0;
+}
+#app #entries .fg-card-overview .fg-overview-family .fg-overview-child-grid .fg-overview-card{
+ min-height:54px;padding:11px 13px!important;font-size:clamp(15px,1.2vw,18px)!important;
+ background:#f5f9f6!important;
+}
+#app #entries .fg-card-overview .fg-overview-card{
+ position:relative;display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px;width:100%;min-width:0;
+ text-align:left!important;font-weight:780!important;white-space:normal;word-break:keep-all;
+ overflow-wrap:anywhere;line-height:1.35!important;letter-spacing:-.035em;
+ border-radius:13px!important;transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#app #entries .fg-card-overview .fg-overview-card::after{
+ content:"↗";font-family:Arial,sans-serif;font-size:18px;font-weight:500;line-height:1;
+ display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;
+ border:1px solid currentColor;opacity:.8;
+}
+#app #entries .fg-card-overview .fg-overview-card.fg-overview-major{
+ min-height:102px;padding:21px clamp(15px,1.7vw,25px)!important;
+ font-size:clamp(18px,1.65vw,24px)!important;
+ color:#fff!important;background:linear-gradient(125deg,var(--overviewDeep),var(--overviewDeepEnd))!important;
+ border:1px solid transparent!important;border-left:4px solid var(--overviewAccent)!important;
+ box-shadow:0 5px 12px #193f2f18;
+}
+#app #entries .fg-card-overview .fg-overview-card.fg-overview-minor{
+ min-height:69px;padding:16px clamp(13px,1.4vw,21px)!important;
+ font-size:clamp(16px,1.4vw,20px)!important;
+ color:var(--overviewInk)!important;background:var(--overviewPale)!important;
+ border:1px solid var(--overviewPaleBorder)!important;box-shadow:none;
+}
+#app #entries .fg-card-overview .fg-overview-card.fg-overview-major::after{background:#ffffff12;border-color:#ffffff68}
+#app #entries .fg-card-overview .fg-overview-card.fg-overview-minor::after{width:26px;height:26px;font-size:15px;border-color:#48705e55}
+#app #entries .fg-card-overview .fg-overview-card:focus-visible{outline:3px solid #c4a15a!important;outline-offset:3px}
+@media(hover:hover){
+ #app #entries .fg-card-overview .fg-overview-card:hover{transform:translateY(-2px);box-shadow:0 7px 16px #224c3320}
+ #app #entries .fg-card-overview .fg-overview-card:active{transform:translateY(0)}
+}
+@media(max-width:900px){
+ #app #entries .fg-card-overview .fg-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #app #entries .fg-card-overview .fg-overview-card.fg-overview-major{min-height:92px}
+}
+@media(max-width:540px){
+ #app #entries .fg-section-intro.fg-card-overview{padding:16px;border-radius:14px}
+ #app #entries .fg-card-overview .fg-overview-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ #app #entries .fg-card-overview .fg-overview-minor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app #entries .fg-card-overview .fg-overview-family-grid{grid-template-columns:minmax(0,1fr)}
+ #app #entries .fg-card-overview .fg-overview-card.fg-overview-major{min-height:70px;padding:14px 15px!important;font-size:18px!important}
+ #app #entries .fg-card-overview .fg-overview-card.fg-overview-minor{min-height:66px;padding:12px 10px!important;font-size:16px!important;gap:5px}
+ #app #entries .fg-card-overview .fg-overview-card.fg-overview-minor::after{width:20px;height:20px;font-size:13px}
+ #app #entries .fg-card-overview .fg-overview-group+.fg-overview-group{padding-top:18px;margin-top:20px}
+}
+@media(max-width:350px){#app #entries .fg-card-overview .fg-overview-minor-grid{grid-template-columns:minmax(0,1fr)}}
+#app #entries .fg-card-overview .fg-overview-card.fg-overview-add{
+ justify-content:center!important;gap:8px;background:#f8fbf8!important;color:#35614e!important;
+ border:1.5px dashed #a6c2ae!important;box-shadow:none!important;
+ font-size:clamp(15px,1.25vw,18px)!important;font-weight:800!important;
+}
+#app #entries .fg-card-overview .fg-overview-card.fg-overview-add::after{content:none}
+#app #entries .fg-card-overview .fg-overview-card.fg-overview-add:hover{background:#e9f4ec!important;border-color:#559475!important}
+@media(prefers-reduced-motion:reduce){#app #entries .fg-card-overview .fg-overview-card{transition:none!important;transform:none!important}}
+</style>
+</head><body><div id="login" class="login"><div class="loginbox"><div class="brand"><span class="logo" id="loginBrandLogo" aria-label="홈페이지 프로필 사진">F</span><span id="loginBrandName">FIELD GUIDE</span></div><h1 id="loginTitle">현장 가이드에 오신 것을 환영합니다.</h1><p id="loginDesc">공용 비밀번호를 입력해 주세요.</p><form id="gateForm"><label>공용 비밀번호<span class="password-wrap"><input id="gatePass" type="password" required autocomplete="current-password"><button type="button" class="password-eye" data-password="gatePass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary">입장하기 →</button></form><form id="accountForm" hidden><label>개인 아이디<input id="user" required autocomplete="username" placeholder="예: 이름 또는 나만의 아이디"></label><label>개인 비밀번호<span class="password-wrap"><input id="pass" type="password" minlength="8" required autocomplete="current-password"><button type="button" class="password-eye" data-password="pass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary" value="login">개인 로그인 →</button><button type="submit" value="register">처음이라면 개인 계정 만들기</button><button type="button" id="adminEnter" class="ghost">관리자 로그인</button></form><form id="adminForm" hidden><p class="muted">관리자 전용 비밀번호를 입력하세요. 기존 회원 기록은 그대로 보존됩니다.</p><label>관리자 비밀번호<span class="password-wrap"><input id="adminPass" type="password" required><button type="button" class="password-eye" data-password="adminPass" aria-label="비밀번호 보기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18" style="display:none"/></svg></button></span></label><button class="primary" value="login">관리자 입장</button><button type="button" id="adminBack">돌아가기</button></form><div class="error" id="loginError" role="alert"></div></div></div><div id="app" hidden><header><div class="bar"><div class="brand"><span class="logo" id="brandLogo" aria-label="홈페이지 프로필 사진">F</span><span id="brand" title="클릭하면 사용 방법으로 이동">FIELD GUIDE</span><button id="brandEdit" type="button" hidden title="홈페이지 이름 수정" aria-label="홈페이지 이름 수정">✎ 이름 수정</button><button id="brandPhotoEdit" type="button" hidden>사진 관리</button></div><div class="tools"><button id="mobileToc">목차</button><button id="minus">A−</button><button id="plus">A+</button><button id="favorites">☆ 내 저장</button><button id="myProposals">내 제안</button><button id="libraryNav">상담 자료실</button><button id="qaNav">Q&A</button><button id="adminLoginNav" hidden>관리자 로그인</button><button id="adminMode" hidden>관리자 모드</button><button id="logout" class="ghost">로그아웃</button></div></div></header><main><div class="hero"><div class="kicker">FIELD NOTES / CONVERSATION PLAYBOOK</div><h1 id="heroTitle"></h1><p id="heroSubtitle"></p><input id="search" class="search" placeholder="멘트, 상황, 상담도구 검색" aria-label="검색"></div><div class="sectiontop"><h2>상황별 가이드</h2><span class="status" id="userStatus"></span></div><div id="tabs" class="tabs"></div><section id="researchPanel" hidden><div class="research-head"><div class="kicker">FIELD GUIDE · NEWS · VIDEO · KNOWLEDGE</div><h2>세상의 정보를 읽고,<br>나만의 관점을 넓혀보세요.</h2><p>관심 분야를 선택하거나 키워드를 입력하세요. 최신 기사, 유튜브, 블로그를 검색하고 AI로 핵심 내용과 배경을 자세히 분석할 수 있습니다.</p></div><div class="research-library-bar"><span>저장한 기사 · 영상 · 블로그는 상단 ★ 내 저장에서 확인할 수 있습니다.</span></div><div id="researchCategories" class="research-pills"></div><form id="researchForm" class="research-form"><div class="research-filter"><div id="researchSources" class="research-pills"></div><span class="research-filter-divider"></span><div id="researchSorts" class="research-pills"></div></div><select id="researchSource" hidden aria-label="검색 유형"><option value="news">뉴스</option><option value="youtube">유튜브</option><option value="blog">블로그</option></select><select id="researchSort" hidden aria-label="검색 정렬"><option value="popular">관련도·인기순</option><option value="recent">최신순</option></select><div class="research-searchline"><input id="researchKeyword" placeholder="키워드를 입력해보세요 (예: 인간관계, 독서, 생성형 AI…)" maxlength="200" required><button class="primary" id="researchSubmit">자료 찾기</button></div><div id="researchSuggestions" class="research-pills suggestions"></div></form><div id="researchStatus" class="research-status" role="status"></div><div id="researchResults"></div></section><div class="adminpanel" id="adminPanel" hidden><h2>관리자 설정</h2><div class="admin-edit-help">
 <p><strong>본문 직접 편집</strong>을 누르면 편집 모드가 켜지고, 버튼이 <strong>편집 종료</strong>로 바뀝니다. 다시 누르면 일반 열람 화면으로 돌아옵니다.</p>
 <p><strong>목차에서 바로 추가:</strong> 왼쪽 원하는 목차의 ＋ 버튼을 눌러 대목차·중목차·소목차·네모박스·형광펜을 선택하세요. 저장하면 오른쪽 본문에도 바로 반영됩니다.</p>
 <p><strong>자유롭게 위치 이동:</strong> 목차는 드래그해 순서를 바꿀 수 있고, 중목차를 옮기면 그 아래 소목차도 함께 이동합니다. 본문의 문단·제목·네모박스·형광펜 등 각 칸도 ⠿ 손잡이를 드래그해 위치를 옮길 수 있습니다.</p>
@@ -2732,96 +2822,169 @@ function guideSetTopic(categoryId,key){
  view='all';expanded=true;$('search').value='';render();$('side').classList.remove('open');scrollTopGuide();
 }
 
+function openOverviewChapter(categoryId,chapterId){
+ cat=categoryId;sub=chapterId;selectedEntry='';guideTopicKey='';guideFocus='';
+ view='all';expanded=true;$('search').value='';render();$('side').classList.remove('open');scrollTopGuide();
+}
+function overviewChapterCard(category,chapter,level='minor'){
+ return btn(chapter.name,()=>openOverviewChapter(category.id,chapter.id),'fg-chip fg-overview-card fg-overview-'+level);
+}
+function appendOverviewGroup(top,label,grid,category=null,groupKey='',level='minor'){
+ if(category&&groupKey){
+  const used=top.overviewCardIds||(top.overviewCardIds=new Set());
+  for(const chapter of (state.subs||[]).filter(ch=>ch.cat===category.id&&!ch.workspaceParent&&ch.overviewGroup===groupKey&&!used.has(ch.id))){
+   grid.append(overviewChapterCard(category,chapter,level));used.add(chapter.id);
+  }
+  if(role==='admin'&&manage){
+   const addCard=btn('＋ 카드 추가',()=>openEditor('subSave',{cat:category.id,workspaceCustom:true,overviewGroup:groupKey,overviewLabel:label}),'fg-overview-card fg-overview-'+level+' fg-overview-add');
+   addCard.title=label+'에 목차 카드 추가';
+   addCard.setAttribute('aria-label',label+'에 카드 추가');grid.append(addCard);
+  }
+ }
+ if(!grid.childElementCount)return;
+ const group=el('section','fg-overview-group');
+ group.append(el('h2','fg-overview-heading',label),grid);
+ top.append(group);
+}
+function appendExtraOverviewChapters(top,category,chapters){
+ const used=top.overviewCardIds||new Set();
+ const remaining=chapters.filter(ch=>!ch.workspaceParent&&!used.has(ch.id));
+ if(!remaining.length)return;
+ const grid=el('div','fg-overview-grid fg-overview-minor-grid');
+ for(const chapter of remaining)grid.append(overviewChapterCard(category,chapter));
+ appendOverviewGroup(top,'추가 목차',grid);
+}
+function explicitOverviewChapters(category){
+ return (state.subs||[]).filter(ch=>ch.cat===category.id&&!ch.workspaceParent&&(ch.workspaceCustom||ch.overviewGroup));
+}
 function renderChapterOverview(root,category,edit){
  const top=el('section','fg-section-intro');
  if(isAdminOnlyPrevention(category)){
-  const heading=el('h2','fg-prevention-overview-title','04. 예방 · 전체 목차');
-  top.append(heading);
-  for(const group of preventionOutlineGroups){
-   if(preventionOutlineHidden(group))continue;
-   const groupBox=el('section','fg-prevention-overview-group');
-   const groupButton=btn(preventionDisplayLabel(group),()=>jumpPreventionOutline(category.id,group.key),'fg-prevention-overview-major');
-   groupButton.style.cssText='display:block;width:100%;text-align:left;background:#245445;color:white;font-size:23px;padding:14px 18px;margin:14px 0 9px;border-radius:8px;';
-   groupBox.append(groupButton);
+  top.classList.add('fg-card-overview','fg-prevention-card-overview');
+  const groups=preventionOutlineGroups.filter(group=>!preventionOutlineHidden(group));
+  const majorGrid=el('div','fg-overview-grid fg-overview-grid-two');
+  for(const group of groups){
+   majorGrid.append(btn(preventionDisplayLabel(group),()=>jumpPreventionOutline(category.id,group.key),'fg-prevention-overview-major fg-overview-card fg-overview-major'));
+  }
+  appendOverviewGroup(top,'예방 전체 목차',majorGrid,category,'prevention-major','major');
+  for(const group of groups){
+   const grid=el('div','fg-overview-grid fg-overview-minor-grid'+(group.sections.some(part=>part.depth===2)?' fg-overview-family-grid':''));
+   let family=null,childGrid=null;
    for(const part of group.sections){
+    if(part.depth!==2){family=null;childGrid=null;}
     if(preventionOutlineHidden(group,part))continue;
-    const entry=btn(preventionDisplayLabel(group,part),()=>jumpPreventionOutline(category.id,group.key,part.key),part.depth===2?'fg-prevention-overview-minor':'fg-prevention-overview-section');
-    entry.style.cssText='display:block;width:100%;text-align:left;margin:5px 0 5px '+(part.depth===2?28:9)+'px;padding:10px 15px;border-left:4px solid '+(part.depth===2?'#c7a25e':'#4e9169')+';background:'+(part.depth===2?'#fff4c2':'#e2ece2')+';color:#245445;font-size:'+(part.depth===2?18:21)+'px;font-weight:700;';
-    groupBox.append(entry);
+    const entry=btn(preventionDisplayLabel(group,part),()=>jumpPreventionOutline(category.id,group.key,part.key),(part.depth===2?'fg-prevention-overview-minor':'fg-prevention-overview-section')+' fg-overview-card fg-overview-minor');
+    if(part.depth!==2){
+     family=el('div','fg-overview-family');family.append(entry);grid.append(family);
+    }else if(family){
+     if(!childGrid){childGrid=el('div','fg-overview-child-grid');family.append(childGrid)}
+     childGrid.append(entry);
+    }else{
+     grid.append(entry);
+    }
    }
-   top.append(groupBox);
+   appendOverviewGroup(top,preventionDisplayLabel(group)+' · 세부 목차',grid,category,'prevention-'+group.key);
   }
   const builtInIds=new Set(preventionOutlineGroups.map(group=>preventionChapter(category.id,group)?.id).filter(Boolean));
   const isDuplicatePreventionChapter=chapter=>preventionOutlineGroups.some(group=>group.chapter.test(chapter.name||''))
    ||/^(?:단\s*시\s*비\s*치기|입\s*막음)(?:\s*멘트)?$/.test(String(chapter.name||'').trim());
-  const added=(state.subs||[]).filter(x=>x.cat===category.id&&!builtInIds.has(x.id)&&!isDuplicatePreventionChapter(x));
+  const added=(state.subs||[]).filter(x=>x.cat===category.id&&!builtInIds.has(x.id)&&!top.overviewCardIds?.has(x.id)&&(x.workspaceCustom||!isDuplicatePreventionChapter(x)));
   if(added.length){
-   const customTitle=el('h3','fg-prevention-overview-title','직접 추가한 목차');
-   top.append(customTitle);
+   const grid=el('div','fg-overview-grid fg-overview-minor-grid fg-overview-family-grid');
    for(const chapter of added){
-    const chapterButton=btn(chapter.name,()=>{cat=category.id;sub=chapter.id;view='all';guideTopicKey='';render();scrollTopGuide()},'fg-prevention-overview-section');
-    chapterButton.style.cssText='display:block;width:100%;padding:12px 16px;margin:10px 0;background:#e2ece2;color:#245445;text-align:left;border-left:5px solid #4e9169;';
-    top.append(chapterButton);
+    const family=el('div','fg-overview-family');
+    const chapterButton=btn(chapter.name,()=>{cat=category.id;sub=chapter.id;view='all';guideTopicKey='';render();scrollTopGuide()},'fg-prevention-overview-section fg-overview-card fg-overview-minor');
+    family.append(chapterButton);
+    const childGrid=el('div','fg-overview-child-grid');
     for(const item of (state.items||[]).filter(x=>x.sub===chapter.id)){
-     const itemButton=btn('• '+item.name,()=>{cat=category.id;sub=chapter.id;view='all';guideTopicKey='';selectedEntry=item.id;render();requestAnimationFrame(()=>document.getElementById('entry-'+item.id)?.scrollIntoView({block:'start',behavior:'smooth'}))},'fg-prevention-overview-minor');
-     itemButton.style.cssText='display:block;width:95%;padding:9px;margin:5px 0 5px 20px;background:#fff4c2;color:#245445;text-align:left;';
-     top.append(itemButton);
+     childGrid.append(btn(item.name,()=>{cat=category.id;sub=chapter.id;view='all';guideTopicKey='';selectedEntry=item.id;render();requestAnimationFrame(()=>document.getElementById('entry-'+item.id)?.scrollIntoView({block:'start',behavior:'smooth'}))},'fg-prevention-overview-minor fg-overview-card fg-overview-minor'));
     }
+    if(childGrid.childElementCount)family.append(childGrid);
+    grid.append(family);
    }
+   appendOverviewGroup(top,'직접 추가한 목차',grid);
   }
-  const note=el('p','fg-home-small','목차를 선택하면 해당 본문으로 이동합니다.');
-  top.append(note);
-  root.append(top);
-  return;
+  root.append(top);return;
  }
  const kind=guideKind(category.id);
  // The section heading above already names this category; no duplicate title or explanatory banner here.
  const topics=guideTopicList(category.id);
  const featured=topics.filter(t=>t.featured),chips=el('div','fg-chips');
  if(kind==='bible'){
-  const grid=el('div','bible-major-grid');
+  top.classList.add('fg-card-overview','fg-bible-overview');
+  const grid=el('div','bible-major-grid fg-overview-grid');
   for(const [key,label] of bibleSections){
    if(guideMenuHidden(category.id,'bible',key))continue;
-   const card=btn(bibleSectionLabel(key,label),()=>bibleJump(category.id,'bible-section-'+key),'bible-major-card');
-   card.append(el('small','','따기교안 · 대목차'));
+   const card=btn(bibleSectionLabel(key,label),()=>bibleJump(category.id,'bible-section-'+key),'bible-major-card fg-overview-card fg-overview-major');
    grid.append(card);
   }
-  top.append(grid);
-  const minorTitle=el('h4','bible-overview-minor-title','왜 성경인가? · 소목차');
-  top.append(minorTitle);
-  const minorGrid=el('div','bible-minor-grid');
+  appendOverviewGroup(top,'따기 전체 목차',grid,category,'bible-major','major');
+  const minorGrid=el('div','bible-minor-grid fg-overview-grid fg-overview-minor-grid');
   for(const [id,name] of bibleSubsections){
    if(!state.items.some(x=>x.id===id))continue;
-   minorGrid.append(btn(name,()=>bibleJump(category.id,'entry-'+id),'bible-overview-minor'));
+   minorGrid.append(btn(name,()=>bibleJump(category.id,'entry-'+id),'bible-overview-minor fg-overview-card fg-overview-minor'));
   }
-  top.append(minorGrid);
+  appendOverviewGroup(top,'왜 성경인가? · 소목차',minorGrid,category,'bible-minor');
+  appendExtraOverviewChapters(top,category,explicitOverviewChapters(category));
   root.append(top);return;
+ }
+ if(kind==='counsel'){
+  top.classList.add('fg-card-overview','fg-counsel-overview');
+  const majorGrid=el('div','fg-overview-grid');
+  for(const topic of featured){
+   majorGrid.append(btn(topic.label,()=>guideSetTopic(category.id,topic.key),'fg-chip fg-overview-card fg-overview-major'));
+  }
+  appendOverviewGroup(top,'상담 핵심 멘트',majorGrid,category,'counsel-major','major');
+  const toolGrid=el('div','fg-overview-grid fg-overview-minor-grid');
+  for(const topic of topics.filter(t=>!t.featured)){
+   const card=btn(topic.label,()=>guideSetTopic(category.id,topic.key),'fg-chip fg-overview-card fg-overview-minor');
+   card.title=guideTopicItems(category.id,topic.key).length+'개 저장된 멘트';
+   toolGrid.append(card);
+  }
+  appendOverviewGroup(top,'상담 도구별 멘트',toolGrid,category,'counsel-tools');
+  const extra=(state.subs||[]).filter(ch=>ch.cat===category.id&&!ch.workspaceParent&&(ch.workspaceCustom||ch.overviewGroup||(ch.name.trim()!=='공통'&&!/섭외자\s*유형|무기력형|회피형|만족[성형]|세상\s*욕심/i.test(ch.name)&&!rawGuideTopicList(category.id).some(t=>t.test.test(ch.name)))));
+  appendExtraOverviewChapters(top,category,extra);
+  root.append(top);
+  if(guideFocus&&!guideTopicKey){const node=focusGuideNode();if(node)root.append(node)}
+  if(edit)root.append(el('p','fg-home-small','기존 멘트와 첨부자료는 그대로 유지됩니다. 관리자 편집으로 내용을 수정할 수 있어요.'));
+  return;
  }
 
  if(kind==='parse'){
-  const primary=el('div','fg-parse-primary');
-  for(const key of ['first','meeting']){
+  top.classList.add('fg-card-overview','fg-parse-card-overview');
+  const majorGrid=el('div','fg-overview-grid');
+  for(const key of ['first','meeting','counsel-points','mbti-parse','prospect']){
    const topic=topics.find(t=>t.key===key);if(!topic)continue;
-   const b=btn(topic.label,()=>guideSetTopic(category.id,key),'fg-parse-primary-button');
-   b.append(el('small','',key==='first'?'첫 만남의 시작과 소개':'환경·관심사·관계 등 정보 파악'));
-   primary.append(b);
+   majorGrid.append(btn(topic.label,()=>guideSetTopic(category.id,key),'fg-parse-primary-button fg-overview-card fg-overview-major'));
+   if(key==='meeting')majorGrid.append(btn('주결경 스고이신',()=>guideSetTopic(category.id,key),'fg-parse-primary-button fg-overview-card fg-overview-major'));
   }
-  top.append(primary);
-  
-  const secondary=el('div','fg-parse-secondary');
-  for(const key of ['meeting','counsel-points','mbti-parse','prospect']){
+  appendOverviewGroup(top,'파악 핵심 멘트',majorGrid,category,'parse-major','major');
+  for(const key of ['meeting','counsel-points','prospect']){
    const topic=topics.find(t=>t.key===key);if(!topic)continue;
-   const group=el('section','fg-parse-secondary-group');
-   group.append(btn(key==='meeting'?'주결경 스고이신':topic.label,()=>guideSetTopic(category.id,key),'fg-parse-secondary-button'));
-   if(key==='meeting')for(const item of meetingGroups(category.id))group.append(btn(item.name,()=>{guideSetTopic(category.id,key);requestAnimationFrame(()=>document.getElementById('entry-'+item.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'fg-parse-link'));
-   if(key==='counsel-points'){
-    for(const item of counselPointGroups(category.id))group.append(btn(item.label,()=>{guideSetTopic(category.id,key);requestAnimationFrame(()=>document.getElementById('entry-'+item.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'fg-parse-link'));
-   }else if(key==='prospect'){
-    for(const t of prospectChildren())group.append(btn(t.label,()=>guideSetTopic(category.id,t.key),'fg-parse-link'));
+   const grid=el('div','fg-overview-grid fg-overview-minor-grid');
+   if(key==='meeting'){
+    for(const item of meetingGroups(category.id)){
+     if(guideMenuHidden(category.id,'meeting',item.ids[0]))continue;
+     const label=guideMenuDisplayName(category.id,'meeting',item.ids[0],item.name);
+     grid.append(btn(label,()=>{guideSetTopic(category.id,key);requestAnimationFrame(()=>document.getElementById('entry-'+item.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'fg-parse-link fg-overview-card fg-overview-minor'));
+    }
+   }else if(key==='counsel-points'){
+    for(const item of counselPointGroups(category.id)){
+     if(guideMenuHidden(category.id,'point',item.ids[0]))continue;
+     const label=guideMenuDisplayName(category.id,'point',item.ids[0],item.label);
+     grid.append(btn(label,()=>{guideSetTopic(category.id,key);requestAnimationFrame(()=>document.getElementById('entry-'+item.ids[0])?.scrollIntoView({block:'start',behavior:'instant'}))},'fg-parse-link fg-overview-card fg-overview-minor'));
+    }
+   }else{
+    for(const child of prospectChildren()){
+     if(guideMenuHidden(category.id,'topic',child.key))continue;
+     const label=guideMenuDisplayName(category.id,'topic',child.key,child.label);
+     grid.append(btn(label,()=>guideSetTopic(category.id,child.key),'fg-parse-link fg-overview-card fg-overview-minor'));
+    }
    }
-   secondary.append(group);
+   appendOverviewGroup(top,(key==='meeting'?'주결경 스고이신':topic.label)+' · 세부 목차',grid,category,'parse-'+key);
   }
-  top.append(secondary);root.append(top);return;
+  appendExtraOverviewChapters(top,category,explicitOverviewChapters(category));
+  root.append(top);return;
  }
  if(featured.length){const group=el('div','fg-guides counsel-featured');for(const t of featured)group.append(btn(t.label,()=>guideSetTopic(category.id,t.key),'fg-chip'));top.append(group)}
  for(const topic of topics.filter(t=>!t.featured)){const chip=btn(topic.label,()=>guideSetTopic(category.id,topic.key),'fg-chip');chip.title=guideTopicItems(category.id,topic.key).length+'개 저장된 멘트';chips.append(chip)}
@@ -2835,7 +2998,7 @@ function renderChapterOverview(root,category,edit){
 }
 let collapsedMainCategory='';
 function applyMainCategoryCollapse(){const side=$('side');let collapse=false;for(const node of side.children){if(node.matches('button.toc-major')){const id=node.dataset.outlineCategoryId;collapse=Boolean(id&&id===cat&&id===collapsedMainCategory&&view==='all');node.classList.remove('fg-main-fold-hidden');if(id){node.setAttribute('aria-expanded',String(id===cat&&view==='all'&&!collapse));node.classList.toggle('fg-main-folded',collapse);}continue;}node.classList.toggle('fg-main-fold-hidden',collapse&&!node.matches('.categoryedit'));}}
-function render(){resetInlineMaterials();if(['research','library','qa'].includes(view)){cat='';sub='';selectedEntry='';guideFocus='';guideTopicKey='';collapsedMainCategory='';}$('heading').hidden=false;$('count').hidden=false;let admin=role==='admin',edit=admin&&manage,q=$('search').value.trim().toLowerCase();if(!guideCategoryVisible(cat)){cat='';sub='';guideTopicKey='';guideFocus='';selectedEntry='';view='home'}if(view==='all'&&!q&&cat&&!sub&&!guideTopicKey&&guideKind(cat)==='bible'&&!guideMenuHidden(cat,'topic','bible')){guideTopicKey='bible';guideFocus='choice';expanded=true}$('brand').textContent=state.settings.brand;$('brandEdit').hidden=!edit;$('myProposals').textContent=edit?'제안 관리':'내 제안';renderBrandPhoto(edit);document.title=state.settings.brand||'FIELD GUIDE';$('heroTitle').textContent=state.settings.title;$('heroSubtitle').textContent=state.settings.subtitle;$('userStatus').textContent=admin?'':user.startsWith('device_')?'내 스크랩 자동 저장 중':user+' 님';$('adminLoginNav').hidden=admin;$('adminMode').hidden=!admin;$('adminMode').textContent=manage?'관리자 모드 종료':'관리자 모드';$('adminPanel').hidden=!edit;$('adminPositionEdit').textContent=guideAppearanceMode?'✓ 편집 종료':'✎ 본문 직접 편집';document.body.classList.toggle('editing',edit);$('expand').textContent=expanded?'모두 접기':'모두 펼치기';$('reviewBtn').textContent='제안 멘트 관리 · 대기 '+state.proposals.filter(p=>p.status==='pending').length+'건';$('adminPositionEdit').textContent=guideAppearanceMode?'✓ 편집 종료':'✎ 본문 직접 편집';$('tabs').replaceChildren();visibleGuideCategories().forEach((c,i)=>{let wrap=el('div'),b=el('button','tab '+(view==='all'&&cat===c.id&&!q?'active':''));b.style.setProperty('--color',c.color);b.style.width='100%';b.append(el('strong','',/파악|만남/.test(c.name)?'파악용 멘트':/상담/.test(c.name)?'상담용 멘트':/따기/.test(c.name)?'따기용 멘트':/예방/.test(c.name)?'예방용 멘트':c.name));b.onclick=()=>{cat=c.id;sub='';selectedEntry='';guideFocus='';view='all';$('search').value='';guideTopicKey='';expanded=true;render()};wrap.append(b);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));wrap.append(a)}$('tabs').append(wrap)});let researchCard=el('button','tab research-tab '+(view==='research'?'active':''));researchCard.type='button';researchCard.append(el('strong','','AI 자료 검색'));researchCard.onclick=()=>{view='research';render()};$('tabs').append(researchCard);$('researchPanel').hidden=view!=='research';document.querySelector('#app .layout').classList.toggle('research-mode',view==='research');$('side').replaceChildren(el('h3','','FIELD GUIDE / 전체 목차'));const navigate=(c,s='',id='')=>{collapsedMainCategory='';cat=c;sub=s;selectedEntry=id;guideFocus='';view='all';guideTopicKey='';$('search').value='';expanded=true;render();$('side').classList.remove('open');if(id)requestAnimationFrame(()=>document.getElementById('entry-'+id)?.scrollIntoView({block:'start',behavior:'instant'}));else scrollTopGuide();};$('side').append(btn('⌂ 사용 방법 · 홈',()=>{view='home';cat='';sub='';selectedEntry='';guideFocus='';guideTopicKey='';$('search').value='';render();$('side').classList.remove('open');scrollTopGuide()},'toc-major '+(view==='home'||(view==='all'&&!cat&&!q)?'active':'')));visibleGuideCategories().forEach((c,i)=>{let major=btn((isAdminOnlyPrevention(c)?'04. 예방':String(i+1).padStart(2,'0')+'  '+(guideKind(c.id)==='counsel'?'상담용 멘트':c.name)),()=>{if(cat===c.id&&view==='all'&&!q){collapsedMainCategory=collapsedMainCategory===c.id?'':c.id;applyMainCategoryCollapse();}else{collapsedMainCategory='';navigate(c.id);}},'toc-major '+(view==='all'&&cat===c.id?'active':''));major.dataset.outlineCategoryId=c.id;$('side').append(major);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));$('side').append(a)}if(view!=='all'||cat!==c.id)return;
+function render(){resetInlineMaterials();if(['research','library','qa'].includes(view)){cat='';sub='';selectedEntry='';guideFocus='';guideTopicKey='';collapsedMainCategory='';}$('heading').hidden=false;$('count').hidden=false;let admin=role==='admin',edit=admin&&manage,q=$('search').value.trim().toLowerCase();if(!guideCategoryVisible(cat)){cat='';sub='';guideTopicKey='';guideFocus='';selectedEntry='';view='home'}$('brand').textContent=state.settings.brand;$('brandEdit').hidden=!edit;$('myProposals').textContent=edit?'제안 관리':'내 제안';renderBrandPhoto(edit);document.title=state.settings.brand||'FIELD GUIDE';$('heroTitle').textContent=state.settings.title;$('heroSubtitle').textContent=state.settings.subtitle;$('userStatus').textContent=admin?'':user.startsWith('device_')?'내 스크랩 자동 저장 중':user+' 님';$('adminLoginNav').hidden=admin;$('adminMode').hidden=!admin;$('adminMode').textContent=manage?'관리자 모드 종료':'관리자 모드';$('adminPanel').hidden=!edit;$('adminPositionEdit').textContent=guideAppearanceMode?'✓ 편집 종료':'✎ 본문 직접 편집';document.body.classList.toggle('editing',edit);$('expand').textContent=expanded?'모두 접기':'모두 펼치기';$('reviewBtn').textContent='제안 멘트 관리 · 대기 '+state.proposals.filter(p=>p.status==='pending').length+'건';$('adminPositionEdit').textContent=guideAppearanceMode?'✓ 편집 종료':'✎ 본문 직접 편집';$('tabs').replaceChildren();visibleGuideCategories().forEach((c,i)=>{let wrap=el('div'),b=el('button','tab '+(view==='all'&&cat===c.id&&!q?'active':''));b.style.setProperty('--color',c.color);b.style.width='100%';b.append(el('strong','',/파악|만남/.test(c.name)?'파악용 멘트':/상담/.test(c.name)?'상담용 멘트':/따기/.test(c.name)?'따기용 멘트':/예방/.test(c.name)?'예방용 멘트':c.name));b.onclick=()=>{cat=c.id;sub='';selectedEntry='';guideFocus='';view='all';$('search').value='';guideTopicKey='';expanded=true;render()};wrap.append(b);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));wrap.append(a)}$('tabs').append(wrap)});let researchCard=el('button','tab research-tab '+(view==='research'?'active':''));researchCard.type='button';researchCard.append(el('strong','','AI 자료 검색'));researchCard.onclick=()=>{view='research';render()};$('tabs').append(researchCard);$('researchPanel').hidden=view!=='research';document.querySelector('#app .layout').classList.toggle('research-mode',view==='research');$('side').replaceChildren(el('h3','','FIELD GUIDE / 전체 목차'));const navigate=(c,s='',id='')=>{collapsedMainCategory='';cat=c;sub=s;selectedEntry=id;guideFocus='';view='all';guideTopicKey='';$('search').value='';expanded=true;render();$('side').classList.remove('open');if(id)requestAnimationFrame(()=>document.getElementById('entry-'+id)?.scrollIntoView({block:'start',behavior:'instant'}));else scrollTopGuide();};$('side').append(btn('⌂ 사용 방법 · 홈',()=>{view='home';cat='';sub='';selectedEntry='';guideFocus='';guideTopicKey='';$('search').value='';render();$('side').classList.remove('open');scrollTopGuide()},'toc-major '+(view==='home'||(view==='all'&&!cat&&!q)?'active':'')));visibleGuideCategories().forEach((c,i)=>{let major=btn((isAdminOnlyPrevention(c)?'04. 예방':String(i+1).padStart(2,'0')+'  '+(guideKind(c.id)==='counsel'?'상담용 멘트':c.name)),()=>{if(cat===c.id&&view==='all'&&!q){collapsedMainCategory=collapsedMainCategory===c.id?'':c.id;applyMainCategoryCollapse();}else{collapsedMainCategory='';navigate(c.id);}},'toc-major '+(view==='all'&&cat===c.id?'active':''));major.dataset.outlineCategoryId=c.id;$('side').append(major);if(edit){let a=el('div','categoryedit');a.append(btn('↑',()=>act('reorder',{id:c.id,kind:'categories',direction:-1})),btn('↓',()=>act('reorder',{id:c.id,kind:'categories',direction:1})),btn('편집',()=>openEditor('categorySave',c)),btn('삭제',()=>remove('categoryDelete',c.id,'대분류와 모든 하위 항목'),'danger'));$('side').append(a)}if(view!=='all'||cat!==c.id)return;
 if(isAdminOnlyPrevention(c)){appendPreventionOutlineNav(c.id);return;}
 
 const menuTopics=guideKind(c.id)==='parse'?[...guideTopicList(c.id)].sort((a,b)=>['first','meeting','counsel-points','mbti-parse','prospect'].indexOf(a.key)-['first','meeting','counsel-points','mbti-parse','prospect'].indexOf(b.key)):guideTopicList(c.id);
@@ -3169,7 +3332,7 @@ function openCounselEditor(key,entries,title=''){
  $('fields').append(list);$('editor').showModal();
 }
 
-function openEditor(action,obj={}){counselDraft=null;editAction=action;editId=obj.id;editExtra={};$('fields').replaceChildren();$('editError').textContent='';$('editTitle').textContent=({categorySave:'대분류 편집',subSave:'세부분류 편집',itemSave:'멘트 편집',propose:'새 멘트 제안',proposalEdit:'제안 멘트 편집',settings:'홈페이지 문구 편집'})[action];$('submit').disabled=false;$('submit').textContent=action==='propose'||action==='proposalEdit'&&role!=='admin'?'승인 요청':'저장';if(action==='settings'){field('brand','홈페이지 이름 (상단 로고 옆)',state.settings.brand);field('title','메인 제목',state.settings.title);field('subtitle','메인 설명',state.settings.subtitle);const footerField=field('counselFooter','상담 페이지 하단 추가 문구 (선택)',state.settings.counselFooter||'','textarea');footerField.required=false;footerField.maxLength=500}else if(action==='categorySave'){field('name','분류 이름',obj.name);field('desc','분류 설명',obj.desc);field('color','카드 색상',obj.color||'#6553db','color')}else if(action==='subSave'){editExtra.cat=obj.cat;if(!obj.id)editExtra.workspaceCustom=true;field('name','세부분류 이름',obj.name)}else{if(action==='itemSave'&&obj.workspaceFixed&&!obj.id){editExtra.cat=obj.cat;editExtra.sub=obj.sub||'';editExtra.workspaceFixed=true;editExtra.workspaceParent=obj.workspaceParent||'';editExtra.workspaceLabel=obj.workspaceLabel||'';$('fields').append(el('p','inline-help','추가 위치: '+editExtra.workspaceLabel));}else if(action==='propose'||action==='itemSave'&&!obj.id){proposalFields(action,obj)}else{let c=field('cat','대분류',obj.cat||cat||state.categories[0]?.id,'select',state.categories),s=field('sub','세부분류','','select',[]);function updateSubs(){s.replaceChildren();uniqueChapterOptions(state.subs.filter(x=>x.cat===c.value),obj.sub||sub).forEach(x=>{let o=el('option','',x.name);o.value=x.id;s.append(o)});if(state.subs.some(x=>x.id===(obj.sub||sub)&&x.cat===c.value))s.value=obj.sub||sub}c.onchange=updateSubs;updateSubs()}field('name','멘트 제목',obj.name||'');openBlocks(obj);field('note','활용 참고',obj.note,'textarea')}$('editor').showModal()}
+function openEditor(action,obj={}){counselDraft=null;editAction=action;editId=obj.id;editExtra={};$('fields').replaceChildren();$('editError').textContent='';$('editTitle').textContent=({categorySave:'대분류 편집',subSave:'세부분류 편집',itemSave:'멘트 편집',propose:'새 멘트 제안',proposalEdit:'제안 멘트 편집',settings:'홈페이지 문구 편집'})[action];$('submit').disabled=false;$('submit').textContent=action==='propose'||action==='proposalEdit'&&role!=='admin'?'승인 요청':'저장';if(action==='settings'){field('brand','홈페이지 이름 (상단 로고 옆)',state.settings.brand);field('title','메인 제목',state.settings.title);field('subtitle','메인 설명',state.settings.subtitle);const footerField=field('counselFooter','상담 페이지 하단 추가 문구 (선택)',state.settings.counselFooter||'','textarea');footerField.required=false;footerField.maxLength=500}else if(action==='categorySave'){field('name','분류 이름',obj.name);field('desc','분류 설명',obj.desc);field('color','카드 색상',obj.color||'#6553db','color')}else if(action==='subSave'){editExtra.cat=obj.cat;if(!obj.id)editExtra.workspaceCustom=true;if(!obj.id&&obj.overviewGroup){editExtra.overviewGroup=obj.overviewGroup;$('editTitle').textContent='메인 화면 카드 추가';$('fields').append(el('p','inline-help','추가 위치: '+(obj.overviewLabel||'현재 목차')));const nameField=field('name','카드 제목','');nameField.maxLength=100;nameField.focus();}else field('name','세부분류 이름',obj.name)}else{if(action==='itemSave'&&obj.workspaceFixed&&!obj.id){editExtra.cat=obj.cat;editExtra.sub=obj.sub||'';editExtra.workspaceFixed=true;editExtra.workspaceParent=obj.workspaceParent||'';editExtra.workspaceLabel=obj.workspaceLabel||'';$('fields').append(el('p','inline-help','추가 위치: '+editExtra.workspaceLabel));}else if(action==='propose'||action==='itemSave'&&!obj.id){proposalFields(action,obj)}else{let c=field('cat','대분류',obj.cat||cat||state.categories[0]?.id,'select',state.categories),s=field('sub','세부분류','','select',[]);function updateSubs(){s.replaceChildren();uniqueChapterOptions(state.subs.filter(x=>x.cat===c.value),obj.sub||sub).forEach(x=>{let o=el('option','',x.name);o.value=x.id;s.append(o)});if(state.subs.some(x=>x.id===(obj.sub||sub)&&x.cat===c.value))s.value=obj.sub||sub}c.onchange=updateSubs;updateSubs()}field('name','멘트 제목',obj.name||'');openBlocks(obj);field('note','활용 참고',obj.note,'textarea')}$('editor').showModal()}
 let blocks=[];let dragIndex=-1;function paragraphLevel(line){const t=String(line||'').trim();
  if(/^(?:#\s|\[대목차\]|제\s*\d+\s*(?:장|과)|(?:PART|CHAPTER)\s*\d+|[ⅠⅡⅢⅣⅤⅥ]\s*[.．])/i.test(t))return 'title';
  if(/^(?:\[형광펜\]|핵심(?:\s*메시지|\s*[:：])|중요\s*[:：]|★|※)/.test(t))return 'highlight';
