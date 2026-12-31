@@ -387,6 +387,28 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
  let admin=s.role==='admin',userId='user:'+s.user,account=await get(userId);
  if(!account||(account.payload.rev||0)!==(s.rev||0))fail('계정 정보가 변경되었습니다. 다시 로그인하세요.',401);
  async function userRow(){return account}
+ if(a==='superAdminUnlock'){
+  if(!admin)fail('관리자 로그인 후 이용하세요.',403);
+  const credential=String(env.SUPER_ADMIN_PASSWORD_HASH||'');
+  const [salt,digest]=credential.split(':');
+  if(!/^[a-f0-9]{32}$/.test(salt||'')||!/^[a-f0-9]{128}$/.test(digest||''))fail('최고관리자 비밀번호 설정이 필요합니다.',503);
+  if(Number(account.payload.superUnlockUntil||0)>Date.now())fail('잠시 후 다시 시도해 주세요.',429);
+  const password=String(b.password||'');
+  if(password.length>128||!eq(hash(password,salt),digest)){
+   const failures=Number(account.payload.superUnlockFailures||0)+1;
+   await update(account,{...account.payload,superUnlockFailures:failures>=5?0:failures,superUnlockUntil:failures>=5?Date.now()+300000:0});
+   fail('최고관리자 비밀번호가 맞지 않습니다.',403);
+  }
+  if(account.payload.superUnlockFailures||account.payload.superUnlockUntil)await update(account,{...account.payload,superUnlockFailures:0,superUnlockUntil:0});
+  cookie(res,{role:'admin',user:s.user,rev:s.rev||0,superUntil:Date.now()+1800000});
+  return res.json({ok:true});
+ }
+ if(a==='superAdminLock'){
+  if(!admin)fail('관리자만 이용할 수 있습니다.',403);
+  cookie(res,{role:'admin',user:s.user,rev:s.rev||0});
+  return res.json({ok:true});
+ }
+ if(a==='superLayoutSave'&&(!admin||!Number.isSafeInteger(s.superUntil)||s.superUntil<=Date.now()))fail('최고관리자 인증이 만료되었습니다. 다시 인증해 주세요.',403);
  const qaAdmin=admin&&b.adminMode===true;
  function qaPublic(row,unlocked=false){
   const {lockHash,lockSalt,lockFailures,lockUntil,...p}=row.payload;
@@ -622,6 +644,38 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
  else {if(typeof v.hidden!=='boolean')fail('표시 설정을 확인하세요.');const titleSize=Number(v.titleSize||0),descriptionSize=Number(v.descriptionSize||0);if(![titleSize,descriptionSize].every(n=>Number.isInteger(n)&&(n===0||n>=14&&n<=60)))fail('글자 크기는 14~60px로 설정하세요.');cards[key]={title:str(v.title||'',200),description:str(v.description||'',500),hidden:v.hidden,titleSize,descriptionSize}}
  state.settings={...state.settings,materialCards:cards};
  const saved=await saveEditedContent(row,state);return res.json({ok:true,contentVersion:saved.version});
+}else if(a==='superLayoutSave'){
+ const changes=v.changes;
+ if(!Array.isArray(changes)||changes.length<1||changes.length>250)fail('저장할 화면 편집 항목을 확인하세요.');
+ const current=state.settings?.visualLayoutV1||{},next={...current},seen=new Set();
+ const ranges={size:[10,80],weight:[400,900],radius:[0,60],width:[20,100],opacity:[10,100],dx:[-240,240],dy:[-240,240]};
+ for(const change of changes){
+  const key=required(change?.key,100);
+  if(!/^ve:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}$/.test(key)||seen.has(key))fail('편집할 요소를 확인하세요.');
+  seen.add(key);
+  const canonical=v=>v&&typeof v==='object'?JSON.stringify(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):JSON.stringify(v||null);
+  if(canonical(current[key])!==canonical(change.expected))fail('다른 기기에서 동일한 요소를 수정했습니다. 새로고침 후 다시 시도하세요.',409);
+  if(change.value===null){delete next[key];continue}
+  const f=change.value;if(!f||typeof f!=='object'||Array.isArray(f))fail('화면 설정을 확인하세요.');const clean={};
+  for(const [name,value] of Object.entries(f)){
+   if(Object.hasOwn(ranges,name)){
+    const [min,max]=ranges[name];if(!Number.isInteger(value)||value<min||value>max)fail('설정 범위를 확인하세요.');clean[name]=value;
+   }else if(name==='text'){
+    if(typeof value!=='string'||value.length>3000)fail('글자는 3,000자까지 저장할 수 있습니다.');clean.text=value;
+   }else if(name==='color'||name==='background'){
+    if(typeof value!=='string'||!/^#[0-9a-f]{6}$/i.test(value))fail('색상을 확인하세요.');clean[name]=value;
+   }else if(name==='align'){
+    if(!['left','center','right'].includes(value))fail('글자 정렬을 확인하세요.');clean.align=value;
+   }else if(name==='imageSrc'){
+    if(typeof value!=='string'||value.length>205000||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value))fail('이미지 형식 또는 용량을 확인하세요.');clean.imageSrc=value;
+   }else fail('지원하지 않는 화면 편집 설정입니다.');
+  }
+  if(Object.keys(clean).length)next[key]=clean;else delete next[key];
+ }
+ if(Object.keys(next).length>3000||Buffer.byteLength(JSON.stringify(next),'utf8')>1500000)fail('저장 가능한 화면 편집 용량을 초과했습니다.');
+ state.settings={...state.settings,visualLayoutV1:next};
+ const saved=await update(row,state);
+ return res.json({ok:true,layout:next,contentVersion:saved.version});
 }else if(a==='guideAppearanceSave'){
  const key=required(id,180);
  if(!/^ga:[a-z0-9]{1,13}:[a-z0-9]{1,13}:\d{1,5}$/.test(key))fail('편집할 문단을 확인하세요.');
