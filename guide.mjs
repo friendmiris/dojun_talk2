@@ -341,8 +341,33 @@ function readerVisibleState(state){
  return {...state,categories:(state.categories||[]).filter(x=>!hiddenCats.has(x.id)),subs:(state.subs||[]).filter(x=>!hiddenSubs.has(x.id)),items:(state.items||[]).filter(x=>!hiddenItems.has(x.id)),attachments:(state.attachments||[]).filter(x=>!hiddenSubs.has(x.subId)&&!hiddenItems.has(x.itemId)),proposals:(state.proposals||[]).filter(x=>!hiddenCats.has(x.cat)&&!hiddenSubs.has(x.sub))};
 }
 
-export default async function handler(req,res){res.setHeader('Cache-Control','no-store');try{if(req.method!=='POST')fail('POST only',405);if(!env.SESSION_SECRET||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ENTRY_PASSWORD||!env.ADMIN_PASSWORD)fail('서버 환경변수 설정이 필요합니다.',503);let b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,s=session(req);if(a==='logout'){cookie(res,null);return res.json({ok:true})}if(a==='gate'){
- if(!eq(b.password,env.ENTRY_PASSWORD))fail('공용 비밀번호가 맞지 않습니다.',401);
+export default async function handler(req,res){res.setHeader('Cache-Control','no-store');try{if(req.method!=='POST')fail('POST only',405);if(!env.SESSION_SECRET||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ENTRY_PASSWORD||!env.ADMIN_PASSWORD)fail('서버 환경변수 설정이 필요합니다.',503);let b=typeof req.body==='string'?JSON.parse(req.body):req.body||{},a=b.action,s=session(req);if(a==='logout'){cookie(res,null);return res.json({ok:true})}if(a==='gate'||a==='pwaUnlock'){
+ if(a==='pwaUnlock'){
+  const [salt,digest]=String(env.PWA_ENTRY_PASSWORD_HASH||'').split(':');
+  if(!/^[a-f0-9]{32}$/.test(salt||'')||!/^[a-f0-9]{128}$/.test(digest||''))fail('앱 비밀번호 설정을 확인해 주세요.',503);
+  const password=typeof b.password==='string'?b.password:'';
+  // Rate-limit incorrect attempts across serverless instances without storing raw IP addresses.
+  const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim();
+  const lockId='pwa-lock:'+createHmac('sha256',env.SESSION_SECRET).update(ip).digest('hex').slice(0,40);
+  const now=Date.now(),windowMs=300000;
+  let lock=await get(lockId);
+  const count=lock&&Number(lock.payload.until)>now?Number(lock.payload.failures||0):0;
+  if(count>=8)fail('비밀번호 입력 횟수가 초과되었습니다. 잠시 후 다시 시도해 주세요.',429);
+  if(!password||password.length>128||!eq(hash(password,salt),digest)){
+   for(let attempt=0;attempt<3;attempt++){
+    const previous=lock&&Number(lock.payload.until)>now?Number(lock.payload.failures||0):0;
+    const payload={failures:previous+1,until:previous?lock.payload.until:now+windowMs};
+    try{if(lock)await update(lock,payload);else await db('POST','',{id:lockId,payload});break}
+    catch(error){if(error.status!==409||attempt===2)throw error;lock=await get(lockId)}
+   }
+   fail('앱 입장 비밀번호가 맞지 않습니다.',401);
+  }
+  // An authenticated web/administrator session is preserved after successful app unlock.
+  if(s&&['user','admin'].includes(s.role)){
+   const existing=await get('user:'+s.user);
+   if(existing&&(existing.payload.rev||0)===(s.rev||0))return res.json({ok:true,role:s.role,user:s.user});
+  }
+ }else if(!eq(b.password,env.ENTRY_PASSWORD))fail('공용 비밀번호가 맞지 않습니다.',401);
  const deviceSecret=String(b.deviceSecret||'');
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceSecret))fail('브라우저 저장 정보를 다시 확인해 주세요.');
  const digest=createHmac('sha256',env.SESSION_SECRET).update('device-scraps-v1:'+deviceSecret.toLowerCase()).digest('hex').slice(0,40);
