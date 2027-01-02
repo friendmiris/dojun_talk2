@@ -666,6 +666,8 @@ if(a==='read'){let u=await userRow();return res.json({contentVersion:row.version
     if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>100)fail('글자 요소를 확인하세요.');
     const parts={};for(const [index,part] of Object.entries(value)){if(!/^\d{1,2}$/.test(index)||typeof part!=='string'||part.length>12000)fail('개별 글자 내용을 확인하세요.');parts[index]=part}
     clean.textParts=parts;
+   }else if(name==='hidden'){
+    if(typeof value!=='boolean')fail('요소 표시 설정을 확인하세요.');if(value)clean.hidden=true;
    }else if(name==='color'||name==='background'){
     if(typeof value!=='string'||!/^#[0-9a-f]{6}$/i.test(value))fail('색상을 확인하세요.');clean[name]=value;
    }else if(name==='align'){

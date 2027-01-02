@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "FIELD GUIDE · 현장 멘트 가이드",
+  "short_name": "FIELD GUIDE",
+  "description": "현장 멘트 가이드 및 자료실",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#173e32",
+  "background_color": "#f5f6f2",
+  "prefer_related_applications": false,
+  "icons": [
+    {"src": "/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/pwa-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

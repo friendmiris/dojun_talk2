@@ -1,23 +1,19 @@
 {
   "version": 2,
   "builds": [
-    {
-      "src": "index.html",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "guide.mjs",
-      "use": "@vercel/node"
-    }
+    {"src":"index.html","use":"@vercel/static"},
+    {"src":"guide.mjs","use":"@vercel/node"},
+    {"src":"manifest.webmanifest","use":"@vercel/static"},
+    {"src":"sw.js","use":"@vercel/static"},
+    {"src":"offline.html","use":"@vercel/static"},
+    {"src":"pwa-*.png","use":"@vercel/static"}
   ],
   "routes": [
-    {
-      "src": "/api/guide",
-      "dest": "/guide.mjs"
-    },
-    {
-      "src": "/",
-      "dest": "/index.html"
-    }
+    {"src":"/api/guide","dest":"/guide.mjs"},
+    {"src":"/manifest.webmanifest","headers":{"Content-Type":"application/manifest+json; charset=utf-8","Cache-Control":"no-cache"},"dest":"/manifest.webmanifest"},
+    {"src":"/sw.js","headers":{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache, no-store, must-revalidate","Service-Worker-Allowed":"/"},"dest":"/sw.js"},
+    {"src":"/offline.html","dest":"/offline.html"},
+    {"src":"/pwa-(192|512|maskable|apple)\\.png","headers":{"Cache-Control":"public, max-age=86400"},"dest":"/pwa-$1.png"},
+    {"src":"/","dest":"/index.html"}
   ]
 }
